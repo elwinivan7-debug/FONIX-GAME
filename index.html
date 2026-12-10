@@ -299,9 +299,10 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
 </div>
 <div id="lobby">
  <div id="ewH">Ketuk karakter untuk emote</div>
- <div id="brand"><h1>IPAN HUWAE</h1><p>Pembuat game: IPAN HUWAE HATUANG</p></div>
+ <div id="brand"><h1>IPAN HUWAE</h1><p>Pembuat game: IPAN HUWAE HATUANG &middot; Versi 2</p></div>
  <div id="pf" style="position:absolute;left:14px;top:calc(62px + env(safe-area-inset-top,0px));display:flex;gap:10px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:6px 16px 6px 6px;cursor:pointer"><div id="pfa" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ffb02e,#d6342c);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#1b1100">T</div><div><div id="pfn" style="font-weight:700">Tamu</div><div id="pfi" style="font-size:12px;color:var(--mu)">Masuk untuk dapat ID</div></div></div>
  <div id="menu"><button class="btn" id="mGo">Masuk SG</button><button class="gh" id="mGd">Gudang Senjata</button><button class="gh" id="bSp">Spin Evo</button><button class="gh" id="bGs">Toko Gloo</button><button class="gh" id="bWs">Toko Senjata</button></div>
+ <button id="bLoginG" onclick="loginDenganGoogle()" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:5;background:#fff;color:#222;border:0;border-radius:12px;padding:10px 16px;font:700 14px system-ui">Login with Google</button>
 </div>
 <div id="look" class="hide"></div>
 <div id="xh" class="hide"></div>
@@ -373,16 +374,10 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
  <label>ID lama <input type="text" id="aOld" inputmode="numeric" maxlength="3" placeholder="3 angka, opsional"></label>
  <div class="sum"><span></span><button class="btn" id="aRec">Pulihkan akun lama</button></div>
  <h3>Punya kode cadangan?</h3><div class="sum" style="margin-top:0"><input type="text" id="aBk" placeholder="Tempel kode cadangan" style="flex:1;width:auto"><button class="gh" id="aBkR">Pulihkan</button></div></div></div>
- <div id="aOut" class="hide"><p class="note" id="aWho"></p><div class="sum"><button class="gh" id="aBkC">Salin kode cadangan</button><button class="gh" id="aExit">Keluar</button></div>
+ <div id="aOut" class="hide"><p class="note" id="aWho"></p><div class="sum"><button class="gh" id="aBkC">Salin kode cadangan</button><button class="gh" id="aExit">Keluar</button></div><button class="sb sg hide" id="aLink"><i>G</i>Kaitkan akun ini dengan Google</button>
   <p class="note">Simpan kode cadangan di tempat aman (Catatan/WhatsApp). Kalau data browser terhapus, tempel kode itu buat balikin akun.</p></div></div></div>
 
-<div class="modal hide" id="mSoc"><div class="panel"><header><h2 id="sTi">Masuk dengan Google</h2><button class="gh x">Tutup</button></header>
- <p class="note">Mode simulasi: belum tersambung ke server Google/Facebook sungguhan, jadi email tidak diverifikasi. Jangan masukkan kata sandi sosmed kamu. Akun disimpan berdasarkan email ini.</p>
- <label>Email <input type="text" id="sEm" inputmode="email" autocomplete="email"></label>
- <label>Nama tampilan <input type="text" id="sNm" maxlength="16"></label>
- <label>ID lama <input type="text" id="sOld" inputmode="numeric" maxlength="3" placeholder="3 angka, opsional"></label>
- <p class="note">Akun lama hilang? Masukkan email dan nama yang sama, plus ID lama kalau ingat. Akun dibuat lagi dengan ID itu.</p>
- <div class="sum"><span></span><button class="btn" id="sGo">Lanjut</button></div></div></div>
+
 
 <div class="modal hide" id="mGd2"><div class="panel"><header><h2>Gudang Senjata</h2><button class="gh x">Tutup</button></header>
  <p class="note">Koleksi skin senjata bernilai Rp 2.000.000 (nilai demo). Warna skin berlaku untuk Senapan Standar. Semua jenis senjata ada di daftar di bawah.</p>
@@ -2518,7 +2513,8 @@ function pfUi(){const n=dnm()||'Tamu',k=me?me.kills||0:gk,lv=1+Math.floor(k/10);
  $('#pfi').textContent=me?'ID: '+me.id+' · Lv '+lv+(pLv()?' · ★P'+pLv():''):'Masuk untuk dapat ID';$('#pfI').textContent=me?me.id:'-';$('#pfL').textContent=lv;$('#pfX').style.width=(k%10)*10+'%';
  const st=[['Kill',k],['Diamond',dm.toLocaleString('id-ID')],['Teman',me?(me.fr||[]).length:0],['Koleksi Evo',ev.length+'/'+EV.length],['Evo dipakai',EV[evs][0]],['Akun',me?(DB?'Online':'Lokal'):'Tamu']],G=$('#pfS');G.innerHTML='';
  st.forEach(a=>{const d=document.createElement('div');d.style.cssText='background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center';const v=document.createElement('b'),l=document.createElement('div');v.textContent=a[1];l.textContent=a[0];l.style.cssText='color:var(--mu);font-size:12px;margin-top:2px';d.append(v,l);G.append(d)});primeUi();pfImg()}
-function accUi(){pfUi();$('#tAcc').textContent=dnm()||'Daftar';$('#aOut').classList.toggle('hide',!acc);$('#aIn').classList.toggle('hide',!!acc);$('#aWho').textContent=acc?`Masuk sebagai ${dnm()}${me.pv?' (via '+(me.pv=='google'?'Google':'Facebook')+')':''}. ID Pemain: ${me.id}. ${DB?'Tersimpan online: masuk lagi dengan nama dan kata sandi dari HP mana pun.':'Online tidak tersedia, data hanya di perangkat ini.'}`:''}
+function accUi(){pfUi();$('#tAcc').textContent=dnm()||'Daftar';$('#aOut').classList.toggle('hide',!acc);$('#aIn').classList.toggle('hide',!!acc);$('#aWho').textContent=acc?`Masuk sebagai ${dnm()}${me.pv?' (via '+(me.pv=='google'?'Google':'Facebook')+')':''}. ID Pemain: ${me.id}. ${DB&&isOn(acc)?'Tersimpan online: masuk lagi dengan tombol '+(acc[0]=='g'?'Google':'Facebook')+' dari HP mana pun.':'Data hanya di perangkat ini. Kaitkan dengan Google supaya aman.'}`:'';$('#aLink').classList.toggle('hide',!acc||isOn(acc));$('#bLoginG').classList.toggle('hide',isOn(acc))}
+function isOn(n){return /^[gf]_/.test(n||'')&&n.length>14}
 function pres(){if(RM)RM.presence({id:me?me.id:null,n:acc,vf:hasVf()?1:0}).catch(()=>{})}
 function login(n,u){acc=n;me=u;try{if(LS.get('fx_vf')){if(!u.vf)u.vf=1;try{localStorage.removeItem('fx_vf')}catch(e){}if(DB)DB.doc('acc/'+n).update({vf:1}).catch(()=>{});const q=LS.get('ap_users')||{};q[n]=u;LS.set('ap_users',q)}}catch(e){}if(!u.fr)u.fr=[];ev=u.ev||[0];evs=u.evs||0;try{wLoad(u)}catch(e){}gls=(u.gls!=null&&ev.includes(u.gls))?u.gls:-1;evr=u.evr!=null?u.evr:-1;if(u.dm!=null)dm=u.dm;pty=(u.pty&&typeof u.pty=='object')?u.pty:{};tu=u.tu||0;td=u.td||0;tdd=u.tdd||'';tda=u.tda||0;LS.set('ap_cur',n);dmt();accUi();applyEvo(evs);applyRf(evr);let _fix=0;try{const bk=(LS.get('fx_acc_bk')||{})[n];if(bk){if(Array.isArray(bk.emo)&&bk.emo.length){u.vt=(u.vt&&typeof u.vt=='object')?u.vt:{};u.vt.own=(u.vt.own&&typeof u.vt.own=='object')?u.vt.own:{};const cu=Array.isArray(u.vt.own.emo)?u.vt.own.emo:[],mg=[...new Set(cu.concat(bk.emo))];if(mg.length!=cu.length){u.vt.own.emo=mg;_fix=1}}if(Array.isArray(bk.ev)){const e2=[...new Set((u.ev||[0]).concat(bk.ev))];if(e2.length!=(u.ev||[0]).length){u.ev=e2;ev=e2;_fix=1}}}}catch(e){}try{vtLoad(u)}catch(e){}if(_fix){try{vtSave();saveAcc({ev})}catch(e){}}evUi();frUi();pres();migId(n,u);
  if(unsA){unsA();unsA=null}if(DB){try{unsA=DB.doc('acc/'+n).onSnapshot(q=>{if(q.exists&&me){me.fr=q.data().fr||[];frUi()}},()=>{})}catch(e){}}}
@@ -2531,38 +2527,53 @@ async function pickId(o){o=(o||'').trim();if(/^\d{3}$/.test(o)){if(!DB)return o;
 $('#aRec').onclick=async()=>{const n=$('#aUser').value.trim().toLowerCase(),p=$('#aPin').value;if(!/^[a-z0-9_]{3,16}$/.test(n))return toast('Isi nama lama dulu (3-16 huruf, angka, atau _)');if(p.length<4)return toast('Isi kata sandi, minimal 4 karakter');
  if(await getAcc(n))return toast('Akun itu masih ada, tinggal tekan Masuk');
  const h=await hs(n+':'+p),id=await pickId($('#aOld').value),u={h,dm,tu,td,tdd,tda,id,fr:[],ev:[0],evs:0};await putAcc(n,u);login(n,u);$('#mAcc').classList.add('hide');$('#aPin').value='';toast('Akun lama dipulihkan, ID '+id)};
-let socPv='google';
-async function social(pv,email,name){email=(email||'').trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email))return toast('Email tidak valid');
- const n=pv[0]+'_'+(await hs(pv+':'+email)).slice(0,10);let u=await getAcc(n),nw=0;
- if(!u){nw=1;u={h:'social:'+pv,dn:(name||email.split('@')[0]).trim().slice(0,16)||'Pemain',pv,em:email,dm,tu,td,tdd,tda,id:await pickId($('#sOld').value),fr:[],ev:[0],evs:0};await putAcc(n,u)}
- login(n,u);['#mSoc','#mAcc'].forEach(q=>$(q).classList.add('hide'));toast(nw?'Akun dibuat, ID kamu '+u.id:'Selamat datang, '+dnm())}
-function socOpen(pv){socPv=pv;$('#sTi').textContent='Masuk dengan '+(pv=='google'?'Google':'Facebook');$('#sEm').value='';$('#sNm').value='';$('#mAcc').classList.add('hide');open('#mSoc')}
-$('#bGoogle').onclick=()=>socOpen('google');$('#bFb').onclick=()=>socOpen('facebook');
-$('#sGo').onclick=()=>social(socPv,$('#sEm').value,$('#sNm').value);
+const belumSiap=()=>toast(location.protocol.startsWith('http')?'Google belum siap, cek internet lalu coba lagi':'Buka game dari link https GitHub, bukan dari file HP');
+$('#bGoogle').onclick=belumSiap;$('#bFb').onclick=belumSiap;
 const ld=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.async=true;e.onload=ok;e.onerror=no;document.head.append(e)});
-const FBC=null;// tempel firebaseConfig di sini, contoh {apiKey:'...',authDomain:'...',projectId:'...',appId:'...'}; null = mode simulasi
-async function fbLogin(us,pv){const n=(pv=='google'?'g_':'f_')+us.uid;let u=await getAcc(n),nw=0;
- if(!u){nw=1;u={h:'social:'+pv,dn:((us.displayName||'Pemain').trim()).slice(0,16)||'Pemain',pv,em:us.email||'',dm,tu,td,tdd,tda,id:await newId(),fr:[],ev:[0],evs:0};await putAcc(n,u)}
- login(n,u);['#mSoc','#mAcc'].forEach(q=>$(q).classList.add('hide'));return nw}
+const FBC={apiKey:"AIzaSyCUC2pq_4mmWTYNi4eClBM1Ey4_TAOM5hw",authDomain:"fonix-game-38320.firebaseapp.com",projectId:"fonix-game-38320",storageBucket:"fonix-game-38320.firebasestorage.app",messagingSenderId:"275393749040",appId:"1:275393749040:web:e77da14d7e617c738b0df5"};
+async function fbLogin(us,pv){const n=(pv=='google'?'g_':'f_')+us.uid;let u,nw=0;try{const q=await DB.doc('acc/'+n).get();u=q.exists?q.data():null}catch(e){toast('Gagal memuat akun, cek internet');return null}
+ if(!u){nw=1;u={h:'social:'+pv,dn:((us.displayName||'Pemain').trim()).slice(0,16)||'Pemain',pv,em:'',dm,tu,td,tdd,tda,id:await newId(),fr:[],ev:[0],evs:0};await putAcc(n,u)}
+ login(n,u);['#mAcc'].forEach(q=>$(q).classList.add('hide'));return nw}
 if(FBC){
- $('#aPw').classList.add('hide');
- const B='https://www.gstatic.com/firebasejs/10.12.2/';
- ld(B+'firebase-app-compat.js').then(()=>ld(B+'firebase-auth-compat.js')).then(()=>ld(B+'firebase-firestore-compat.js')).then(()=>{
-  firebase.initializeApp(FBC);const au=firebase.auth();DB=firebase.firestore();
+ const B='https://www.gstatic.com/firebasejs/13.5.0/';
+ Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]).then(([A,U,F])=>{
+  // penghubung: SDK modular 13.5.0 dipakai lewat nama fungsi yang sudah ada di game
+  const app=A.initializeApp(FBC),ua=U.getAuth(app),fs=F.getFirestore(app);
+  const au={signInWithPopup:p=>U.signInWithPopup(ua,p),signInWithRedirect:p=>U.signInWithRedirect(ua,p),signOut:()=>U.signOut(ua),onAuthStateChanged:f=>U.onAuthStateChanged(ua,f)};
+  const snap=q=>({exists:q.exists(),data:()=>q.data()});
+  const doc=path=>{const r=F.doc(fs,path);return{ref:r,get:async()=>snap(await F.getDoc(r)),set:(o,op)=>op?F.setDoc(r,o,op):F.setDoc(r,o),update:o=>F.updateDoc(r,o),delete:()=>F.deleteDoc(r),onSnapshot:(f,er)=>F.onSnapshot(r,q=>f(snap(q)),er)}};
+  window.firebase={apps:[app],auth:Object.assign(()=>au,{GoogleAuthProvider:U.GoogleAuthProvider,FacebookAuthProvider:U.FacebookAuthProvider})};
+  DB={doc,batch:()=>{const b=F.writeBatch(fs);return{set:(d,o)=>b.set(d.ref,o),commit:()=>b.commit()}}};
   const go=pr=>au.signInWithPopup(pr).catch(e=>{if(e&&(e.code=='auth/popup-blocked'||e.code=='auth/operation-not-supported-in-this-environment'))return au.signInWithRedirect(pr);if(!e||e.code!='auth/popup-closed-by-user')toast('Login gagal: '+((e&&e.code)||'coba lagi'))});
   $('#bGoogle').onclick=()=>go(new firebase.auth.GoogleAuthProvider());
   $('#bFb').onclick=()=>go(new firebase.auth.FacebookAuthProvider());
-  au.onAuthStateChanged(async us=>{if(!us||acc)return;const pid=(us.providerData[0]||{}).providerId||'',nw=await fbLogin(us,pid.indexOf('facebook')>=0?'facebook':'google');toast(nw?'Akun dibuat, ID kamu '+me.id:'Selamat datang, '+dnm())})
+  au.onAuthStateChanged(async us=>{if(!us||acc)return;const pid=(us.providerData[0]||{}).providerId||'',nw=await fbLogin(us,pid.indexOf('facebook')>=0?'facebook':'google');if(nw!==null)toast(nw?'Akun dibuat, ID kamu '+me.id:'Selamat datang, '+dnm())})
  }).catch(()=>toast('Gagal memuat Firebase, cek internet'));
 }
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-const BK=['h','dm','tu','td','tdd','tda','id','fr','ev','evs','evr','gls','dn','av','bn','pv','em','kills','rk','hn','rd','pty','vf'];
+let linking=0;
+$('#aLink').onclick=async()=>{if(!acc||!me||isOn(acc)||linking)return;
+ if(!FBC)return toast('Login Google belum diaktifkan (firebaseConfig kosong)');
+ if(!window.firebase||!firebase.apps.length||!DB)return toast('Google belum siap, cek internet lalu coba lagi');
+ linking=1;const old=acc,src=me;
+ try{const us=(await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())).user,n='g_'+us.uid;
+  if((await DB.doc('acc/'+n).get()).exists){await firebase.auth().signOut();return toast('Gmail ini sudah punya akun FONIX. Pakai Gmail lain.')}
+  if(acc!==old)return;
+  let id=src.id;const q=await DB.doc('ids/'+id).get();if(q.exists&&q.data().n!==n)id=await newId();
+  const o=JSON.parse(JSON.stringify(src));Object.assign(o,{h:'social:google',pv:'google',em:'',dn:(src.dn||old).slice(0,16),id});
+  const b=DB.batch();b.set(DB.doc('acc/'+n),o);b.set(DB.doc('ids/'+id),{n});await b.commit();
+  const all=LS.get('ap_users')||{};delete all[old];all[n]=o;LS.set('ap_users',all);
+  const bk=LS.get('fx_acc_bk')||{};if(bk[old]){bk[n]=bk[old];delete bk[old];LS.set('fx_acc_bk',bk)}
+  login(n,o);toast('Akun terkait dengan Google. ID kamu '+id)
+ }catch(e){const c=(e&&e.code)||'';if(c!='auth/popup-closed-by-user')toast('Gagal mengaitkan: '+(c||'coba lagi'))}
+ finally{linking=0}};
+const BK=['h','dm','tu','td','tdd','tda','id','fr','ev','evs','evr','gls','dn','av','bn','pv','em','kills','rk','hn','rd','pty','vf','wown','wsn','vt'];
 $('#aBkC').onclick=()=>{if(!acc||!me)return;const o={};BK.forEach(k=>{if(me[k]!==undefined)o[k]=me[k]});const c=btoa(unescape(encodeURIComponent(JSON.stringify({n:acc,u:o}))));
  try{navigator.clipboard.writeText(c).then(()=>toast('Kode cadangan disalin'),()=>{$('#aWho').textContent='Kode cadangan: '+c})}catch(e){$('#aWho').textContent='Kode cadangan: '+c}};
 $('#aBkR').onclick=async()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('#aBk').value.trim())))),n=d.n,r=d.u;
  if(!/^[a-z0-9_]{3,16}$/.test(n)||!r||typeof r.h!=='string'||!r.id)throw 0;const u={};BK.forEach(k=>{if(r[k]!==undefined)u[k]=r[k]});if(!Array.isArray(u.fr))u.fr=[];if(!Array.isArray(u.ev))u.ev=[0];
  const ex=await getAcc(n);if(ex&&ex.h!==u.h)return toast('Kode tidak cocok dengan akun yang ada');
- if(!ex&&DB)u.id=await newId();await putAcc(n,u);login(n,u);$('#aBk').value='';$('#mAcc').classList.add('hide');toast('Akun dipulihkan: '+dnm())}catch(e){toast('Kode cadangan tidak valid')}};
+ if(!ex&&DB&&!/^\d{3}$/.test(u.id))u.id=await newId();await putAcc(n,u);login(n,u);$('#aBk').value='';$('#mAcc').classList.add('hide');toast('Akun dipulihkan: '+dnm())}catch(e){toast('Kode cadangan tidak valid')}};
 // Evo + spin
 const EV=[['Tulang Hijau',0x7dff2a,0x2fe00a,'Biasa'],['Api Merah',0xff4a3a,0xe01a0a,'Biasa'],['Es Biru',0x5ad2ff,0x0a9be0,'Langka'],['Emas Kerajaan',0xffd23a,0xe0a50a,'Epik'],['Ungu Gaib',0xb26bff,0x7a1ae0,'Epik'],['Putih Suci',0xf2f6ff,0x9ec4ff,'Legendaris'],
 ['Petir Kuning',0xffee3a,0xd9b800,'Langka'],['Zamrud Naga',0x1fffa0,0x05b36b,'Langka'],['Magenta Neon',0xff3df0,0xb000a8,'Epik'],['Lava Inti',0xff8a1e,0xe03a00,'Epik'],['Samudra Dalam',0x2f7bff,0x0a2fb0,'Epik'],['Fajar Emas',0xffc94a,0xff7a00,'Legendaris'],['Hantu Biru',0xcfe9ff,0x4aa8ff,'Legendaris'],['Dewa Pelangi (Termahal)',0xff3d5a,0xff3d5a,'Mitik','s',1],
@@ -2729,7 +2740,7 @@ function pfPic(f,kind){if(!f)return;if(!me)return toast('Masuk dulu untuk ubah p
  $('#pfEr').onclick=()=>{if(!me)return toast('Masuk dulu untuk ubah profil');saveAcc({av:null,bn:null});pfUi();toast('Foto & banner dikembalikan')}}
 $('#pf').onclick=()=>{pfUi();open('#mPf')};$('#pfC').onclick=()=>{if(!me)return toast('Masuk dulu untuk dapat ID');try{navigator.clipboard.writeText(me.id).then(()=>toast('ID disalin'),()=>toast('Gagal menyalin, ID: '+me.id))}catch(e){toast('ID kamu: '+me.id)}};
 (async()=>{const c=cl0();if(c){try{if(!FBC)DB=await c.use('db')}catch(e){}try{RM=await c.use('room');if(RM)RM.onPeers(onLobby)}catch(e){}}
- const cu=LS.get('ap_cur');if(cu&&!FBC){const u=await getAcc(cu);if(u)login(cu,u)}if(!acc){gLoad();dmt();try{applyEvo(evs);applyRf(evr);evUi()}catch(e){}}accUi()})();
+ const cu=LS.get('ap_cur');if(cu&&!(FBC&&isOn(cu))){const u=await getAcc(cu);if(u)login(cu,u)}if(!acc){gLoad();dmt();try{applyEvo(evs);applyRf(evr);evUi()}catch(e){}}accUi()})();
 dmt();accUi();
 const ICO='<span class="dg"></span>';
 let amt=0,met=null;
@@ -6463,4 +6474,12 @@ async function Laporan(){try{const r=await ad({action:'reports'});if(!r.items.le
 })();
 
 }catch(e){console.warn("FONIX Security gagal dimuat",e)}
-</script></body></html>
+</script>
+<script>
+/* Tombol "Login with Google": memakai sistem Firebase yang sudah ada di game */
+function loginDenganGoogle(){
+ const tombol=document.getElementById(acc?'aLink':'bGoogle'); // sudah punya akun: kaitkan; tamu: masuk
+ tombol.onclick();
+}
+</script>
+</body></html>

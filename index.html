@@ -2459,7 +2459,7 @@ var wsl=null,wown=[],wact=0,_wk='';
 const open=id=>$(id).classList.remove('hide');
 document.querySelectorAll('.modal').forEach(m=>{const x=m.querySelector('.x');if(x)x.onclick=()=>m.classList.add('hide');m.addEventListener('pointerdown',e=>{if(e.target==m&&m.id!='mNick')m.classList.add('hide')})});
 /* Top Up: langsung ke WhatsApp admin, ID pemain diambil otomatis dari akun yang sedang login */
-const WA_ADMIN='6282167326732';
+const WA_ADMIN='6282163736732';
 $('#tTop').onclick=()=>{
  const pid=me?me.id:null;
  if(!pid)return toast('Masuk dulu supaya ID pemain terisi, lalu tekan Top Up lagi');

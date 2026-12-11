@@ -299,7 +299,7 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
 </div>
 <div id="lobby">
  <div id="ewH">Ketuk karakter untuk emote</div>
- <div id="brand"><h1>IPAN HUWAE</h1><p>Pembuat game: IPAN HUWAE HATUANG &middot; Versi 2</p></div>
+ <div id="brand"><h1>IPAN HUWAE</h1><p>Pembuat game: IPAN HUWAE HATUANG &middot; Versi 3</p></div>
  <div id="pf" style="position:absolute;left:14px;top:calc(62px + env(safe-area-inset-top,0px));display:flex;gap:10px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:6px 16px 6px 6px;cursor:pointer"><div id="pfa" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ffb02e,#d6342c);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#1b1100">T</div><div><div id="pfn" style="font-weight:700">Tamu</div><div id="pfi" style="font-size:12px;color:var(--mu)">Masuk untuk dapat ID</div></div></div>
  <div id="menu"><button class="btn" id="mGo">Masuk SG</button><button class="gh" id="mGd">Gudang Senjata</button><button class="gh" id="bSp">Spin Evo</button><button class="gh" id="bGs">Toko Gloo</button><button class="gh" id="bWs">Toko Senjata</button></div>
  <button id="bLoginG" onclick="loginDenganGoogle()" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:5;background:#fff;color:#222;border:0;border-radius:12px;padding:10px 16px;font:700 14px system-ui">Login with Google</button>
@@ -2460,13 +2460,13 @@ let pty={},gls=-1,dm=0,acc=null,me=null,DB=null,RM=null,GR=null,want=null,invRm=
 const RP={},NM={};
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cl0=()=>window.claude&&window.claude.use?window.claude:null;
-async function getAcc(n){if(DB){try{const q=await DB.doc('acc/'+n).get();return q.exists?q.data():null}catch(e){}}const u=LS.get('ap_users')||{};return Object.prototype.hasOwnProperty.call(u,n)?u[n]:null}
-async function putAcc(n,o){if(DB){try{await DB.doc('acc/'+n).set(o);await DB.doc('ids/'+o.id).set({n})}catch(e){}}const u=LS.get('ap_users')||{};u[n]=o;LS.set('ap_users',u)}
+async function getAcc(n){if(DB&&isOn(n)){try{const q=await DB.doc('acc/'+n).get();return q.exists?q.data():null}catch(e){}}const u=LS.get('ap_users')||{};return Object.prototype.hasOwnProperty.call(u,n)?u[n]:null}
+async function putAcc(n,o){if(DB&&isOn(n)){try{await DB.doc('acc/'+n).set(o);await DB.doc('ids/'+o.id).set({n})}catch(e){}}const u=LS.get('ap_users')||{};u[n]=o;LS.set('ap_users',u)}
 const GK='fx_guest';
 function gSave(){if(acc)return;try{LS.set(GK,{dm,tu,td,tdd,tda,ev,evs,evr,gls,pty,gk})}catch(e){}}
 function gLoad(){const g=LS.get(GK);if(!g||acc)return;dm=0;tu=0;td=g.td||0;tdd=g.tdd||'';tda=g.tda||0;if(Array.isArray(g.ev)&&g.ev.length)ev=g.ev;evs=g.evs||0;evr=g.evr!=null?g.evr:-1;gls=(g.gls!=null&&ev.includes(g.gls))?g.gls:-1;if(g.pty&&typeof g.pty=='object')pty=g.pty;gk=g.gk|0}
 setInterval(gSave,3000);addEventListener('pagehide',gSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)gSave()});
-function saveAcc(p){if(!acc||!me){gSave();return}Object.assign(me,p);try{const m=LS.get('fx_acc_bk')||{},b=m[acc]||{};if(p.vt&&p.vt.own&&Array.isArray(p.vt.own.emo))b.emo=p.vt.own.emo.slice();if(Array.isArray(p.ev))b.ev=p.ev.slice();m[acc]=b;LS.set('fx_acc_bk',m)}catch(e){}if(DB){const _a=acc;DB.doc('acc/'+_a).update(p).catch(()=>{try{DB.doc('acc/'+_a).set(p,{merge:true}).catch(()=>{})}catch(e){}})}const u=LS.get('ap_users')||{};u[acc]=me;LS.set('ap_users',u)}
+function saveAcc(p){if(!acc||!me){gSave();return}Object.assign(me,p);try{const m=LS.get('fx_acc_bk')||{},b=m[acc]||{};if(p.vt&&p.vt.own&&Array.isArray(p.vt.own.emo))b.emo=p.vt.own.emo.slice();if(Array.isArray(p.ev))b.ev=p.ev.slice();m[acc]=b;LS.set('fx_acc_bk',m)}catch(e){}if(DB&&isOn(acc)){const _a=acc;DB.doc('acc/'+_a).update(p).catch(()=>{try{DB.doc('acc/'+_a).set(p,{merge:true}).catch(()=>{})}catch(e){}})}const u=LS.get('ap_users')||{};u[acc]=me;LS.set('ap_users',u)}
 const pbUi=()=>{const e=$('#pBadge');if(!e)return;if(!acc){e.innerHTML='';e.style.display='none';return}e.style.display='';const l=pLv(),c=PCOL[l],on=l>0;
  e.innerHTML=`<svg viewBox="0 0 48 48"><defs><linearGradient id="pbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${on?'#1b1100':'#2a3445'}" stop-opacity=".85"/></linearGradient></defs><path d="M24 2 43 9v15c0 11-8 19-19 22C13 43 5 35 5 24V9z" fill="url(#pbg)" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 9l3.6 7.4 8.1 1.2-5.9 5.7 1.4 8.1L24 27.600l-7.200 3.800 1.400-8.100-5.900-5.700 8.100-1.200z" fill="${on?'#fff7d6':'#6b7a90'}" opacity="${on?1:.7}"/><text x="24" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke" font-family="sans-serif">${l}</text></svg>`;
  e.title=l?'Prime '+l:'Belum Prime'};
@@ -2503,7 +2503,8 @@ function primeUi(){try{pbUi()}catch(e){}const l=pLv(),nx=PR[l],c=PCOL[l];
  h+='<div class="pt">'+PR.map((r,i)=>`<div class="${l>i?'ok':''}"><b style="color:${PCOL[i+1]}">Prime ${i+1}</b>${fn(r)} dm</div>`).join('')+'</div>';
  ['#prW','#pfPr'].forEach(q=>{const e=$(q);if(e)e.innerHTML=h})}
 const hs=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-async function newId(){const r=()=>String(100+Math.floor(Math.random()*900));for(let i=0;i<60;i++){const id=r();if(!DB)return id;try{const q=await DB.doc('ids/'+id).get();if(!q.exists)return id}catch(e){return id}}return r()}
+const cepat=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),5000))]);
+async function newId(){const r=()=>String(100+Math.floor(Math.random()*900));for(let i=0;i<60;i++){const id=r();if(!DB)return id;try{const q=await cepat(DB.doc('ids/'+id).get());if(!q.exists)return id}catch(e){return id}}return r()}
 async function migId(n,u){const old=u.id;if(/^\d{3}$/.test(old))return;const id=await newId();
  if(DB){try{await DB.doc('ids/'+id).set({n});for(const f of u.fr||[]){const q=await DB.doc('ids/'+f).get();if(q.exists){const fn=q.data().n,a=await DB.doc('acc/'+fn).get();if(a.exists)await DB.doc('acc/'+fn).update({fr:(a.data().fr||[]).map(x=>x==old?id:x)})}}await DB.doc('ids/'+old).delete()}catch(e){return}}
  saveAcc({id});accUi();frUi();pres()}
@@ -2523,7 +2524,7 @@ async function auth(reg){const n=$('#aUser').value.trim().toLowerCase(),p=$('#aP
  if(reg){if(u)return toast('Nama sudah dipakai');u={h,dm,tu,td,tdd,tda,id:await newId(),fr:[],ev:[0],evs:0};await putAcc(n,u)}else{if(!u)return toast('Akun tidak ada di perangkat ini. Pakai Pulihkan akun lama atau kode cadangan');if(u.h!==h)return toast('Nama atau kata sandi salah')}
  login(n,u);$('#mAcc').classList.add('hide');$('#aPin').value='';toast(reg?'Akun dibuat, ID kamu '+u.id:'Selamat datang, '+n)}
 // Login sosmed + cadangan akun
-async function pickId(o){o=(o||'').trim();if(/^\d{3}$/.test(o)){if(!DB)return o;try{const q=await DB.doc('ids/'+o).get();if(!q.exists)return o;toast('ID lama sudah dipakai orang lain, dapat ID baru')}catch(e){return o}}return newId()}
+async function pickId(o){o=(o||'').trim();if(/^\d{3}$/.test(o)){if(!DB)return o;try{const q=await cepat(DB.doc('ids/'+o).get());if(!q.exists)return o;toast('ID lama sudah dipakai orang lain, dapat ID baru')}catch(e){return o}}return newId()}
 $('#aRec').onclick=async()=>{const n=$('#aUser').value.trim().toLowerCase(),p=$('#aPin').value;if(!/^[a-z0-9_]{3,16}$/.test(n))return toast('Isi nama lama dulu (3-16 huruf, angka, atau _)');if(p.length<4)return toast('Isi kata sandi, minimal 4 karakter');
  if(await getAcc(n))return toast('Akun itu masih ada, tinggal tekan Masuk');
  const h=await hs(n+':'+p),id=await pickId($('#aOld').value),u={h,dm,tu,td,tdd,tda,id,fr:[],ev:[0],evs:0};await putAcc(n,u);login(n,u);$('#mAcc').classList.add('hide');$('#aPin').value='';toast('Akun lama dipulihkan, ID '+id)};
@@ -2531,7 +2532,7 @@ const belumSiap=()=>toast(location.protocol.startsWith('http')?'Google belum sia
 $('#bGoogle').onclick=belumSiap;$('#bFb').onclick=belumSiap;
 const ld=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.async=true;e.onload=ok;e.onerror=no;document.head.append(e)});
 const FBC={apiKey:"AIzaSyCUC2pq_4mmWTYNi4eClBM1Ey4_TAOM5hw",authDomain:"fonix-game-38320.firebaseapp.com",projectId:"fonix-game-38320",storageBucket:"fonix-game-38320.firebasestorage.app",messagingSenderId:"275393749040",appId:"1:275393749040:web:e77da14d7e617c738b0df5"};
-async function fbLogin(us,pv){const n=(pv=='google'?'g_':'f_')+us.uid;let u,nw=0;try{const q=await DB.doc('acc/'+n).get();u=q.exists?q.data():null}catch(e){toast('Gagal memuat akun, cek internet');return null}
+async function fbLogin(us,pv){const n=(pv=='google'?'g_':'f_')+us.uid;let u,nw=0;try{const q=await cepat(DB.doc('acc/'+n).get());u=q.exists?q.data():null}catch(e){toast('Gagal memuat akun, cek internet');return null}
  if(!u){nw=1;u={h:'social:'+pv,dn:((us.displayName||'Pemain').trim()).slice(0,16)||'Pemain',pv,em:'',dm,tu,td,tdd,tda,id:await newId(),fr:[],ev:[0],evs:0};await putAcc(n,u)}
  login(n,u);['#mAcc'].forEach(q=>$(q).classList.add('hide'));return nw}
 if(FBC){
@@ -2557,9 +2558,9 @@ $('#aLink').onclick=async()=>{if(!acc||!me||isOn(acc)||linking)return;
  if(!window.firebase||!firebase.apps.length||!DB)return toast('Google belum siap, cek internet lalu coba lagi');
  linking=1;const old=acc,src=me;
  try{const us=(await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())).user,n='g_'+us.uid;
-  if((await DB.doc('acc/'+n).get()).exists){await firebase.auth().signOut();return toast('Gmail ini sudah punya akun FONIX. Pakai Gmail lain.')}
+  if((await cepat(DB.doc('acc/'+n).get())).exists){await firebase.auth().signOut();return toast('Gmail ini sudah punya akun FONIX. Pakai Gmail lain.')}
   if(acc!==old)return;
-  let id=src.id;const q=await DB.doc('ids/'+id).get();if(q.exists&&q.data().n!==n)id=await newId();
+  let id=src.id;const q=await cepat(DB.doc('ids/'+id).get());if(q.exists&&q.data().n!==n)id=await newId();
   const o=JSON.parse(JSON.stringify(src));Object.assign(o,{h:'social:google',pv:'google',em:'',dn:(src.dn||old).slice(0,16),id});
   const b=DB.batch();b.set(DB.doc('acc/'+n),o);b.set(DB.doc('ids/'+id),{n});await b.commit();
   const all=LS.get('ap_users')||{};delete all[old];all[n]=o;LS.set('ap_users',all);
@@ -2570,7 +2571,7 @@ $('#aLink').onclick=async()=>{if(!acc||!me||isOn(acc)||linking)return;
 const BK=['h','dm','tu','td','tdd','tda','id','fr','ev','evs','evr','gls','dn','av','bn','pv','em','kills','rk','hn','rd','pty','vf','wown','wsn','vt'];
 $('#aBkC').onclick=()=>{if(!acc||!me)return;const o={};BK.forEach(k=>{if(me[k]!==undefined)o[k]=me[k]});const c=btoa(unescape(encodeURIComponent(JSON.stringify({n:acc,u:o}))));
  try{navigator.clipboard.writeText(c).then(()=>toast('Kode cadangan disalin'),()=>{$('#aWho').textContent='Kode cadangan: '+c})}catch(e){$('#aWho').textContent='Kode cadangan: '+c}};
-$('#aBkR').onclick=async()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('#aBk').value.trim())))),n=d.n,r=d.u;
+$('#aBkR').onclick=async()=>{const kode=$('#aBk').value.replace(/[^A-Za-z0-9+\/=]/g,'');if(!kode)return toast('Tempel kode cadangan dulu');try{const d=JSON.parse(decodeURIComponent(escape(atob(kode)))),n=d.n,r=d.u;
  if(!/^[a-z0-9_]{3,16}$/.test(n)||!r||typeof r.h!=='string'||!r.id)throw 0;const u={};BK.forEach(k=>{if(r[k]!==undefined)u[k]=r[k]});if(!Array.isArray(u.fr))u.fr=[];if(!Array.isArray(u.ev))u.ev=[0];
  const ex=await getAcc(n);if(ex&&ex.h!==u.h)return toast('Kode tidak cocok dengan akun yang ada');
  if(!ex&&DB&&!/^\d{3}$/.test(u.id))u.id=await newId();await putAcc(n,u);login(n,u);$('#aBk').value='';$('#mAcc').classList.add('hide');toast('Akun dipulihkan: '+dnm())}catch(e){toast('Kode cadangan tidak valid')}};

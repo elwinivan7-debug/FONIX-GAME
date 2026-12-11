@@ -2550,8 +2550,13 @@ const rkLegacy=d=>d.rank_points!=null?Math.max(0,d.rank_points|0):(d.rk|0)>=2?15
 function rkEff(d){const p=rkLegacy(d),s=d.rank_season|0;return s?rkSoft(p,Math.max(0,ssInfo().no-s)):p}
 function rkWrite(p,s){const o={rank_points:p,current_rank:RK_T[rkIdx(p)][0],rank_season:s};
  if(rkIdx(p)>=5&&(me.heroic_season|0)<s){o.heroic_count=(me.heroic_count|0)+1;o.heroic_season=s}saveAcc(o)}
-function rkHero(n){const t=String(n),fs=t.length>2?19:t.length>1?22:26;
- return `<svg viewBox="0 0 48 48"><defs><linearGradient id="hrg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a4d"/><stop offset=".55" stop-color="#e02b2b"/><stop offset="1" stop-color="#5a0a14"/></linearGradient><linearGradient id="hrw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#e0902a"/></linearGradient></defs><g id="hrW"><path d="M17 20 2 9l3 12-4 4 6 3-2 9 12-5z" fill="url(#hrw)" stroke="#fff3c4" stroke-width="1" stroke-linejoin="round"/></g><use href="#hrW" transform="translate(48 0) scale(-1 1)"/><path d="M24 6 35 11v15c0 8-5 14-11 17-6-3-11-9-11-17V11z" fill="url(#hrg)" stroke="#ffd84a" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 9l3-6 5 4 5-4 3 6z" fill="#ffd84a" stroke="#7a4a00" stroke-width="1" stroke-linejoin="round"/><text x="24" y="31" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#fff" stroke="#3a0008" stroke-width="2.6" paint-order="stroke" font-family="sans-serif">${t}</text><text x="24" y="40" text-anchor="middle" font-size="5.5" font-weight="800" fill="#ffd84a" font-family="sans-serif">HEROIC</text></svg>`}
+/* Warna logo Heroic per rank: hanya Heroic(5), Master(6), Grandmaster(7). Rank lain pakai warna Heroic. */
+const HR_C={5:{g:['#ff8a4d','#e02b2b','#5a0a14'],w:['#ffe9a0','#e0902a'],ws:'#fff3c4',r:'#ffd84a',cr:'#ffd84a',cs:'#7a4a00',ts:'#3a0008',lb:'#ffd84a'},
+ 6:{g:['#e2b4ff','#9b3cf0','#2a0848'],w:['#f3e6ff','#a77be0'],ws:'#ffffff',r:'#e6c7ff',cr:'#e6c7ff',cs:'#4a1a7a',ts:'#22053d',lb:'#f0dcff'},
+ 7:{g:['#fff6b8','#f2b318','#5a3200'],w:['#ffffff','#ffd84a'],ws:'#fffbe0',r:'#ffffff',cr:'#ffffff',cs:'#8a5a00',ts:'#3d2200',lb:'#fff1a8'}};
+function rkHero(n,ri){const t=String(n),fs=t.length>2?19:t.length>1?22:26,k=(ri>=5&&ri<=7)?ri:5,c=HR_C[k],u='hr'+k;
+ const glow=k==7?`<path d="M24 3 38 9v17c0 10-6 16-14 20-8-4-14-10-14-20V9z" fill="none" stroke="#fff6b8" stroke-width="2" opacity=".55"/>`:'';
+ return `<svg viewBox="0 0 48 48"><defs><linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.g[0]}"/><stop offset=".55" stop-color="${c.g[1]}"/><stop offset="1" stop-color="${c.g[2]}"/></linearGradient><linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.w[0]}"/><stop offset="1" stop-color="${c.w[1]}"/></linearGradient></defs><g id="${u}W"><path d="M17 20 2 9l3 12-4 4 6 3-2 9 12-5z" fill="url(#${u}w)" stroke="${c.ws}" stroke-width="1" stroke-linejoin="round"/></g><use href="#${u}W" transform="translate(48 0) scale(-1 1)"/>${glow}<path d="M24 6 35 11v15c0 8-5 14-11 17-6-3-11-9-11-17V11z" fill="url(#${u}g)" stroke="${c.r}" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 9l3-6 5 4 5-4 3 6z" fill="${c.cr}" stroke="${c.cs}" stroke-width="1" stroke-linejoin="round"/><text x="24" y="31" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#fff" stroke="${c.ts}" stroke-width="2.6" paint-order="stroke" font-family="sans-serif">${t}</text><text x="24" y="40" text-anchor="middle" font-size="5.5" font-weight="800" fill="${c.lb}" stroke="${c.ts}" stroke-width="1.2" paint-order="stroke" font-family="sans-serif">HEROIC</text></svg>`}
 function rkSync(){if(!rkOk||!acc||!me)return;const n=ssInfo().no,s=me.rank_season|0;
  if(!s){rkWrite(rkLegacy(me),n);return}
  if(n==s&&rkIdx(me.rank_points|0)>=5&&(me.heroic_season|0)<s)rkWrite(me.rank_points|0,s);
@@ -2561,7 +2566,7 @@ function rkSvg(i){const c=RK_T[i][2],crown=i>=5?`<path d="M13 12l3-9 8 6 8-6 3 9
  return `<svg viewBox="0 0 48 48"><path d="M24 7 41 13v13c0 10-7 17-17 20C14 43 7 36 7 26V13z" fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M24 12 37 16v10c0 8-5 13-13 16-8-3-13-8-13-16V16z" fill="#141c2e" opacity=".55"/>${ch}${crown}</svg>`}
 const rkLeft=ms=>{const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?d+' hari '+h+' jam':h+' jam '+Math.floor(ms%36e5/6e4)+' mnt'};
 function rkUi(){try{rkSync()}catch(e){}
- const hb=$('#pfH'),hc=me?me.heroic_count|0:0;if(hb){hb.style.display=hc?'':'none';hb.innerHTML=hc?rkHero(hc):'';hb.title=hc?'Heroic '+hc:''}
+ const hb=$('#pfH'),hc=me?me.heroic_count|0:0;if(hb){hb.style.display=hc?'':'none';hb.innerHTML=hc?rkHero(hc,rkIdx(me.rank_points|0)):'';hb.title=hc?'Heroic '+hc:''}
  const s=ssInfo(),p=me?me.rank_points|0:0,i=rkIdx(p),t=RK_T[i],b=$('#rkBadge'),l=$('#pfR'),x=$('#rkBox');
  if(b){b.style.display=acc?'':'none';b.innerHTML=acc?rkSvg(i):'';b.title=t[0]+' · '+p+' RP'}
  if(l){l.textContent='Season '+s.no+' · '+(me?t[0]+' · '+p+' RP':'Masuk untuk ikut rank');l.style.color=me?t[2]:'var(--mu)'}
@@ -2831,7 +2836,7 @@ function fpOpen(d){FPD=d;const m=$('#fpMenu');if(!m.children.length){[['galeri',
  const c=$('#fpCard');c.innerHTML='';const av=document.createElement('div');av.id='fpAv';if(d.av){av.style.backgroundImage='url("'+d.av+'")'}else av.textContent=d.dn[0].toUpperCase();
  const inf=document.createElement('div');inf.style.cssText='flex:1;min-width:0';const nm=document.createElement('div');nm.className='nm';nm.textContent=d.dn;if(d.vf)nm.insertAdjacentHTML('beforeend','<span class="vfB" title="Terverifikasi">&#10003;</span>');
  const l1=document.createElement('div');l1.className='sb';l1.innerHTML='<span class="lv">Lv'+d.lv+'</span> · '+(d.onl?'Online':'Offline');const l2=document.createElement('div');l2.className='sb';l2.textContent='ID: '+d.id;inf.append(nm,l1,l2);c.append(av,inf);
- const hc=Math.max(0,d.hc|0);if(hc){const hb=document.createElement('div');hb.className='fpHero';hb.title='Heroic '+hc;try{hb.innerHTML=rkHero(hc)}catch(e){}c.append(hb)}
+ const hc=Math.max(0,d.hc|0);if(hc){const hb=document.createElement('div');hb.className='fpHero';hb.title='Heroic '+hc;try{hb.innerHTML=rkHero(hc,d.ri)}catch(e){}c.append(hb)}
  $('#mFp').classList.remove('hide');fpTab('galeri');fpChar(d.ou,d.sj)}
 $('#fpX').onclick=()=>{$('#mFp').classList.add('hide');fpStop()};
 async function peek(id){id=String(id);toast('Membuka profil '+id+'...');let d={},n=id;
@@ -2843,7 +2848,7 @@ async function peek(id){id=String(id);toast('Membuka profil '+id+'...');let d={}
  let ou=typeof d.ou=='string'?d.ou:'';if(!ou&&d.vt&&d.vt.eq)ou=VC.map(([c])=>d.vt.eq[c]|0).join(',');
  fpOpen({sj:fpSenjata(d),id,dn,vf:d.vf,av:okI(d.av)?d.av:'',bn:okI(d.bn)?d.bn:'',evrn:en(d.evr),glsn:en(d.gls),eq:(ou?ou.split(','):[]).map(Number),kills:k,lv:1+Math.floor(k/10),pl,dm:d.dm||0,
   fc:d.fc!=null?d.fc:(Array.isArray(d.fr)?d.fr.length:0),evc:d.evc!=null?d.evc:(Array.isArray(d.ev)?d.ev.length:0),evn:d.evn||(EV[ei]?EV[ei][0]:'-'),
-  rkc:rt[2],rkt:rt[0]=='Grandmaster'?'GM':rt[0][0],rkn:rt[0]+' '+rp+' RP',onl:RM?!!ON[id]:true,ou,hc:d.heroic_count|0})}
+  rkc:rt[2],rkt:rt[0]=='Grandmaster'?'GM':rt[0][0],rkn:rt[0]+' '+rp+' RP',onl:RM?!!ON[id]:true,ou,hc:d.heroic_count|0,ri:rkIdx(rp)})}
 function addInv(id,n,dn,has){if(!me)return;if(!RM&&window.FXP&&FXP.inv)return FXP.inv(id);if(!RM)return toast('Butuh koneksi online');if(!ON[id])return toast(dn+' sedang offline');invite(id,!has);toast((has?'Ajakan':'Permintaan')+' terkirim ke '+dn)}
 function invite(id,fr){if(!RM||!me)return;const rm='g-'+me.id;RM.presence({inv:{to:id,rm,k:Date.now(),fr:fr?1:0}}).catch(()=>{});if(!fr)toast('Ajakan terkirim');$('#mFr').classList.add('hide');coop(rm)}
 function coop(rm){want=rm;if(mode=='game')joinRoom(rm);else startGame(false)}

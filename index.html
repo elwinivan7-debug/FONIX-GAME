@@ -2554,7 +2554,7 @@ function accUi(){pfUi();$('#tAcc').textContent=dnm()||'Daftar';$('#aOut').classL
 function isOn(n){return /^[gf]_/.test(n||'')&&n.length>14}
 function pres(){if(RM)RM.presence({id:me?me.id:null,n:acc,vf:hasVf()?1:0}).catch(()=>{})}
 function login(n,u){acc=n;me=u;$('#mNick').classList.add('hide');try{if(LS.get('fx_vf')){if(!u.vf)u.vf=1;try{localStorage.removeItem('fx_vf')}catch(e){}if(DB)DB.doc('acc/'+n).update({vf:1}).catch(()=>{});const q=LS.get('ap_users')||{};q[n]=u;LS.set('ap_users',q)}}catch(e){}if(!u.fr)u.fr=[];ev=u.ev||[0];evs=u.evs||0;try{wLoad(u)}catch(e){}gls=(u.gls!=null&&ev.includes(u.gls))?u.gls:-1;evr=u.evr!=null?u.evr:-1;if(u.dm!=null)dm=u.dm;pty=(u.pty&&typeof u.pty=='object')?u.pty:{};tu=u.tu||0;td=u.td||0;tdd=u.tdd||'';tda=u.tda||0;LS.set('ap_cur',n);dmt();accUi();applyEvo(evs);applyRf(evr);let _fix=0;try{const bk=(LS.get('fx_acc_bk')||{})[n];if(bk){if(Array.isArray(bk.emo)&&bk.emo.length){u.vt=(u.vt&&typeof u.vt=='object')?u.vt:{};u.vt.own=(u.vt.own&&typeof u.vt.own=='object')?u.vt.own:{};const cu=Array.isArray(u.vt.own.emo)?u.vt.own.emo:[],mg=[...new Set(cu.concat(bk.emo))];if(mg.length!=cu.length){u.vt.own.emo=mg;_fix=1}}if(Array.isArray(bk.ev)){const e2=[...new Set((u.ev||[0]).concat(bk.ev))];if(e2.length!=(u.ev||[0]).length){u.ev=e2;ev=e2;_fix=1}}}}catch(e){}try{vtLoad(u)}catch(e){}if(_fix){try{vtSave();saveAcc({ev})}catch(e){}}evUi();frUi();pres();migId(n,u);
- if(unsA){unsA();unsA=null}if(DB){try{unsA=DB.doc('acc/'+n).onSnapshot(q=>{if(q.exists&&me){me.fr=q.data().fr||[];frUi()}},()=>{})}catch(e){}}}
+ if(unsA){unsA();unsA=null}if(DB){try{unsA=DB.doc('acc/'+n).onSnapshot(q=>{if(q.exists&&me){{const d=q.data();me.fr=d.fr||[];frUi();if(typeof d.dm=='number'&&d.dm>dm){const p=d.dm-dm;dm=d.dm;me.dm=dm;if(typeof d.tu=='number'&&d.tu>tu){tu=d.tu;me.tu=tu}dmt();try{pfUi()}catch(e){}toast('+'+p.toLocaleString('id-ID')+' diamond dari Admin')}}}},()=>{})}catch(e){}}}
 async function auth(reg){const n=$('#aUser').value.trim().toLowerCase(),p=$('#aPin').value;if(!/^[a-z0-9_]{3,16}$/.test(n))return toast('Nama 3-16 huruf, angka, atau _');if(p.length<4)return toast('Kata sandi minimal 4 karakter');
  const h=await hs(n+':'+p);let u=await getAcc(n);
  if(reg){if(u)return toast('Nama sudah dipakai');u={h,dm,tu,td,tdd,tda,id:await idTamu(),fr:[],ev:[0],evs:0};await putAcc(n,u)}else{if(!u)return toast('Akun tidak ada di perangkat ini. Pakai Pulihkan akun lama atau kode cadangan');if(u.h!==h)return toast('Nama atau kata sandi salah')}
@@ -2580,7 +2580,7 @@ if(FBC){
   const snap=q=>({exists:q.exists(),data:()=>q.data()});
   const doc=path=>{const r=F.doc(fs,path);return{ref:r,get:async()=>{try{return snap(await F.getDocFromServer(r))}catch(e){if(!e||e.code!='unavailable')throw e;await new Promise(k=>setTimeout(k,1500));return snap(await F.getDocFromServer(r))}},set:(o,op)=>op?F.setDoc(r,o,op):F.setDoc(r,o),update:o=>F.updateDoc(r,o),delete:()=>F.deleteDoc(r),onSnapshot:(f,er)=>F.onSnapshot(r,q=>f(snap(q)),er)}};
   window.firebase={apps:[app],auth:Object.assign(()=>au,{GoogleAuthProvider:U.GoogleAuthProvider,FacebookAuthProvider:U.FacebookAuthProvider})};
-  DB={doc,batch:()=>{const b=F.writeBatch(fs);return{set:(d,o)=>b.set(d.ref,o),commit:()=>b.commit()}}};
+  DB={doc,inc:v=>F.increment(v),batch:()=>{const b=F.writeBatch(fs);return{set:(d,o)=>b.set(d.ref,o),commit:()=>b.commit()}}};
   let memuat=0;const masuk=async us=>{if(memuat||acc&&isOn(acc))return;memuat=1;const pid=(us.providerData[0]||{}).providerId||'';let nw=null;try{nw=await fbLogin(us,pid.indexOf('facebook')>=0?'facebook':'google')}finally{memuat=0}if(nw!==null)toast(nw?'Akun dibuat, ID kamu '+me.id:'Selamat datang, '+dnm());if(nw)fxNick(LS.get('fx_nick')||dnm())};
   const gagal=(e,pr)=>{const c=(e&&e.code)||'';if(c=='auth/popup-blocked'||c=='auth/operation-not-supported-in-this-environment')return au.signInWithRedirect(pr);if(c!='auth/popup-closed-by-user')toast('Login gagal: '+(c||'coba lagi'))};
   const go=pr=>{const cu=au.currentUser;
@@ -2811,6 +2811,59 @@ function pinAsk(){if(cuOK)return;const o=document.createElement('div');o.style.c
 $('#cu').addEventListener('click',()=>pinAsk());$('#cu').addEventListener('focus',()=>{if(!cuOK){$('#cu').blur();pinAsk()}});
 $('#cu').oninput=e=>{if(!cuOK){e.target.value='';return}amt=Math.max(0,Math.min(999999999,+e.target.value||0));sum()};
 function cuLock(){cuOK=false;const c=$('#cu');c.value='';c.setAttribute('readonly','');c.placeholder='Jumlah (admin)'}
+/* ===== PANEL ADMIN: kirim diamond ke ID pemain =====
+   Buka: ketuk angka diamond 7x cepat -> masukkan PIN (sama dengan PIN_H di atas).
+   PIN hanya kunci tampilan. Pengaman sebenarnya = Firestore Rules (hanya akun Google admin yang boleh menambah diamond). */
+(function(){
+ const MAX=999999999;let busy=0,salah=0,kunci=0,taps=0,tapT=0;
+ const el=(t,css,txt)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e};
+ const BOX='position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+ const CARD='background:#111a2b;border:1px solid #2b3a55;border-radius:18px;padding:20px;width:100%;max-width:360px;color:#fff;font-family:inherit;max-height:92vh;overflow:auto';
+ const INP='width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #2b3a55;background:#1b2740;color:#fff;font-size:17px;margin-top:8px';
+ const bt=(t,bg,fg)=>el('button','flex:1;padding:12px;border:0;border-radius:12px;font-size:15px;font-weight:700;background:'+bg+';color:'+fg,t);
+ const fmt=n=>(+n||0).toLocaleString('id-ID');
+ function minta(lanjut){
+  const o=el('div',BOX),c=el('div',CARD);o.append(c);
+  c.append(el('h3','margin:0 0 6px','Khusus Admin'),el('p','margin:0 0 10px;opacity:.7;font-size:14px','Masukkan PIN admin'));
+  const i=el('input',INP+';text-align:center;letter-spacing:6px');i.type='password';i.inputMode='numeric';i.autocomplete='off';i.maxLength=12;i.placeholder='PIN';
+  const er=el('div','color:#ff6b6b;font-size:13px;min-height:18px;margin-top:6px;text-align:center');
+  const r=el('div','display:flex;gap:10px;margin-top:8px'),no=bt('Batal','#2b3a55','#fff'),ok=bt('Buka','#f0a830','#111');r.append(no,ok);c.append(i,er,r);
+  const go=()=>{if(Date.now()<kunci){er.textContent='Terlalu banyak salah. Tunggu '+Math.ceil((kunci-Date.now())/1000)+' detik';return}
+   if(pinH(i.value.trim())===PIN_H){salah=0;o.remove();lanjut()}
+   else{salah++;i.value='';if(salah>=5){salah=0;kunci=Date.now()+60000;er.textContent='PIN salah 5x. Dikunci 60 detik'}else er.textContent='PIN salah';i.focus()}};
+  ok.onclick=go;no.onclick=()=>o.remove();i.onkeydown=e=>{if(e.key=='Enter')go()};
+  document.body.append(o);setTimeout(()=>i.focus(),50)}
+ function panel(){
+  const o=el('div',BOX),c=el('div',CARD);o.append(c);
+  const iid=el('input',INP);iid.type='text';iid.inputMode='numeric';iid.maxLength=12;iid.placeholder='ID pemain';
+  const jml=el('input',INP);jml.type='number';jml.inputMode='numeric';jml.min=1;jml.max=MAX;jml.placeholder='Jumlah diamond';
+  const st=el('div','min-height:40px;margin-top:10px;font-size:14px;line-height:1.4');
+  const r=el('div','display:flex;gap:10px;margin-top:12px'),bC=bt('Cari','#2b3a55','#fff'),bK=bt('Kirim','#f0a830','#111'),bX=bt('Tutup','#2b3a55','#fff');
+  r.append(bC,bK,bX);
+  c.append(el('h3','margin:0 0 4px','Panel Admin: Kirim Diamond'),el('p','margin:0;font-size:13px;opacity:.7','Isi ID, tekan Cari, cek nama pemain, isi jumlah, lalu Kirim.'),iid,jml,st,r);
+  let tgt=null,sure=0,tm=0;
+  const say=(t,k)=>{st.textContent=t;st.style.color=k===1?'#6bff9a':k===0?'#ff6b6b':'#fff'};
+  const upd=()=>{const a=Math.floor(+jml.value),ok=!!tgt&&a>=1&&a<=MAX;bK.disabled=!ok||busy;bK.style.opacity=bK.disabled?'.5':'1';sure=0;clearTimeout(tm);bK.textContent=ok?'Kirim '+fmt(a):'Kirim'};
+  const lepas=()=>{tgt=null;upd()};
+  iid.oninput=lepas;jml.oninput=upd;upd();
+  const izin=()=>{const u=window.firebase&&firebase.apps.length&&firebase.auth().currentUser;if(!DB||!u){say('Firebase belum siap, cek internet',0);return null}if(u.isAnonymous){say('Login dulu dengan akun Google admin di game ini',0);return null}return u};
+  const galat=e=>say(e&&e.code=='permission-denied'?'DITOLAK server: akun ini bukan admin di Firestore Rules.':'Gagal: '+((e&&(e.code||e.message))||'coba lagi'),0);
+  bC.onclick=async()=>{if(busy)return;const id=iid.value.trim();if(!/^\d{1,12}$/.test(id))return say('ID harus berupa angka',0);if(!izin())return;
+   busy=1;lepas();say('Mencari...');
+   try{const q=await DB.doc('ids/'+id).get();if(!q.exists)return say('ID tidak ditemukan',0);
+    const n=q.data().n,a=await DB.doc('acc/'+n).get();if(!a.exists)return say('ID ini masih tamu (belum punya akun). Minta pemain login Google dulu.',0);
+    const d=a.data();tgt={n,id,nama:String(d.dn||'Pemain').slice(0,24)};upd();say('Ditemukan: '+tgt.nama+' (ID '+id+'). Diamond sekarang: '+fmt(d.dm),1)}
+   catch(e){galat(e)}finally{busy=0;upd()}};
+  bK.onclick=async()=>{const a=Math.floor(+jml.value);if(busy||!tgt||!(a>=1&&a<=MAX))return;const u=izin();if(!u)return;
+   if(!sure){sure=1;bK.textContent='Yakin? Tekan lagi: +'+fmt(a)+' ke '+tgt.nama;tm=setTimeout(upd,5000);return}
+   clearTimeout(tm);busy=1;bK.disabled=true;say('Mengirim...');
+   try{await DB.doc('acc/'+tgt.n).set({dm:DB.inc(a),tu:DB.inc(a)},{merge:true});
+    try{await DB.doc('topups/'+Date.now()+'_'+tgt.id).set({id:tgt.id,n:tgt.n,amt:a,by:u.uid,t:Date.now()})}catch(e){}
+    const b=await DB.doc('acc/'+tgt.n).get();say('BERHASIL: +'+fmt(a)+' diamond ke '+tgt.nama+' (ID '+tgt.id+'). Diamond sekarang: '+fmt((b.data()||{}).dm),1);jml.value='';tgt=null}
+   catch(e){galat(e)}finally{busy=0;upd()}};
+  bX.onclick=()=>o.remove();document.body.append(o)}
+ document.getElementById('dmn').addEventListener('click',()=>{const n=Date.now();taps=(n-tapT>3000)?1:taps+1;tapT=n;if(taps>=7){taps=0;minta(panel)}});
+})();
 function sum(){document.querySelectorAll('#pk button').forEach(b=>b.classList.toggle('sel',+b.dataset.n==amt&&!$('#cu').value));
  $('#sm').textContent=amt?`${amt.toLocaleString('id-ID')} diamond`+(PRICE[amt]&&!cuOK?` · Rp${PRICE[amt].toLocaleString('id-ID')}`:''):'Pilih jumlah diamond';$('#pay').disabled=!amt}
 $('#lgB').onclick=e=>{e.preventDefault();$('#lgC').textContent=CONTACT?'Kontak: '+CONTACT:'';$('#mLg').classList.remove('hide')};

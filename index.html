@@ -299,7 +299,7 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
 </div>
 <div id="lobby">
  <div id="ewH">Ketuk karakter untuk emote</div>
- <div id="brand"><h1>IPAN HUWAE</h1><p>Pembuat game: IPAN HUWAE HATUANG &middot; Versi 3</p></div>
+ <div id="brand"><h1>IPAN HUWAE</h1><p>Pembuat game: IPAN HUWAE HATUANG &middot; Versi 4</p></div>
  <div id="pf" style="position:absolute;left:14px;top:calc(62px + env(safe-area-inset-top,0px));display:flex;gap:10px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:6px 16px 6px 6px;cursor:pointer"><div id="pfa" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ffb02e,#d6342c);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#1b1100">T</div><div><div id="pfn" style="font-weight:700">Tamu</div><div id="pfi" style="font-size:12px;color:var(--mu)">Masuk untuk dapat ID</div></div></div>
  <div id="menu"><button class="btn" id="mGo">Masuk SG</button><button class="gh" id="mGd">Gudang Senjata</button><button class="gh" id="bSp">Spin Evo</button><button class="gh" id="bGs">Toko Gloo</button><button class="gh" id="bWs">Toko Senjata</button></div>
  <button id="bLoginG" onclick="loginDenganGoogle()" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:5;background:#fff;color:#222;border:0;border-radius:12px;padding:10px 16px;font:700 14px system-ui">Login with Google</button>
@@ -2540,7 +2540,7 @@ if(FBC){
  Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]).then(([A,U,F])=>{
   // penghubung: SDK modular 13.5.0 dipakai lewat nama fungsi yang sudah ada di game
   const app=A.initializeApp(FBC),ua=U.getAuth(app),fs=F.getFirestore(app);
-  const au={signInWithPopup:p=>U.signInWithPopup(ua,p),signInWithRedirect:p=>U.signInWithRedirect(ua,p),signOut:()=>U.signOut(ua),onAuthStateChanged:f=>U.onAuthStateChanged(ua,f)};
+  const au={signInWithPopup:p=>U.signInWithPopup(ua,p),signInWithRedirect:p=>U.signInWithRedirect(ua,p),signOut:()=>U.signOut(ua),onAuthStateChanged:f=>U.onAuthStateChanged(ua,f),get currentUser(){return ua.currentUser},linkWithPopup:(user,p)=>U.linkWithPopup(user,p),signInWithCredential:c=>U.signInWithCredential(ua,c),signInAnonymously:()=>U.signInAnonymously(ua)};
   const snap=q=>({exists:q.exists(),data:()=>q.data()});
   const doc=path=>{const r=F.doc(fs,path);return{ref:r,get:async()=>snap(await F.getDoc(r)),set:(o,op)=>op?F.setDoc(r,o,op):F.setDoc(r,o),update:o=>F.updateDoc(r,o),delete:()=>F.deleteDoc(r),onSnapshot:(f,er)=>F.onSnapshot(r,q=>f(snap(q)),er)}};
   window.firebase={apps:[app],auth:Object.assign(()=>au,{GoogleAuthProvider:U.GoogleAuthProvider,FacebookAuthProvider:U.FacebookAuthProvider})};
@@ -2548,7 +2548,7 @@ if(FBC){
   const go=pr=>au.signInWithPopup(pr).catch(e=>{if(e&&(e.code=='auth/popup-blocked'||e.code=='auth/operation-not-supported-in-this-environment'))return au.signInWithRedirect(pr);if(!e||e.code!='auth/popup-closed-by-user')toast('Login gagal: '+((e&&e.code)||'coba lagi'))});
   $('#bGoogle').onclick=()=>go(new firebase.auth.GoogleAuthProvider());
   $('#bFb').onclick=()=>go(new firebase.auth.FacebookAuthProvider());
-  au.onAuthStateChanged(async us=>{if(!us||acc)return;const pid=(us.providerData[0]||{}).providerId||'',nw=await fbLogin(us,pid.indexOf('facebook')>=0?'facebook':'google');if(nw!==null)toast(nw?'Akun dibuat, ID kamu '+me.id:'Selamat datang, '+dnm())})
+  au.onAuthStateChanged(async us=>{if(!us){au.signInAnonymously().catch(e=>{window.fxAnonErr=(e&&e.code)||String(e)});return}if(us.isAnonymous||acc)return;const pid=(us.providerData[0]||{}).providerId||'',nw=await fbLogin(us,pid.indexOf('facebook')>=0?'facebook':'google');if(nw!==null)toast(nw?'Akun dibuat, ID kamu '+me.id:'Selamat datang, '+dnm())})
  }).catch(()=>toast('Gagal memuat Firebase, cek internet'));
 }
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -2556,9 +2556,18 @@ let linking=0;
 $('#aLink').onclick=async()=>{if(!acc||!me||isOn(acc)||linking)return;
  if(!FBC)return toast('Login Google belum diaktifkan (firebaseConfig kosong)');
  if(!window.firebase||!firebase.apps.length||!DB)return toast('Google belum siap, cek internet lalu coba lagi');
- linking=1;const old=acc,src=me;
- try{const us=(await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())).user,n='g_'+us.uid;
-  if((await cepat(DB.doc('acc/'+n).get())).exists){await firebase.auth().signOut();return toast('Gmail ini sudah punya akun FONIX. Pakai Gmail lain.')}
+ linking=1;const old=acc,src=me;let tahap='login Google';
+ try{const au=firebase.auth(),provider=new firebase.auth.GoogleAuthProvider(),cu=au.currentUser;let us;
+  if(cu&&cu.providerData.some(x=>x.providerId=='google.com'))us=cu; // sudah terkait di percobaan sebelumnya
+  else if(cu&&cu.isAnonymous){
+   try{us=(await au.linkWithPopup(cu,provider)).user}
+   catch(e){if(e.code!='auth/credential-already-in-use')throw e;
+    // Gmail sudah terdaftar di Firebase: masuk ke akun itu, data game dicek di bawah
+    const cred=firebase.auth.GoogleAuthProvider.credentialFromError(e);if(!cred)throw e;
+    us=(await au.signInWithCredential(cred)).user}}
+  else throw{code:window.fxAnonErr||'auth/no-current-user',message:'Sesi anonim belum ada. Aktifkan Anonymous di Firebase > Authentication > Sign-in method, lalu muat ulang game.'};
+  const n='g_'+us.uid;tahap='database';
+  if((await cepat(DB.doc('acc/'+n).get())).exists){await firebase.auth().signOut();return alert('Gmail ini sudah punya akun FONIX (credential-already-in-use). Pakai Gmail lain.')}
   if(acc!==old)return;
   let id=src.id;const q=await cepat(DB.doc('ids/'+id).get());if(q.exists&&q.data().n!==n)id=await newId();
   const o=JSON.parse(JSON.stringify(src));Object.assign(o,{h:'social:google',pv:'google',em:'',dn:(src.dn||old).slice(0,16),id});
@@ -2566,7 +2575,7 @@ $('#aLink').onclick=async()=>{if(!acc||!me||isOn(acc)||linking)return;
   const all=LS.get('ap_users')||{};delete all[old];all[n]=o;LS.set('ap_users',all);
   const bk=LS.get('fx_acc_bk')||{};if(bk[old]){bk[n]=bk[old];delete bk[old];LS.set('fx_acc_bk',bk)}
   login(n,o);toast('Akun terkait dengan Google. ID kamu '+id)
- }catch(e){const c=(e&&e.code)||'';if(c!='auth/popup-closed-by-user')toast('Gagal mengaitkan: '+(c||'coba lagi'))}
+ }catch(e){console.error('Gagal mengaitkan',tahap,e);const c=(e&&e.code)||'';if(c!='auth/popup-closed-by-user')alert('Gagal mengaitkan (tahap '+tahap+')\nKode: '+(c||'-')+'\nPesan: '+((e&&e.message)||e))}
  finally{linking=0}};
 const BK=['h','dm','tu','td','tdd','tda','id','fr','ev','evs','evr','gls','dn','av','bn','pv','em','kills','rk','hn','rd','pty','vf','wown','wsn','vt'];
 $('#aBkC').onclick=()=>{if(!acc||!me)return;const o={};BK.forEach(k=>{if(me[k]!==undefined)o[k]=me[k]});const c=btoa(unescape(encodeURIComponent(JSON.stringify({n:acc,u:o}))));

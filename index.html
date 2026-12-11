@@ -299,7 +299,7 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
 </div>
 <div id="lobby">
  <div id="ewH">Ketuk karakter untuk emote</div>
- <div id="brand"><h1>IPAN HUWAE</h1><p>Pembuat game: IPAN HUWAE HATUANG &middot; Versi 4</p></div>
+ <div id="brand"><h1>IPAN HUWAE</h1><p>Pembuat game: IPAN HUWAE HATUANG &middot; Versi 5</p></div>
  <div id="pf" style="position:absolute;left:14px;top:calc(62px + env(safe-area-inset-top,0px));display:flex;gap:10px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:6px 16px 6px 6px;cursor:pointer"><div id="pfa" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ffb02e,#d6342c);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#1b1100">T</div><div><div id="pfn" style="font-weight:700">Tamu</div><div id="pfi" style="font-size:12px;color:var(--mu)">Masuk untuk dapat ID</div></div></div>
  <div id="menu"><button class="btn" id="mGo">Masuk SG</button><button class="gh" id="mGd">Gudang Senjata</button><button class="gh" id="bSp">Spin Evo</button><button class="gh" id="bGs">Toko Gloo</button><button class="gh" id="bWs">Toko Senjata</button></div>
  <button id="bLoginG" onclick="loginDenganGoogle()" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:5;background:#fff;color:#222;border:0;border-radius:12px;padding:10px 16px;font:700 14px system-ui">Login with Google</button>
@@ -362,6 +362,10 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
  <h3>Privasi</h3><p class="note">Data yang diproses untuk pembelian hanya nomor pesanan dan status pembayaran. Data pembayaran ditangani Midtrans dan metode pembayaran yang kamu pilih. Kami tidak menjual data kamu.</p>
  <p class="note" id="lgC"></p></div></div>
 
+<div class="modal hide" id="mNick" style="z-index:34"><div class="panel" style="max-width:420px"><header><h2>Nama Panggilan</h2></header>
+ <p class="note">Masukkan nama yang tampil di profilmu (3-16 karakter).</p>
+ <input type="text" id="nkIn" maxlength="16" autocomplete="nickname" placeholder="Contoh: Ivan" style="width:100%;box-sizing:border-box">
+ <div class="sum"><button class="gh" id="nkAcc">Sudah punya akun</button><button class="btn" id="nkOk">Simpan</button></div></div></div>
 <div class="modal hide" id="mAcc"><div class="panel"><header><h2>Akun</h2><button class="gh x">Tutup</button></header>
  <div id="aIn"><p class="note">Masuk supaya diamond, Prime, dan senjata Evo tersimpan di akun dan tidak hilang.</p>
  <div id="gBtn"></div><button class="sb sg" id="bGoogle"><i>G</i>Lanjut dengan Google</button>
@@ -2453,7 +2457,7 @@ document.querySelectorAll('.ctl').forEach(el=>{let d=null;
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,2200)};
 var wsl=null,wown=[],wact=0,_wk='';
 const open=id=>$(id).classList.remove('hide');
-document.querySelectorAll('.modal').forEach(m=>{m.querySelector('.x').onclick=()=>m.classList.add('hide');m.addEventListener('pointerdown',e=>{if(e.target==m)m.classList.add('hide')})});
+document.querySelectorAll('.modal').forEach(m=>{const x=m.querySelector('.x');if(x)x.onclick=()=>m.classList.add('hide');m.addEventListener('pointerdown',e=>{if(e.target==m&&m.id!='mNick')m.classList.add('hide')})});
 $('#tTop').onclick=()=>{primeUi();open('#mTop')};$('#tSet').onclick=()=>open('#mSet');$('#mGd').onclick=()=>open('#mGd2');
 let tu=0,td=0,tdd='',tda=0;
 let pty={},gls=-1,dm=0,acc=null,me=null,DB=null,RM=null,GR=null,want=null,invRm=null,invFr=null,ev=[0],evs=0,ON={},invSeen={},unsA=null,spinning=0,ps=0,lastP='',shK=0,gk=0;
@@ -2509,7 +2513,15 @@ async function migId(n,u){const old=u.id;if(/^\d{3}$/.test(old))return;const id=
  if(DB){try{await DB.doc('ids/'+id).set({n});for(const f of u.fr||[]){const q=await DB.doc('ids/'+f).get();if(q.exists){const fn=q.data().n,a=await DB.doc('acc/'+fn).get();if(a.exists)await DB.doc('acc/'+fn).update({fr:(a.data().fr||[]).map(x=>x==old?id:x)})}}await DB.doc('ids/'+old).delete()}catch(e){return}}
  saveAcc({id});accUi();frUi();pres()}
 const dnm=()=>acc?((me&&me.dn)||acc):null;
-function pfUi(){const n=dnm()||'Tamu',k=me?me.kills||0:gk,lv=1+Math.floor(k/10);
+function fxNick(isi){$('#nkIn').value=(isi||LS.get('fx_nick')||'').slice(0,16);open('#mNick')}
+function nickKirim(){LS.set('fx_nick_up',1);const u=window.firebase&&firebase.apps.length&&firebase.auth().currentUser,n=dnm()||LS.get('fx_nick');
+ if(!u||!DB||!n)return;DB.doc('nick/'+u.uid).set({n,t:Date.now()}).then(()=>LS.set('fx_nick_up',0)).catch(e=>console.warn('Nama belum tersimpan online',e&&e.code))}
+setInterval(()=>{if(LS.get('fx_nick_up'))nickKirim()},5000);
+function nickSimpan(){const n=$('#nkIn').value.replace(/[<>&"'`]/g,'').trim().replace(/\s+/g,' ');if(n.length<3||n.length>16)return toast('Nama 3-16 karakter');
+ LS.set('fx_nick',n);$('#mNick').classList.add('hide');if(acc&&me){saveAcc({dn:n});accUi();pres()}else pfUi();nickKirim();toast('Halo, '+n+'!')}
+$('#nkOk').onclick=nickSimpan;$('#nkIn').onkeydown=e=>{if(e.key=='Enter')nickSimpan()};
+$('#nkAcc').onclick=()=>{$('#mNick').classList.add('hide');open('#mAcc')};
+function pfUi(){const n=dnm()||LS.get('fx_nick')||'Tamu',k=me?me.kills||0:gk,lv=1+Math.floor(k/10);
  $('#pfa').textContent=$('#pfA').textContent=n[0].toUpperCase();$('#pfn').textContent=$('#pfN').textContent=n;if(hasVf()){['#pfn','#pfN'].forEach(q=>{const e=$(q);if(e)e.insertAdjacentHTML('beforeend','<span class="vfB" title="Terverifikasi">&#10003;</span>')})}
  $('#pfi').textContent=me?'ID: '+me.id+' · Lv '+lv+(pLv()?' · ★P'+pLv():''):'Masuk untuk dapat ID';$('#pfI').textContent=me?me.id:'-';$('#pfL').textContent=lv;$('#pfX').style.width=(k%10)*10+'%';
  const st=[['Kill',k],['Diamond',dm.toLocaleString('id-ID')],['Teman',me?(me.fr||[]).length:0],['Koleksi Evo',ev.length+'/'+EV.length],['Evo dipakai',EV[evs][0]],['Akun',me?(DB?'Online':'Lokal'):'Tamu']],G=$('#pfS');G.innerHTML='';
@@ -2517,12 +2529,12 @@ function pfUi(){const n=dnm()||'Tamu',k=me?me.kills||0:gk,lv=1+Math.floor(k/10);
 function accUi(){pfUi();$('#tAcc').textContent=dnm()||'Daftar';$('#aOut').classList.toggle('hide',!acc);$('#aIn').classList.toggle('hide',!!acc);$('#aWho').textContent=acc?`Masuk sebagai ${dnm()}${me.pv?' (via '+(me.pv=='google'?'Google':'Facebook')+')':''}. ID Pemain: ${me.id}. ${DB&&isOn(acc)?'Tersimpan online: masuk lagi dengan tombol '+(acc[0]=='g'?'Google':'Facebook')+' dari HP mana pun.':'Data hanya di perangkat ini. Kaitkan dengan Google supaya aman.'}`:'';$('#aLink').classList.toggle('hide',!acc||isOn(acc));$('#bLoginG').classList.toggle('hide',isOn(acc))}
 function isOn(n){return /^[gf]_/.test(n||'')&&n.length>14}
 function pres(){if(RM)RM.presence({id:me?me.id:null,n:acc,vf:hasVf()?1:0}).catch(()=>{})}
-function login(n,u){acc=n;me=u;try{if(LS.get('fx_vf')){if(!u.vf)u.vf=1;try{localStorage.removeItem('fx_vf')}catch(e){}if(DB)DB.doc('acc/'+n).update({vf:1}).catch(()=>{});const q=LS.get('ap_users')||{};q[n]=u;LS.set('ap_users',q)}}catch(e){}if(!u.fr)u.fr=[];ev=u.ev||[0];evs=u.evs||0;try{wLoad(u)}catch(e){}gls=(u.gls!=null&&ev.includes(u.gls))?u.gls:-1;evr=u.evr!=null?u.evr:-1;if(u.dm!=null)dm=u.dm;pty=(u.pty&&typeof u.pty=='object')?u.pty:{};tu=u.tu||0;td=u.td||0;tdd=u.tdd||'';tda=u.tda||0;LS.set('ap_cur',n);dmt();accUi();applyEvo(evs);applyRf(evr);let _fix=0;try{const bk=(LS.get('fx_acc_bk')||{})[n];if(bk){if(Array.isArray(bk.emo)&&bk.emo.length){u.vt=(u.vt&&typeof u.vt=='object')?u.vt:{};u.vt.own=(u.vt.own&&typeof u.vt.own=='object')?u.vt.own:{};const cu=Array.isArray(u.vt.own.emo)?u.vt.own.emo:[],mg=[...new Set(cu.concat(bk.emo))];if(mg.length!=cu.length){u.vt.own.emo=mg;_fix=1}}if(Array.isArray(bk.ev)){const e2=[...new Set((u.ev||[0]).concat(bk.ev))];if(e2.length!=(u.ev||[0]).length){u.ev=e2;ev=e2;_fix=1}}}}catch(e){}try{vtLoad(u)}catch(e){}if(_fix){try{vtSave();saveAcc({ev})}catch(e){}}evUi();frUi();pres();migId(n,u);
+function login(n,u){acc=n;me=u;$('#mNick').classList.add('hide');try{if(LS.get('fx_vf')){if(!u.vf)u.vf=1;try{localStorage.removeItem('fx_vf')}catch(e){}if(DB)DB.doc('acc/'+n).update({vf:1}).catch(()=>{});const q=LS.get('ap_users')||{};q[n]=u;LS.set('ap_users',q)}}catch(e){}if(!u.fr)u.fr=[];ev=u.ev||[0];evs=u.evs||0;try{wLoad(u)}catch(e){}gls=(u.gls!=null&&ev.includes(u.gls))?u.gls:-1;evr=u.evr!=null?u.evr:-1;if(u.dm!=null)dm=u.dm;pty=(u.pty&&typeof u.pty=='object')?u.pty:{};tu=u.tu||0;td=u.td||0;tdd=u.tdd||'';tda=u.tda||0;LS.set('ap_cur',n);dmt();accUi();applyEvo(evs);applyRf(evr);let _fix=0;try{const bk=(LS.get('fx_acc_bk')||{})[n];if(bk){if(Array.isArray(bk.emo)&&bk.emo.length){u.vt=(u.vt&&typeof u.vt=='object')?u.vt:{};u.vt.own=(u.vt.own&&typeof u.vt.own=='object')?u.vt.own:{};const cu=Array.isArray(u.vt.own.emo)?u.vt.own.emo:[],mg=[...new Set(cu.concat(bk.emo))];if(mg.length!=cu.length){u.vt.own.emo=mg;_fix=1}}if(Array.isArray(bk.ev)){const e2=[...new Set((u.ev||[0]).concat(bk.ev))];if(e2.length!=(u.ev||[0]).length){u.ev=e2;ev=e2;_fix=1}}}}catch(e){}try{vtLoad(u)}catch(e){}if(_fix){try{vtSave();saveAcc({ev})}catch(e){}}evUi();frUi();pres();migId(n,u);
  if(unsA){unsA();unsA=null}if(DB){try{unsA=DB.doc('acc/'+n).onSnapshot(q=>{if(q.exists&&me){me.fr=q.data().fr||[];frUi()}},()=>{})}catch(e){}}}
 async function auth(reg){const n=$('#aUser').value.trim().toLowerCase(),p=$('#aPin').value;if(!/^[a-z0-9_]{3,16}$/.test(n))return toast('Nama 3-16 huruf, angka, atau _');if(p.length<4)return toast('Kata sandi minimal 4 karakter');
  const h=await hs(n+':'+p);let u=await getAcc(n);
  if(reg){if(u)return toast('Nama sudah dipakai');u={h,dm,tu,td,tdd,tda,id:await newId(),fr:[],ev:[0],evs:0};await putAcc(n,u)}else{if(!u)return toast('Akun tidak ada di perangkat ini. Pakai Pulihkan akun lama atau kode cadangan');if(u.h!==h)return toast('Nama atau kata sandi salah')}
- login(n,u);$('#mAcc').classList.add('hide');$('#aPin').value='';toast(reg?'Akun dibuat, ID kamu '+u.id:'Selamat datang, '+n)}
+ login(n,u);$('#mAcc').classList.add('hide');$('#aPin').value='';toast(reg?'Akun dibuat, ID kamu '+u.id:'Selamat datang, '+n);if(reg)fxNick(LS.get('fx_nick')||n)}
 // Login sosmed + cadangan akun
 async function pickId(o){o=(o||'').trim();if(/^\d{3}$/.test(o)){if(!DB)return o;try{const q=await cepat(DB.doc('ids/'+o).get());if(!q.exists)return o;toast('ID lama sudah dipakai orang lain, dapat ID baru')}catch(e){return o}}return newId()}
 $('#aRec').onclick=async()=>{const n=$('#aUser').value.trim().toLowerCase(),p=$('#aPin').value;if(!/^[a-z0-9_]{3,16}$/.test(n))return toast('Isi nama lama dulu (3-16 huruf, angka, atau _)');if(p.length<4)return toast('Isi kata sandi, minimal 4 karakter');
@@ -2548,7 +2560,7 @@ if(FBC){
   const go=pr=>au.signInWithPopup(pr).catch(e=>{if(e&&(e.code=='auth/popup-blocked'||e.code=='auth/operation-not-supported-in-this-environment'))return au.signInWithRedirect(pr);if(!e||e.code!='auth/popup-closed-by-user')toast('Login gagal: '+((e&&e.code)||'coba lagi'))});
   $('#bGoogle').onclick=()=>go(new firebase.auth.GoogleAuthProvider());
   $('#bFb').onclick=()=>go(new firebase.auth.FacebookAuthProvider());
-  au.onAuthStateChanged(async us=>{if(!us){au.signInAnonymously().catch(e=>{window.fxAnonErr=(e&&e.code)||String(e)});return}if(us.isAnonymous||acc)return;const pid=(us.providerData[0]||{}).providerId||'',nw=await fbLogin(us,pid.indexOf('facebook')>=0?'facebook':'google');if(nw!==null)toast(nw?'Akun dibuat, ID kamu '+me.id:'Selamat datang, '+dnm())})
+  au.onAuthStateChanged(async us=>{if(!us){au.signInAnonymously().catch(e=>{window.fxAnonErr=(e&&e.code)||String(e)});return}if(us.isAnonymous||acc)return;const pid=(us.providerData[0]||{}).providerId||'',nw=await fbLogin(us,pid.indexOf('facebook')>=0?'facebook':'google');if(nw!==null)toast(nw?'Akun dibuat, ID kamu '+me.id:'Selamat datang, '+dnm());if(nw)fxNick(LS.get('fx_nick')||dnm())})
  }).catch(()=>toast('Gagal memuat Firebase, cek internet'));
 }
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -2745,12 +2757,12 @@ function pfPic(f,kind){if(!f)return;if(!me)return toast('Masuk dulu untuk ubah p
  $('#pfEb').onclick=()=>{if(!me)return toast('Masuk dulu untuk ubah profil');fb.value='';fb.click()};
  fa.onchange=()=>pfPic(fa.files[0],'av');fb.onchange=()=>pfPic(fb.files[0],'bn');
  $('#pfEn').onclick=()=>{if(!me)return toast('Masuk dulu untuk ubah nama');const r=$('#pfNe');r.classList.toggle('hide');$('#pfNi').value=dnm()||'';if(!r.classList.contains('hide'))$('#pfNi').focus()};
- $('#pfNs').onclick=()=>{if(!me)return;const n=$('#pfNi').value.trim().replace(/\s+/g,' ');if(n.length<3||n.length>16)return toast('Nama 3-16 karakter');saveAcc({dn:n});$('#pfNe').classList.add('hide');accUi();pres();toast('Nama diganti jadi '+n)};
+ $('#pfNs').onclick=()=>{if(!me)return;const n=$('#pfNi').value.trim().replace(/\s+/g,' ');if(n.length<3||n.length>16)return toast('Nama 3-16 karakter');saveAcc({dn:n});LS.set('fx_nick',n);nickKirim();$('#pfNe').classList.add('hide');accUi();pres();toast('Nama diganti jadi '+n)};
  $('#pfNi').addEventListener('keydown',e=>{if(e.key=='Enter')$('#pfNs').click()});
  $('#pfEr').onclick=()=>{if(!me)return toast('Masuk dulu untuk ubah profil');saveAcc({av:null,bn:null});pfUi();toast('Foto & banner dikembalikan')}}
 $('#pf').onclick=()=>{pfUi();open('#mPf')};$('#pfC').onclick=()=>{if(!me)return toast('Masuk dulu untuk dapat ID');try{navigator.clipboard.writeText(me.id).then(()=>toast('ID disalin'),()=>toast('Gagal menyalin, ID: '+me.id))}catch(e){toast('ID kamu: '+me.id)}};
 (async()=>{const c=cl0();if(c){try{if(!FBC)DB=await c.use('db')}catch(e){}try{RM=await c.use('room');if(RM)RM.onPeers(onLobby)}catch(e){}}
- const cu=LS.get('ap_cur');if(cu&&!(FBC&&isOn(cu))){const u=await getAcc(cu);if(u)login(cu,u)}if(!acc){gLoad();dmt();try{applyEvo(evs);applyRf(evr);evUi()}catch(e){}}accUi()})();
+ const cu=LS.get('ap_cur');if(cu&&!(FBC&&isOn(cu))){const u=await getAcc(cu);if(u)login(cu,u)}if(!acc){gLoad();dmt();try{applyEvo(evs);applyRf(evr);evUi()}catch(e){}}accUi();if(!acc&&!LS.get('fx_nick')&&!isOn(LS.get('ap_cur')))fxNick()})();
 dmt();accUi();
 const ICO='<span class="dg"></span>';
 let amt=0,met=null;

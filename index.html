@@ -299,7 +299,7 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
 </div>
 <div id="lobby">
  <div id="ewH">Ketuk karakter untuk emote</div>
- <div id="brand"><h1>IPAN HUWAE</h1><p>Pembuat game: IPAN HUWAE HATUANG &middot; Versi 6</p></div>
+ <div id="brand"><h1>IPAN HUWAE</h1><p>Pembuat game: IPAN HUWAE HATUANG &middot; Versi 7</p></div>
  <div id="pf" style="position:absolute;left:14px;top:calc(62px + env(safe-area-inset-top,0px));display:flex;gap:10px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:6px 16px 6px 6px;cursor:pointer"><div id="pfa" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ffb02e,#d6342c);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#1b1100">T</div><div><div id="pfn" style="font-weight:700">Tamu</div><div id="pfi" style="font-size:12px;color:var(--mu)">Masuk untuk dapat ID</div></div></div>
  <div id="menu"><button class="btn" id="mGo">Masuk SG</button><button class="gh" id="mGd">Gudang Senjata</button><button class="gh" id="bSp">Spin Evo</button><button class="gh" id="bGs">Toko Gloo</button><button class="gh" id="bWs">Toko Senjata</button></div>
  <button id="bLoginG" onclick="loginDenganGoogle()" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:5;background:#fff;color:#222;border:0;border-radius:12px;padding:10px 16px;font:700 14px system-ui">Login with Google</button>
@@ -2507,7 +2507,7 @@ function primeUi(){try{pbUi()}catch(e){}const l=pLv(),nx=PR[l],c=PCOL[l];
  h+='<div class="pt">'+PR.map((r,i)=>`<div class="${l>i?'ok':''}"><b style="color:${PCOL[i+1]}">Prime ${i+1}</b>${fn(r)} dm</div>`).join('')+'</div>';
  ['#prW','#pfPr'].forEach(q=>{const e=$(q);if(e)e.innerHTML=h})}
 const hs=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-const cepat=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),5000))]);
+const cepat=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),12000))]);
 async function newId(){const r=()=>String(100+Math.floor(Math.random()*900));for(let i=0;i<60;i++){const id=r();if(!DB)return id;try{const q=await cepat(DB.doc('ids/'+id).get());if(!q.exists)return id}catch(e){return id}}return r()}
 async function migId(n,u){const old=u.id;if(/^\d{3}$/.test(old))return;const id=await newId();
  if(DB){try{await DB.doc('ids/'+id).set({n});for(const f of u.fr||[]){const q=await DB.doc('ids/'+f).get();if(q.exists){const fn=q.data().n,a=await DB.doc('acc/'+fn).get();if(a.exists)await DB.doc('acc/'+fn).update({fr:(a.data().fr||[]).map(x=>x==old?id:x)})}}await DB.doc('ids/'+old).delete()}catch(e){return}}
@@ -2559,26 +2559,26 @@ const belumSiap=()=>toast(location.protocol.startsWith('http')?'Google belum sia
 $('#bGoogle').onclick=belumSiap;$('#bFb').onclick=belumSiap;
 const ld=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.async=true;e.onload=ok;e.onerror=no;document.head.append(e)});
 const FBC={apiKey:"AIzaSyCUC2pq_4mmWTYNi4eClBM1Ey4_TAOM5hw",authDomain:"fonix-game-38320.firebaseapp.com",projectId:"fonix-game-38320",storageBucket:"fonix-game-38320.firebasestorage.app",messagingSenderId:"275393749040",appId:"1:275393749040:web:e77da14d7e617c738b0df5"};
-async function fbLogin(us,pv){const n=(pv=='google'?'g_':'f_')+us.uid;let u,nw=0;try{const q=await cepat(DB.doc('acc/'+n).get());u=q.exists?q.data():null}catch(e){toast('Gagal memuat akun, cek internet');return null}
+async function fbLogin(us,pv){const n=(pv=='google'?'g_':'f_')+us.uid;let u,nw=0;try{const q=await cepat(DB.doc('acc/'+n).get());u=q.exists?q.data():null}catch(e){console.error('Gagal memuat akun',e);alert('Gagal memuat akun\nKode: '+((e&&e.code)||'-')+'\nPesan: '+((e&&e.message)||e));return null}
  if(!u){nw=1;u={h:'social:'+pv,dn:((us.displayName||'Pemain').trim()).slice(0,16)||'Pemain',pv,em:'',dm,tu,td,tdd,tda,id:await idTamu(n),fr:[],ev:[0],evs:0};await putAcc(n,u)}
  login(n,u);['#mAcc'].forEach(q=>$(q).classList.add('hide'));return nw}
 if(FBC){
  const B='https://www.gstatic.com/firebasejs/13.5.0/';
  Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]).then(([A,U,F])=>{
   // penghubung: SDK modular 13.5.0 dipakai lewat nama fungsi yang sudah ada di game
-  const app=A.initializeApp(FBC),ua=U.getAuth(app),fs=F.getFirestore(app);
+  const app=A.initializeApp(FBC),ua=U.getAuth(app),fs=F.initializeFirestore(app,{experimentalForceLongPolling:true});
   const au={signInWithPopup:p=>U.signInWithPopup(ua,p),signInWithRedirect:p=>U.signInWithRedirect(ua,p),signOut:()=>U.signOut(ua),onAuthStateChanged:f=>U.onAuthStateChanged(ua,f),get currentUser(){return ua.currentUser},linkWithPopup:(user,p)=>U.linkWithPopup(user,p),signInWithCredential:c=>U.signInWithCredential(ua,c),signInAnonymously:()=>U.signInAnonymously(ua)};
   const snap=q=>({exists:q.exists(),data:()=>q.data()});
-  const doc=path=>{const r=F.doc(fs,path);return{ref:r,get:async()=>snap(await F.getDoc(r)),set:(o,op)=>op?F.setDoc(r,o,op):F.setDoc(r,o),update:o=>F.updateDoc(r,o),delete:()=>F.deleteDoc(r),onSnapshot:(f,er)=>F.onSnapshot(r,q=>f(snap(q)),er)}};
+  const doc=path=>{const r=F.doc(fs,path);return{ref:r,get:async()=>{try{return snap(await F.getDocFromServer(r))}catch(e){if(!e||e.code!='unavailable')throw e;await new Promise(k=>setTimeout(k,1500));return snap(await F.getDocFromServer(r))}},set:(o,op)=>op?F.setDoc(r,o,op):F.setDoc(r,o),update:o=>F.updateDoc(r,o),delete:()=>F.deleteDoc(r),onSnapshot:(f,er)=>F.onSnapshot(r,q=>f(snap(q)),er)}};
   window.firebase={apps:[app],auth:Object.assign(()=>au,{GoogleAuthProvider:U.GoogleAuthProvider,FacebookAuthProvider:U.FacebookAuthProvider})};
   DB={doc,batch:()=>{const b=F.writeBatch(fs);return{set:(d,o)=>b.set(d.ref,o),commit:()=>b.commit()}}};
-  const masuk=async us=>{const pid=(us.providerData[0]||{}).providerId||'',nw=await fbLogin(us,pid.indexOf('facebook')>=0?'facebook':'google');if(nw!==null)toast(nw?'Akun dibuat, ID kamu '+me.id:'Selamat datang, '+dnm());if(nw)fxNick(LS.get('fx_nick')||dnm())};
+  let memuat=0;const masuk=async us=>{if(memuat||acc&&isOn(acc))return;memuat=1;const pid=(us.providerData[0]||{}).providerId||'';let nw=null;try{nw=await fbLogin(us,pid.indexOf('facebook')>=0?'facebook':'google')}finally{memuat=0}if(nw!==null)toast(nw?'Akun dibuat, ID kamu '+me.id:'Selamat datang, '+dnm());if(nw)fxNick(LS.get('fx_nick')||dnm())};
   const gagal=(e,pr)=>{const c=(e&&e.code)||'';if(c=='auth/popup-blocked'||c=='auth/operation-not-supported-in-this-environment')return au.signInWithRedirect(pr);if(c!='auth/popup-closed-by-user')toast('Login gagal: '+(c||'coba lagi'))};
   const go=pr=>{const cu=au.currentUser;
    if(cu&&cu.isAnonymous&&!acc&&pr instanceof firebase.auth.GoogleAuthProvider)
     return au.linkWithPopup(cu,pr).then(r=>masuk(r.user)).catch(e=>{const c=e&&e.code=='auth/credential-already-in-use'&&firebase.auth.GoogleAuthProvider.credentialFromError(e);
      return c?au.signInWithCredential(c).catch(x=>gagal(x,pr)):gagal(e,pr)});
-   return au.signInWithPopup(pr).catch(e=>gagal(e,pr))};
+   return au.signInWithPopup(pr).then(r=>{if(r&&r.user&&!acc)return masuk(r.user)}).catch(e=>gagal(e,pr))};
   $('#bGoogle').onclick=()=>go(new firebase.auth.GoogleAuthProvider());
   $('#bFb').onclick=()=>go(new firebase.auth.FacebookAuthProvider());
   au.onAuthStateChanged(us=>{if(!us){au.signInAnonymously().catch(e=>{window.fxAnonErr=(e&&e.code)||String(e)});return}if(us.isAnonymous||acc)return;masuk(us)})

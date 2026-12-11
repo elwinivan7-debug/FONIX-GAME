@@ -2458,7 +2458,16 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeo
 var wsl=null,wown=[],wact=0,_wk='';
 const open=id=>$(id).classList.remove('hide');
 document.querySelectorAll('.modal').forEach(m=>{const x=m.querySelector('.x');if(x)x.onclick=()=>m.classList.add('hide');m.addEventListener('pointerdown',e=>{if(e.target==m&&m.id!='mNick')m.classList.add('hide')})});
-$('#tTop').onclick=()=>{primeUi();open('#mTop')};$('#tSet').onclick=()=>open('#mSet');$('#mGd').onclick=()=>open('#mGd2');
+/* Top Up: langsung ke WhatsApp admin, ID pemain diambil otomatis dari akun yang sedang login */
+const WA_ADMIN='6282167326732';
+$('#tTop').onclick=()=>{
+ const pid=me?me.id:null;
+ if(!pid)return toast('Masuk dulu supaya ID pemain terisi, lalu tekan Top Up lagi');
+ const teks='Halo Admin, saya mau Top Up Diamond FONIX. ID saya adalah '+pid;
+ const url='https://wa.me/'+WA_ADMIN+'?text='+encodeURIComponent(teks);
+ const w=window.open(url,'_blank');
+ if(!w)location.href=url;
+};$('#tSet').onclick=()=>open('#mSet');$('#mGd').onclick=()=>open('#mGd2');
 let tu=0,td=0,tdd='',tda=0;
 let pty={},gls=-1,dm=0,acc=null,me=null,DB=null,RM=null,GR=null,want=null,invRm=null,invFr=null,ev=[0],evs=0,ON={},invSeen={},unsA=null,spinning=0,ps=0,lastP='',shK=0,gk=0;
 const RP={},NM={};

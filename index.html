@@ -45,6 +45,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #top{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;display:flex;gap:8px;align-items:center;z-index:6}
 #top .sp{flex:1}
 #top button{white-space:nowrap}
+#top{flex-wrap:nowrap!important;gap:6px!important}
+#top>.gh{padding:5px 10px!important;font-size:14px!important;margin:0!important;flex:none}
+#top>.sp{flex:1 1 auto;min-width:0}
 @media(max-width:640px){#top{gap:6px;padding-left:10px;padding-right:10px;flex-wrap:wrap}#top .gh{padding:6px 10px;font-size:13px}#dm{padding:4px 5px 4px 10px;font-size:14px}#dm .btn{padding:4px 10px;font-size:13px}}
 #dm{display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px;font-weight:700}
 #dm .btn{border-radius:999px;padding:5px 14px;font-size:14px}
@@ -3378,7 +3381,7 @@ function update(dt){try{aimAssist(dt)}catch(e){}bul(dt);blUpd(dt);flames();mp(dt
  try{lariTick(dt)}catch(e){}
  try{vtEtick(dt)}catch(e){vtEa=null}
  // kamera
- if(mode=='lobby'){const a=Math.sin(T*.25)*.3+.5;tg.set(0,1.15,0);ds.set(Math.sin(a)*3.4,1.4,Math.cos(a)*3.4);if(window.FXLOBBYN>1){const d=Math.max(4.2,2.3/(Math.tan(C.fov*PI/360)*C.aspect));tg.set(0,1,0);ds.set(0,1.8,d)}}
+ if(mode=='lobby'){const a=Math.sin(T*.25)*.3+.5;tg.set(0,1.15,0);ds.set(Math.sin(a)*3.4,1.4,Math.cos(a)*3.4);const _n=window.FXLOBBYN|0,_W=window.__fxLS||(window.__fxLS={n:_n,t:0,s:_n});if(_n!==_W.n){_W.n=_n;_W.t=0}else _W.t+=Math.min(dt,.1);if(_W.t>1.2)_W.s=_n;const _sn=_W.s;{const ts=_sn>2?2.1:_sn>1?1.5:1,cs=ring.scale.x,ns=cs+(ts-cs)*(1-Math.exp(-4*Math.min(dt,.1)));ring.scale.set(ns,1,ns);ring2.scale.set(ns,ns,1)}if(_sn>1){const big=_sn>2,d=Math.max(big?6:4.6,(big?3.4:2.6)/(Math.tan(C.fov*PI/360)*C.aspect));tg.set(0,big?1:.95,0);ds.set(0,big?2.4:2,d)}}
  else{const o=P.v?P.v.g.position:P.p,h=P.v?1.5:1.55-.6*P.k1-1.1*P.k2,d=P.v?(P.v.t=='car'?8.5:6):4.4;tg.set(o.x,o.y+h,o.z);ds.set(tg.x+Math.sin(P.cy)*Math.cos(P.cp)*d,tg.y+Math.sin(P.cp)*d,tg.z+Math.cos(P.cy)*Math.cos(P.cp)*d);if(!P.v){const sx=Math.cos(P.cy)*.75,sz=-Math.sin(P.cy)*.75;tg.x+=sx;tg.z+=sz;ds.x+=sx;ds.z+=sz}}
  ds.y=Math.max(ds.y,.35);try{camFit()}catch(e){}ds.y=Math.max(ds.y,.35);const k=snap?1:1-Math.exp(-(mode=='lobby'?3:40)*dt);snap=false;C.position.lerp(ds,k);ct.lerp(tg,k);C.lookAt(ct);
  const o=mode=='game'?(P.v?P.v.g.position:P.p):hero.position;sun.position.set(o.x+SD.x,SD.y,o.z+SD.z);sun.target.position.copy(o);glare.position.copy(C.position).addScaledVector(SDN,380)}
@@ -6160,7 +6163,7 @@ function render(){show('#onA',!on);show('#onL',on);const key=on?JSON.stringify([
  else bar.append(el('div',play?'Pertandingan sedang berjalan':'Menunggu leader memulai',0,'opacity:.8;margin-top:6px'));
  btn('Keluar Party','gh',()=>quitParty())}
 // ===== Party lobby: karakter 3D semua anggota + posisi real-time =====
-const SLOTX=[-.55,.55,-1.65,1.65];
+const SLOTX=[-.8,.8,-2.4,2.4];
 const loading=()=>!E('#load').classList.contains('hide');
 const inLobby=()=>mode=='lobby'&&!loading();
 let myPos=null,lpLast='',lpAt=0,lpBeat=0,pingAt=0;

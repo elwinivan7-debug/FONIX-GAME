@@ -2678,7 +2678,7 @@ if(FBC){
     return au.linkWithPopup(cu,pr).then(r=>masuk(r.user)).catch(e=>{const c=e&&e.code=='auth/credential-already-in-use'&&firebase.auth.GoogleAuthProvider.credentialFromError(e);
      return c?au.signInWithCredential(c).catch(x=>gagal(x,pr)):gagal(e,pr)});
    return au.signInWithPopup(pr).then(r=>{if(r&&r.user&&!acc)return masuk(r.user)}).catch(e=>gagal(e,pr))};
-  $('#bGoogle').onclick=()=>go(new firebase.auth.GoogleAuthProvider());
+  $('#bGoogle').onclick=()=>{const gp=new firebase.auth.GoogleAuthProvider();gp.setCustomParameters({prompt:'select_account'});go(gp)};
   $('#bFb').onclick=()=>go(new firebase.auth.FacebookAuthProvider());
   au.onAuthStateChanged(us=>{if(!us){au.signInAnonymously().catch(e=>{window.fxAnonErr=(e&&e.code)||String(e)});return}if(us.isAnonymous||acc)return;masuk(us)})
  }).catch(e=>{window.fxFbErr=String((e&&(e.code||e.message))||e);toast('Gagal memuat Firebase, cek internet')});
@@ -2689,7 +2689,7 @@ $('#aLink').onclick=async()=>{if(!acc||!me||isOn(acc)||linking)return;
  if(!FBC)return toast('Login Google belum diaktifkan (firebaseConfig kosong)');
  if(!window.firebase||!firebase.apps.length||!DB)return toast('Google belum siap, cek internet lalu coba lagi');
  linking=1;const old=acc,src=me;let tahap='login Google';
- try{const au=firebase.auth(),provider=new firebase.auth.GoogleAuthProvider(),cu=au.currentUser;let us;
+ try{const au=firebase.auth(),provider=new firebase.auth.GoogleAuthProvider(),cu=au.currentUser;provider.setCustomParameters({prompt:'select_account'});let us;
   if(cu&&cu.providerData.some(x=>x.providerId=='google.com'))us=cu; // sudah terkait di percobaan sebelumnya
   else if(cu&&cu.isAnonymous){
    try{us=(await au.linkWithPopup(cu,provider)).user}

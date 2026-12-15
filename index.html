@@ -520,7 +520,7 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
  <p class="note">Saldo: <b id="sRp">Rp 0</b></p><div class="pb"><i id="sKn" style="background:#52d7a0"></i></div><p class="note" id="sKt">Kenyang 0%</p>
  <h3>Belanja &amp; makan</h3><div id="sList"></div>
  <div class="sum"><button class="gh" id="sTop">+ Saldo demo Rp50.000</button><span></span></div></div></div>
-<script>var __eN=0;addEventListener('error',function(e){if(window.__FXW)return;__eN++;var d=document.getElementById('fxErr');if(!d){d=document.createElement('div');d.id='fxErr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#7a1010;color:#fff;padding:8px;border-radius:8px;font:12px monospace;white-space:pre-wrap;max-height:40%;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='Eror ('+__eN+'x): '+(e.message||(e.target&&e.target.src?'gagal memuat '+String(e.target.src).slice(0,60):'?'))+(e.lineno?' (baris '+e.lineno+')':'')},true)</script>
+<script>var __eN=0;addEventListener('error',function(e){if(window.__FXW)return;if(e.message==='Script error.'&&!e.lineno)return;__eN++;var d=document.getElementById('fxErr');if(!d){d=document.createElement('div');d.id='fxErr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#7a1010;color:#fff;padding:8px;border-radius:8px;font:12px monospace;white-space:pre-wrap;max-height:40%;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='Eror ('+__eN+'x): '+(e.message||(e.target&&e.target.src?'gagal memuat '+String(e.target.src).slice(0,60):'?'))+(e.lineno?' (baris '+e.lineno+')':'')},true)</script>
 <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
@@ -7903,32 +7903,17 @@ button:active{transform:scale(.96)}
   <i class="bar b"></i>
 </div>
 
-<div class="chip" id="chip"><span id="chipName">-</span><button id="btnOut">KELUAR</button></div>
 
-<form class="card" id="card" autocomplete="off" novalidate>
-  <h2>MASUK ARENA</h2>
-  <p class="sub">Login dulu, lalu bersiap bertempur.</p>
-  <label for="nm">Nama pemain</label>
-  <input id="nm" maxlength="16" placeholder="huruf, angka, _ (3-16)" autocapitalize="off" spellcheck="false">
-  <label for="pw">Kata sandi</label>
-  <input id="pw" type="password" maxlength="20" placeholder="minimal 4 karakter">
-  <div class="err" id="err"></div>
-  <div class="row">
-    <button class="go" type="submit">MASUK</button>
-    <button class="gst" type="button" id="btnGuest">TAMU</button>
-  </div>
-  <div class="hint">Nama belum terdaftar? Otomatis dibuat akun baru.</div>
-</form>
 
 <div class="load">
   <div class="pct" id="pct">0%</div>
   <div class="track"><div class="fill" id="fill"></div></div>
-  <div class="stat" id="stat">Menunggu login</div>
+  <div class="stat" id="stat">Menghubungkan ke server FONIX</div>
 </div>
 
 <div class="welcome" id="welcome">
   <div class="box">
-    <small>LOGIN BERHASIL</small>
+    <small>SIAP BERTEMPUR</small>
     <h3 id="wName">-</h3>
     <button class="go" id="btnStart" type="button">MULAI MAIN</button>
   </div>
@@ -8217,117 +8202,65 @@ function frame(now){
 requestAnimationFrame(frame);
 
 /* ================= LOGIN ================= */
-const card=$('card'),errEl=$('err'),nm=$('nm'),pw=$('pw');
 const fill=$('fill'),pct=$('pct'),stat=$('stat');
-let busy=false,user=null;
-
-function hash(s){let x=5381;for(const c of s)x=((x<<5)+x+c.charCodeAt(0))>>>0;return x.toString(36)}
-function accounts(){try{return JSON.parse(LS.get('fonix_ivan_acc')||'{}')}catch(e){return{}}}
+function toGame(m){try{parent.postMessage(Object.assign({fxl:1},m),'*')}catch(e){}}
 function setProg(p,txt){fill.style.width=p+'%';pct.textContent=Math.round(p)+'%';if(txt)stat.textContent=txt}
-function fail(m){
-  errEl.textContent=m;card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
-}
-const lastName=LS.get('fonix_ivan_last');if(lastName)nm.value=lastName;
-if(EMB)toGame({t:'ready'});
+let user={name:'Tamu',guest:true},shown=false;
 
-function runLoading(name){
-  busy=true;card.classList.add('out');errEl.textContent='';
+function runLoading(){
   const steps=[[0,'Menghubungkan ke server FONIX'],[28,'Memuat aset arena'],[55,'Menyinkronkan data akun'],[82,'Menyiapkan pertempuran'],[97,'Hampir siap']];
   const dur=3600,t0=performance.now();
   (function tick(now){
-    let k=Math.min(1,(now-t0)/dur);
+    const k=Math.min(1,(now-t0)/dur);
     const p=100*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);
     let txt=steps[0][1];for(const s of steps)if(p>=s[0])txt=s[1];
     setProg(p,txt);
-    if(k<1)requestAnimationFrame(tick);else done(name);
+    if(k<1)requestAnimationFrame(tick);else done();
   })(performance.now());
 }
-function done(name){
-  setProg(100,'Selesai');
-  $('wName').textContent='SELAMAT DATANG, '+name.toUpperCase();
+function show(name){
+  if(shown)return;shown=true;
+  user={name:name||'Tamu',guest:!name};
+  $('wName').textContent='SELAMAT DATANG, '+user.name.toUpperCase();
   $('welcome').classList.add('on');
 }
-function startLogin(name,isGuest){
-  user={name,guest:!!isGuest,id:'FX'+hash(name).toUpperCase().slice(0,6)};
-  runLoading(name);
+function done(){
+  setProg(100,'Selesai');
+  if(EMB){toGame({t:'who'});setTimeout(()=>show(''),1200)} /* tanya game siapa yang login; kalau tak dijawab = tamu */
+  else show('');
 }
-const NAMA_OK=/^[A-Za-z0-9_]{3,16}$/;
-let pendingGuest=false;
-function toGame(m){try{parent.postMessage(Object.assign({fxl:1},m),'*')}catch(e){}}
-card.addEventListener('submit',e=>{
-  e.preventDefault();if(busy)return;
-  const n=nm.value.trim(),p=pw.value;
-  if(!NAMA_OK.test(n))return fail('Nama 3-16 karakter: huruf, angka, atau _');
-  if(p.length<4)return fail('Kata sandi minimal 4 karakter');
-  if(EMB){busy=true;errEl.textContent='';stat.textContent='Memeriksa akun...';toGame({t:'login',n,p});return}
-  /* mode mandiri (tanpa game): akun lokal sederhana */
-  const acc=accounts(),key=n.toLowerCase(),h=hash(p+'|'+key);
-  if(acc[key]){if(acc[key]!==h)return fail('Kata sandi salah untuk nama ini')}
-  else{acc[key]=h;LS.set('fonix_ivan_acc',JSON.stringify(acc))}
-  LS.set('fonix_ivan_last',n);
-  startLogin(n,false);
-});
-$('btnGuest').addEventListener('click',()=>{if(busy)return;pendingGuest=true;startLogin('Tamu',true)});
-/* pesan dari game */
 addEventListener('message',e=>{
   const d=e.data;if(!d||!d.fxl||e.source!==parent)return;
-  if(d.t==='result'){
-    if(d.ok){LS.set('fonix_ivan_last',d.name||nm.value);startLogin(d.name||nm.value,false)}
-    else{busy=false;stat.textContent='Menunggu login';fail(d.msg||'Gagal masuk, coba lagi')}
-  }
-  if(d.t==='session'&&!busy&&d.name){startLogin(d.name,false)} /* sudah login sebelumnya: langsung lanjut */
+  if(d.t==='who')show(d.name||'');
 });
-
 $('btnStart').addEventListener('click',()=>{
   $('welcome').classList.remove('on');
-  if(EMB){toGame({t:'start',guest:!!user.guest});return}
-  $('chipName').textContent=user.name+' · '+user.id;
-  $('chip').classList.add('on');
-  /* HOOK: sambungkan ke game kamu di sini */
+  if(EMB){toGame({t:'start',guest:user.guest});return}
   window.dispatchEvent(new CustomEvent('fonix-login',{detail:user}));
   if(typeof window.onFonixLogin==='function')window.onFonixLogin(user);
 });
-$('btnOut').addEventListener('click',()=>{
-  $('chip').classList.remove('on');setProg(0,'Menunggu login');
-  card.classList.remove('out');pw.value='';busy=false;user=null;
-});
+runLoading();
 <\/script>
 </body>
 </html>
 </script>
 <script>
 (function(){
+ if(window.__FXW)return; /* halaman pembungkus rotasi: layar login ditampilkan di dalam game (iframe), bukan di sini */
  var el=document.getElementById('fxlSrc');if(!el)return;
  var html=el.textContent.replace(/<\\\/script>/g,'<'+'/script>');
- var f=document.createElement('iframe');f.id='fxlFrame';f.setAttribute('title','Login FONIX IVAN');
+ var f=document.createElement('iframe');f.id='fxlFrame';f.setAttribute('title','Layar loading FONIX IVAN');
  f.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:100001;background:#0b1020;transition:opacity .6s';
  f.srcdoc=html;document.body.appendChild(f);
- var gone=false,sentSes=false;
+ var gone=false;
  function send(m){try{f.contentWindow.postMessage(Object.assign({fxl:1},m),'*')}catch(e){}}
  function nama(n){try{return(typeof dnm==='function'&&dnm())||n}catch(e){return n}}
- function tutup(){if(gone)return;gone=true;clearInterval(iv);f.style.opacity=0;setTimeout(function(){f.remove()},700)}
- async function masuk(n,p){
-  n=String(n||'').trim().toLowerCase();p=String(p||'');
-  try{
-   if(typeof getAcc!=='function'||typeof auth!=='function'||typeof hs!=='function')return send({t:'result',ok:false,msg:'Game belum siap, tunggu sebentar lalu coba lagi'});
-   var u=await getAcc(n),h=await hs(n+':'+p);
-   if(u&&u.h!==h)return send({t:'result',ok:false,msg:'Nama atau kata sandi salah'});
-   document.querySelector('#aUser').value=n;document.querySelector('#aPin').value=p;
-   await auth(!u);
-   if(typeof acc==='undefined'||acc!==n)return send({t:'result',ok:false,msg:'Gagal masuk, coba lagi'});
-   send({t:'result',ok:true,name:nama(n)});
-  }catch(e){send({t:'result',ok:false,msg:'Gagal masuk, periksa koneksi lalu coba lagi'})}
- }
+ function tutup(){if(gone)return;gone=true;f.style.opacity=0;setTimeout(function(){f.remove()},700)}
  addEventListener('message',function(e){
   if(e.source!==f.contentWindow)return;var d=e.data;if(!d||!d.fxl)return;
-  if(d.t==='login')masuk(d.n,d.p);
+  if(d.t==='who'){var n=null;try{if(typeof acc!=='undefined'&&acc)n=nama(acc)}catch(x){}send({t:'who',name:n})}
   else if(d.t==='start')tutup();
  });
- /* kalau akun sebelumnya masih login, langsung lanjut tanpa isi form */
- var tries=0,iv=setInterval(function(){
-  if(gone||sentSes||++tries>14){clearInterval(iv);return}
-  try{if(typeof acc!=='undefined'&&acc){sentSes=true;clearInterval(iv);send({t:'session',name:nama(acc)})}}catch(e){}
- },300);
 })();
 </script>
 </body></html>

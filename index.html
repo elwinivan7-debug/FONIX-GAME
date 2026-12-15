@@ -521,8 +521,8 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
  <h3>Belanja &amp; makan</h3><div id="sList"></div>
  <div class="sum"><button class="gh" id="sTop">+ Saldo demo Rp50.000</button><span></span></div></div></div>
 <script>var __eN=0;addEventListener('error',function(e){if(window.__FXW)return;if(e.message==='Script error.'&&!e.lineno)return;__eN++;var d=document.getElementById('fxErr');if(!d){d=document.createElement('div');d.id='fxErr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#7a1010;color:#fff;padding:8px;border-radius:8px;font:12px monospace;white-space:pre-wrap;max-height:40%;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='Eror ('+__eN+'x): '+(e.message||(e.target&&e.target.src?'gagal memuat '+String(e.target.src).slice(0,60):'?'))+(e.lineno?' (baris '+e.lineno+')':'')},true)</script>
-<script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="document.write('<script src=https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js><\/script>')"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" onerror="document.write('<script src=https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js><\/script>')"></script>
 <script>
 if(window.__FXW)throw 0;
 /* perbaikan T-pose: material bentuk transformasi harus mendukung skinning agar tulang tangan/kaki ikut bergerak */
@@ -2651,7 +2651,7 @@ function rkSave(){} /* rank lama dari host multiplayer diabaikan; RP dihitung rk
 let rkGet=()=>({rk:me?rkIdx(me.rank_points|0):0,hn:0}),rkWin=()=>({s:rkGet(),up:0}); /* kompatibilitas hub multiplayer */
 /* jam server (header Date) supaya jam HP yang salah tidak memicu reset */
 const rkReadyCheck=()=>{if(!rkOk&&rkClockOk&&rkCfgOk){rkOk=1;rkUi()}};
-setTimeout(()=>{(async()=>{try{const a=Date.now(),r=await fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('date'));if(d)rkOff=d-(a+Date.now())/2}catch(e){}rkClockOk=1;rkReadyCheck()})()},0);
+setTimeout(()=>{(async()=>{try{if(!/^https?:$/.test(location.protocol)||/appassets\.androidplatform/.test(location.hostname))throw 0;const a=Date.now(),cc=typeof AbortController=='function'?new AbortController():null,tt=cc&&setTimeout(()=>cc.abort(),8000),r=await fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store',signal:cc?cc.signal:undefined});clearTimeout(tt);const d=Date.parse(r.headers.get('date'));if(d)rkOff=d-(a+Date.now())/2}catch(e){}rkClockOk=1;rkReadyCheck()})()},0);
 setTimeout(()=>{rkClockOk=rkCfgOk=1;rkReadyCheck()},8000);
 const rkWait=setInterval(()=>{try{if(!(DB&&window.firebase&&firebase.apps.length&&firebase.auth().currentUser))return;clearInterval(rkWait);
  DB.doc('config/season').onSnapshot(q=>{rkCfg=q.exists?q.data():null;LS.set('fx_season',rkCfg);rkCfgErr='';rkCfgOk=1;rkReadyCheck();rkUi()},e=>{rkCfgErr=(e&&e.code)||'gagal';rkCfgOk=1;rkReadyCheck()})}catch(e){}},500);
@@ -2722,7 +2722,8 @@ async function fbLogin(us,pv){const n=(pv=='google'?'g_':'f_')+us.uid;let u,nw=0
  login(n,u);['#mAcc'].forEach(q=>$(q).classList.add('hide'));return nw}
 if(FBC){
  const B='https://www.gstatic.com/firebasejs/13.5.0/';
- Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]).then(([A,U,F])=>{
+ let fbTry=0;
+ window.fxFbBoot=function(){if(window.__fbOk||window.__fbBusy)return Promise.resolve();window.__fbBusy=1;return Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]).then(([A,U,F])=>{window.__fbOk=1;window.fxFbErr='';
   // penghubung: SDK modular 13.5.0 dipakai lewat nama fungsi yang sudah ada di game
   const app=A.initializeApp(FBC),ua=U.getAuth(app),fs=F.initializeFirestore(app,{experimentalForceLongPolling:true});
   const au={signInWithPopup:p=>U.signInWithPopup(ua,p),signInWithRedirect:p=>U.signInWithRedirect(ua,p),signOut:()=>U.signOut(ua),onAuthStateChanged:f=>U.onAuthStateChanged(ua,f),get currentUser(){return ua.currentUser},linkWithPopup:(user,p)=>U.linkWithPopup(user,p),signInWithCredential:c=>U.signInWithCredential(ua,c),signInAnonymously:()=>U.signInAnonymously(ua)};
@@ -2741,7 +2742,8 @@ if(FBC){
   $('#bGoogle').onclick=()=>{const gp=new firebase.auth.GoogleAuthProvider();gp.setCustomParameters({prompt:'select_account'});go(gp)};
   $('#bFb').onclick=()=>go(new firebase.auth.FacebookAuthProvider());
   au.onAuthStateChanged(us=>{if(!us){au.signInAnonymously().catch(e=>{window.fxAnonErr=(e&&e.code)||String(e)});return}if(us.isAnonymous||acc)return;masuk(us)})
- }).catch(e=>{window.fxFbErr=String((e&&(e.code||e.message))||e);toast('Gagal memuat Firebase, cek internet')});
+ }).catch(e=>{window.fxFbErr=String((e&&(e.code||e.message))||e);if(!fbTry)toast('Belum tersambung ke server login (Firebase), mencoba lagi...');try{window.FXNET&&FXNET.soon()}catch(x){}if(!window.__fbOk&&fbTry++<4)setTimeout(window.fxFbBoot,4000*fbTry)}).then(()=>{window.__fbBusy=0})};
+ window.fxFbBoot();
 }
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 let linking=0;
@@ -6361,7 +6363,7 @@ FXTF['Fonix Legendaris']=FXT_NX(NX_FL);FXTF['Fonix Legendaris'](hero,0);
 
 
 </script>
-<script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" onerror="document.write('<script src=https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js><\/script>')"></script>
 <script>
 if(window.__FXW)throw 0;
 const FXHUB = (() => { // dibungkus supaya nama fungsinya (shoot, damage, dll) tidak menimpa fungsi game
@@ -7420,23 +7422,25 @@ try{
 /* ISI dari Supabase > Project Settings > API: Project URL dan anon/public key. JANGAN PERNAH isi service_role key di sini. */
 const SB_URL='https://exkpisrpitpnzbnadoje.supabase.co',SB_ANON='sb_publishable_NQIxGnIyoelZJX3oLs84Iw_LEay9O6Z';
 const FAIL_CLOSED=true,ALLOW_GUEST=false,VALID_MS=10*60*1000;
-const FX=window.FXSEC={enabled:!!(SB_URL&&SB_ANON),blocked:null,okAt:0,rep:{}};
+const FX=window.FXSEC={enabled:!!(SB_URL&&SB_ANON),blocked:null,okAt:0,rep:{},sb:{url:SB_URL,key:SB_ANON}};
 const H=(t,a,...k)=>{const e=document.createElement(t);a=a||{};for(const n in a)n=='style'?e.style.cssText=a[n]:e[n]=a[n];k.flat().forEach(x=>e.append(x));return e};
 const fmt=s=>{s=Math.max(0,Math.floor(s));const d=s/86400|0,h=s%86400/3600|0,m=s%3600/60|0;return (d?d+' hari ':'')+(h?h+' jam ':'')+(m?m+' mnt ':'')+(s%60)+' dtk'};
 /* --- koneksi (fetch langsung ke Auth & Edge Functions; tidak memakai service role key) --- */
-async function ar(path,body){let r;try{r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_ANON,'Content-Type':'application/json'},body:JSON.stringify(body||{})})}catch(e){const x=new Error('Tidak bisa menghubungi Supabase Auth ('+SB_URL.replace('https://','')+'). Cek internet/VPN/DNS, atau project Supabase sedang Paused.');x.net=1;throw x}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.error||('HTTP '+r.status));return j}
+/* fetch dengan batas waktu 12 detik: sebelumnya bisa menggantung tanpa akhir di jaringan lambat */
+const fxf=(u,o,ms)=>{ms=ms||12000;return new Promise((ok,no)=>{let done=0;const c=typeof AbortController=='function'?new AbortController():null,t=setTimeout(()=>{if(done)return;done=1;try{c&&c.abort()}catch(e){}const x=new Error('timeout');x.fxto=1;no(x)},ms);fetch(u,c?Object.assign({},o,{signal:c.signal}):o).then(r=>{if(done)return;done=1;clearTimeout(t);ok(r)},e=>{if(done)return;done=1;clearTimeout(t);no(e)})})};
+async function ar(path,body){let r;try{r=await fxf(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_ANON,'Content-Type':'application/json'},body:JSON.stringify(body||{})})}catch(e){const x=new Error((e&&e.fxto?'Server Supabase Auth ('+SB_URL.replace('https://','')+') tidak merespons dalam 12 detik.':'Tidak bisa menghubungi Supabase Auth ('+SB_URL.replace('https://','')+').')+' Internet HP bisa saja normal: cek VPN/DNS, atau project Supabase sedang Paused.');x.net=1;x.to=!!(e&&e.fxto);throw x}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.error||('HTTP '+r.status));return j}
 const keep=j=>{const s={a:j.access_token,r:j.refresh_token,e:Date.now()+(j.expires_in-60)*1000};LS.set('fx_sb_s_'+SB_URL.slice(8,28),s);return s};
 async function tok(){let s=LS.get('fx_sb_s_'+SB_URL.slice(8,28));if(s&&s.e>Date.now())return s.a;if(s&&s.r){try{return keep(await ar('token?grant_type=refresh_token',{refresh_token:s.r})).a}catch(e){}}return keep(await ar('signup',{})).a} /* sesi pemain = anonymous sign-in Supabase Auth */
 const NAMES=['Check-access-ts','Report-cheat-ts','Admin-action-ts','quick-function','quick-worker','rapid-processor','smart-responder','smooth-responder','super-worker','check-access','report-cheat','admin-action'];let MAP=null;
 /* nama function di Supabase acak: kenali tiap function dari pesan error khasnya (permintaan kosong, tanpa efek apa pun) */
 async function resolve(){if(MAP)return MAP;try{MAP=LS.get('fx_fn_map_'+SB_URL.slice(8,28))||null}catch(e){}if(MAP)return MAP;const t=await tok(),m={};
- await Promise.all(NAMES.map(async n=>{try{const r=await fetch(SB_URL+'/functions/v1/'+n,{method:'POST',headers:{apikey:SB_ANON,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'}),j=await r.json().catch(()=>({})),e=String(j.error||'');
+ await Promise.all(NAMES.map(async n=>{try{const r=await fxf(SB_URL+'/functions/v1/'+n,{method:'POST',headers:{apikey:SB_ANON,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'}),j=await r.json().catch(()=>({})),e=String(j.error||'');
   if(/player_id tidak valid/.test(e))m['check-access']=n;else if(/data laporan tidak valid/.test(e))m['report-cheat']=n;else if(/hanya OWNER/.test(e))m['admin-action']=n}catch(x){}}));
  if(m['check-access']&&m['report-cheat']&&m['admin-action']){MAP=m;try{LS.set('fx_fn_map_'+SB_URL.slice(8,28),m)}catch(e){}}return m}
-async function fn(name,body,t){const mp=await resolve();name=mp[name]||(name=='check-access'?'Check-access-ts':name);const tk=t||await tok();let r;try{r=await fetch(SB_URL+'/functions/v1/'+name,{method:'POST',headers:{apikey:SB_ANON,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){const x=new Error('Edge Function "'+name+'" tidak terjangkau. Kemungkinan belum di-deploy, atau tidak membalas preflight CORS (OPTIONS).');x.net=1;throw x}const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.status=r.status;throw e}return j}
+async function fn(name,body,t){const mp=await resolve();name=mp[name]||(name=='check-access'?'Check-access-ts':name);const tk=t||await tok();let r;try{r=await fxf(SB_URL+'/functions/v1/'+name,{method:'POST',headers:{apikey:SB_ANON,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){const x=new Error('Edge Function "'+name+'" tidak terjangkau/tidak merespons. Internet HP mungkin normal: project Supabase sedang Paused, function belum di-deploy, atau CORS (OPTIONS) gagal.');x.net=1;x.to=!!(e&&e.fxto);throw x}const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.status=r.status;throw e}return j}
 async function build(){try{const t=[...document.scripts].filter(s=>!s.src).map(s=>s.textContent).join('\n'),b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
 /* --- pemeriksaan login: keputusan 100% dari server --- */
-FX.check=async function(){if(!FX.enabled||!acc||!me||!me.id)return null;const who=me;try{const r=await fn('check-access',{player_id:String(me.id),display_name:acc,client_hash:await build()});if(me!==who)return null;FX.okAt=performance.now();FX.last=r;warn('');if(r.allowed){FX.blocked=null;unblock()}else{FX.blocked=r;block(r)}return r}catch(e){FX.err=e;warn('CEK SANKSI GAGAL (ID '+me.id+'): '+e.message);return null}};
+FX.check=async function(){if(!FX.enabled||!acc||!me||!me.id)return null;const who=me;try{const r=await fn('check-access',{player_id:String(me.id),display_name:acc,client_hash:await build()});if(me!==who)return null;FX.okAt=performance.now();FX.last=r;warn('');if(r.allowed){FX.blocked=null;unblock()}else{FX.blocked=r;block(r)}return r}catch(e){FX.err=e;warn('CEK SANKSI GAGAL (ID '+me.id+'): '+e.message);try{if(e&&e.net)window.FXNET&&FXNET.soon()}catch(x){}return null}};
 function warn(t){let o=document.getElementById('fxWarn');if(!t){if(o)o.remove();return}if(!o){o=H('div',{id:'fxWarn',style:'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#b02a2a;color:#fff;padding:8px;border-radius:8px;font:13px system-ui;pointer-events:none'});document.body.append(o)}o.textContent=t}
 function unblock(){clearInterval(FX.iv);const o=document.getElementById('fxBlk');if(o)o.remove()}
 function block(r){let o=document.getElementById('fxBlk');if(!o){o=H('div',{id:'fxBlk',style:'position:fixed;inset:0;z-index:100000;background:#0a0f1a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;font-family:system-ui'});document.body.append(o)}
@@ -7450,7 +7454,7 @@ const _lg=login;login=function(){const r=_lg.apply(this,arguments);try{FX.check(
 setInterval(()=>FX.check(),20000);setTimeout(()=>FX.check(),3000);
 /* gerbang Masuk SG: pemain yang diblokir/belum diperiksa server tidak bisa membuka pilihan map */
 FX.gate=function(){if(!FX.enabled)return true;if(FX.blocked){block(FX.blocked);return false}if(!acc||!me){if(ALLOW_GUEST)return true;toast('Masuk akun dulu untuk bermain online');return false}
- if(FAIL_CLOSED&&performance.now()-FX.okAt>VALID_MS){toast('Memeriksa status akun... pastikan online');FX.check();return false}return true};
+ if(FAIL_CLOSED&&performance.now()-FX.okAt>VALID_MS){toast(window.FXNET?FXNET.gateMsg():'Memeriksa status akun... pastikan online');FX.check();return false}return true};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mGo')&&!FX.gate()){e.stopImmediatePropagation();e.preventDefault()}},true);
 /* host memeriksa pemain lain yang masuk room (dipanggil dari hub multiplayer) */
 const PC={};
@@ -8261,6 +8265,118 @@ runLoading();
   if(d.t==='who'){var n=null;try{if(typeof acc!=='undefined'&&acc)n=nama(acc)}catch(x){}send({t:'who',name:n})}
   else if(d.t==='start')tutup();
  });
+})();
+</script>
+<script>
+/* ===== FONIX NET: cek koneksi NYATA (internet HP vs server game) + tombol "Coba lagi" yang mengulang koneksi sungguhan =====
+   Hanya MEMBACA status (probe ringan). Tidak mengubah database, server multiplayer, login, akun, atau Player ID. */
+(function(){
+ if(window.FXNET)return;
+ var TO=6000,last=null,busy=null,timer=0,soonT=0,el=null,dismissedAt=0;
+ var now=function(){return Date.now()};
+
+ /* fetch dengan batas waktu; resolve bila ADA balasan dari server (status apa pun), reject bila tidak ada/habis waktu */
+ function req(url,opt,t){return new Promise(function(ok,no){
+  var done=0,c=null;try{c=typeof AbortController==='function'?new AbortController():null}catch(e){}
+  var h=setTimeout(function(){if(done)return;done=1;try{c&&c.abort()}catch(e){}no(new Error('timeout'))},t||TO);
+  var o=Object.assign({cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'},opt||{});if(c)o.signal=c.signal;
+  fetch(url,o).then(function(r){if(done)return;done=1;clearTimeout(h);ok(r)},function(e){if(done)return;done=1;clearTimeout(h);no(e)})})}
+ function reach(url,method){return req(url,{method:method||'GET',mode:'no-cors'}).then(function(){return true},function(){return false})}
+ function anyTrue(l){return new Promise(function(res){var n=l.length,f=0;l.forEach(function(p){p.then(function(v){if(v)res(true);else if(++f>=n)res(false)})})})}
+
+ /* 1) internet HP: cukup salah satu dari beberapa host publik yang berbeda penyedia */
+ function netProbe(){return anyTrue([reach('https://connectivitycheck.gstatic.com/generate_204'),reach('https://www.google.com/generate_204'),reach('https://cdnjs.cloudflare.com/','HEAD')])}
+ /* 2) server akun/keamanan (Supabase): cek status asli + kunci API diterima atau tidak */
+ function sbProbe(){var s=window.FXSEC&&FXSEC.sb;if(!s||!s.url)return Promise.resolve({ok:true,skip:1});
+  var u=s.url+'/auth/v1/health';
+  return req(u,{method:'GET',headers:{apikey:s.key}}).then(function(r){
+   if(r.status===401||r.status===403)return{ok:false,why:'menolak kunci API ('+r.status+')'};
+   if(r.status>=500)return{ok:false,why:'error server ('+r.status+')'};
+   return{ok:true}},function(e){
+   /* gagal lewat CORS/jaringan: coba tanpa CORS untuk membedakan "server mati" dari "CORS diblok" */
+   return reach(u+'?apikey='+encodeURIComponent(s.key),'GET').then(function(v){return v?{ok:true,note:'cors'}:{ok:false,why:(e&&e.message==='timeout')?'tidak merespons':'tidak terjangkau'}})})}
+ /* 3) server login & data (Firebase/Firestore) */
+ function fbProbe(){return reach('https://firestore.googleapis.com/','HEAD').then(function(v){return{ok:v,why:v?'':'tidak terjangkau'}})}
+ /* 4) server mabar (hanya info, tidak memblokir) */
+ function peerProbe(){return reach('https://0.peerjs.com/','GET')}
+
+ function check(){
+  if(busy)return busy;
+  busy=Promise.all([netProbe(),sbProbe(),fbProbe(),peerProbe()]).then(function(a){
+   var st={t:now(),nav:(typeof navigator.onLine==='boolean')?navigator.onLine:null,sb:a[1],fb:a[2],peer:a[3]};
+   /* kalau salah satu server menjawab, berarti internet HP pasti ada */
+   st.net=!!(a[0]||(a[1].ok&&!a[1].skip)||a[2].ok||a[3]);
+   var sdkBad=!!(window.fxFbErr&&!window.__fbOk);
+   st.kind=!st.net?'offline':(!st.fb.ok||!st.sb.ok)?'server':sdkBad?'sdk':'ok';
+   busy=null;return st},function(){busy=null;return{kind:'ok',net:true,sb:{ok:true},fb:{ok:true},peer:true}});
+  return busy}
+
+ function text(st){
+  var sv=[];if(!st.sb.ok)sv.push('server akun/keamanan (Supabase) '+(st.sb.why||'bermasalah'));if(!st.fb.ok)sv.push('server login & data (Firebase) '+(st.fb.why||'bermasalah'));
+  if(st.kind==='offline')return{t:'Tidak Ada Koneksi Internet',m:'HP tidak bisa menjangkau internet. Periksa Wi-Fi atau data seluler, matikan VPN bila ada, lalu ketuk Coba lagi.'};
+  if(st.kind==='server')return{t:'Server Game Tidak Merespons',m:'Internet HP tersedia, tetapi '+sv.join(' dan ')+'. Ini masalah di sisi server game, bukan jaringanmu. Coba lagi sebentar lagi.'};
+  if(st.kind==='sdk')return{t:'Modul Login Belum Termuat',m:'Internet dan server tersedia, tetapi modul login belum selesai dimuat. Ketuk Coba lagi untuk memuat ulang.'};
+  return null}
+
+ function ui(){
+  if(el)return el;
+  el=document.createElement('div');el.id='fxNet';el.setAttribute('role','alertdialog');
+  el.style.cssText='position:fixed;z-index:99990;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(92vw,460px);background:#262626;color:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.6);font:14px/1.4 system-ui,sans-serif;text-align:center;display:none;overflow:hidden';
+  el.innerHTML='<div style="padding:14px 16px 8px"><b id="fxNetT" style="font-size:17px;display:block;margin-bottom:6px"></b><div id="fxNetM" style="opacity:.92"></div><div id="fxNetD" style="margin-top:8px;font-size:11px;opacity:.6;word-break:break-word"></div></div>'
+   +'<div style="display:flex;border-top:1px solid #444"><button id="fxNetR" type="button" style="flex:1;padding:12px;background:none;border:0;color:#3b9bff;font:700 16px system-ui,sans-serif;cursor:pointer">Coba lagi</button>'
+   +'<button id="fxNetX" type="button" style="flex:0 0 30%;padding:12px;background:none;border:0;border-left:1px solid #444;color:#aaa;font:15px system-ui,sans-serif;cursor:pointer">Tutup</button></div>';
+  document.body.appendChild(el);
+  el.querySelector('#fxNetR').onclick=retry;
+  el.querySelector('#fxNetX').onclick=function(){dismissedAt=now();hide()};
+  return el}
+ function hide(){if(el)el.style.display='none'}
+ function inGame(){try{return typeof mode!=='undefined'&&mode==='game'}catch(e){return false}}
+ function show(st,force){
+  var m=text(st);if(!m){hide();return}
+  if(inGame()&&!force)return; /* jangan ganggu saat pertandingan berjalan */
+  ui();
+  el.querySelector('#fxNetT').textContent=m.t;el.querySelector('#fxNetM').textContent=m.m;
+  var ok=function(v){return v?'OK':'gagal'};
+  el.querySelector('#fxNetD').textContent='Internet: '+ok(st.net)+' · Supabase: '+ok(st.sb.ok)+' · Firebase: '+ok(st.fb.ok)+' · Mabar: '+ok(st.peer)+(window.fxAnonErr?' · Auth anonim: '+window.fxAnonErr:'');
+  el.style.display='block'}
+
+ function sched(d){clearTimeout(timer);timer=setTimeout(function(){if(document.hidden)sched(d);else run(true)},d)}
+ function run(auto){return check().then(function(st){
+  last=st;
+  if(st.kind==='ok'){try{sessionStorage.removeItem('fx_net_rl')}catch(e){}hide();sched(180000)}
+  else{if(!(auto&&now()-dismissedAt<60000))show(st);sched(30000)}
+  return st})}
+ function soon(){clearTimeout(soonT);soonT=setTimeout(function(){run(false)},600)}
+
+ /* tombol "Coba lagi": ulangi koneksi sungguhan, bukan sekadar menutup dialog */
+ function retry(){
+  var b=el&&el.querySelector('#fxNetR');if(b){b.disabled=true;b.textContent='Memeriksa...'}
+  clearTimeout(timer);
+  return Promise.resolve().then(function(){
+   if(!window.__fbOk&&typeof window.fxFbBoot==='function'){try{return window.fxFbBoot()}catch(e){}} /* muat ulang modul Firebase bila gagal */
+  }).catch(function(){}).then(function(){return check()}).then(function(st){
+   last=st;
+   if(st.kind==='sdk'){ /* import modul yang gagal bisa tersimpan di cache WebView: muat ulang halaman satu kali */
+    var done=null;try{done=sessionStorage.getItem('fx_net_rl')}catch(e){}
+    if(!done){try{sessionStorage.setItem('fx_net_rl','1')}catch(e){}location.reload();return st}}
+   if(b){b.disabled=false;b.textContent='Coba lagi'}
+   if(st.kind==='ok'){
+    try{if(window.FXSEC&&FXSEC.check)FXSEC.check()}catch(e){} /* periksa ulang akun ke server bila sedang login */
+    try{sessionStorage.removeItem('fx_net_rl')}catch(e){}
+    hide();try{toast('Terhubung ke server')}catch(e){}sched(180000)}
+   else{show(st,true);sched(30000)}
+   return st})}
+
+ function gateMsg(){soon();var k=last&&last.kind;
+  if(k==='offline')return'Tidak ada koneksi internet di HP';
+  if(k==='server')return'Server game tidak merespons, coba lagi sebentar';
+  return'Memeriksa status akun... pastikan online'}
+
+ window.FXNET={check:run,retry:retry,soon:soon,gateMsg:gateMsg,status:function(){return last}};
+ addEventListener('online',function(){run(false)});
+ addEventListener('offline',function(){run(false)});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden&&last&&last.kind!=='ok')run(true)});
+ setTimeout(function(){run(true)},3500);
 })();
 </script>
 </body></html>

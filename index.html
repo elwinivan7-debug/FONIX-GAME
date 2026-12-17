@@ -4149,7 +4149,7 @@ function vtEtick(dt){if(!vtEa)return;const u=hero.userData,E=VE[vtEa.i];vtEa.t+=
  if(mv||vtEa.t>E[2]){vtEstop();return}
  vtEreset(u);u.gm.visible=u.st.visible=false;if(u.sg)u.sg.visible=false;if(u.gg)u.gg.visible=false;if(u.wc)for(const q in u.wc)u.wc[q].visible=false;
  /* emote bebas arah: pertahankan arah hadap saat tombol emote ditekan (tanpa memutar badan ke belakang/kamera) */
- if(vtEa.ry!=null)hero.rotation.y=vtEa.ry;
+ if(mode=='lobby'&&typeof window.LOBBYRY=='number')hero.rotation.y=window.LOBBYRY;else if(vtEa.ry!=null)hero.rotation.y=vtEa.ry;
  vtEpose(u,vtEa.i,vtEa.t)}
 function vtEUi(){const E=$('#vtE');E.innerHTML='';VE.forEach((e,i)=>{const b=document.createElement('button');b.className=i==VT.emo?'btn':'gh';b.style.cssText='display:flex;align-items:center;gap:6px;font-size:13px;padding:7px 10px;text-align:left';b.innerHTML='<span style="font-size:20px">'+e[1]+'</span><span>'+e[0]+'</span>';b.onclick=()=>{VT.emo=i;vtSave();vtEUi();vtEmo(i);$('#bEm').textContent='Emote';toast('Emote dipakai: '+e[0])};E.append(b)});$('#vtEm').innerHTML=VE[VT.emo][1]+' Emote'}
 $('#vtEm').onclick=()=>{vtEUi();$('#vtE').classList.toggle('hide')};

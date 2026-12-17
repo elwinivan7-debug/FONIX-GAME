@@ -6886,7 +6886,6 @@ window.LOBBYRY=.5;window.LOBBYV=0;window.LOBBYD=false;
   if(!inLobby()||e.target!==R.domElement||document.querySelector('.modal:not(.hide)'))return;
   const q=y=>{const v=P.p.clone();v.y+=y;v.project(C);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},A=q(0),B=q(1.8);
   const inb=Math.abs(e.clientX-(A[0]+B[0])/2)<=50&&e.clientY>=B[1]-30&&e.clientY<=A[1]+40;
-  if(inb&&(window.FXLOBBYN|0)>0)return; /* mabar: geser di karakter = pindah posisi */
   rd={id:e.pointerId,x:e.clientX,m:0};window.LOBBYV=0}catch(x){}},true);
  addEventListener('pointermove',e=>{if(!rd||e.pointerId!==rd.id)return;const dx=e.clientX-rd.x;rd.x=e.clientX;rd.m+=Math.abs(dx);
   if(rd.m>10){window.LOBBYD=true;window.LOBBYRY+=dx*.014;window.LOBBYV=dx*.014;lm=Date.now()}},true);
@@ -6900,7 +6899,7 @@ window.LOBBYRY=.5;window.LOBBYV=0;window.LOBBYD=false;
   const q=y=>{const v=P.p.clone();v.y+=y;v.project(C);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},A=q(0),B=q(1.8);
   if(Math.abs(e.clientX-(A[0]+B[0])/2)>50||e.clientY<B[1]-30||e.clientY>A[1]+40)return;
   const h=floor(e);if(h)dr={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:P.p.x-h.x,oz:P.p.z-h.z,go:0}},true);
- addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id||!inLobby())return;if(!dr.go&&Math.hypot(e.clientX-dr.sx,e.clientY-dr.sy)<14)return;dr.go=1;
+ addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id||!inLobby())return;if(window.LOBBYD){dr=null;return}if(!dr.go&&Math.hypot(e.clientX-dr.sx,e.clientY-dr.sy)<14)return;dr.go=1;
   const h=floor(e);if(!h)return;P.p.x=Math.max(-2.6,Math.min(2.6,h.x+dr.ox));P.p.z=Math.max(-1.4,Math.min(1.2,h.z+dr.oz));myPos={x:P.p.x,z:P.p.z}},true);
  const end=()=>{dr=null};addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true)}
 // ===== VOICE CHAT party (WebRTC audio lewat PeerJS; anggota = daftar pemain room) =====
@@ -7784,16 +7783,25 @@ try{
   d.arcs.forEach((m,n)=>{vis(m,pf);m.position.set(0,1.2+n*.15,.3);m.rotation.set(.35*n,.2,(n%2?-1:1)*sl*4+n*2.1);m.material.opacity=.9*pf});
   const sh=win(t,5.5,5.8,6.6,7.2),spread=vtEs(vtEz(t,5.5,6.9));
   d.shards.forEach((m,n)=>{const a=n*2.4;vis(m,sh);m.position.set(cos(a)*(.2+2*spread),1.5+sin(a)*(.2+1.4*spread),.2);m.rotation.set(t*3+n,t*2,n);m.scale.set(sh+.001,2*sh+.001,sh+.001)});
-  vis(d.w,em);d.w.position.set(.48,1.95+.05*sin(t*3),.2);d.w.scale.setScalar(em+.001);
-  if(d.gun)d.gun.visible=false;}
+  vis(d.w,em);
+  {const up=vtEs(vtEz(t,5.6,6.5)),dn=vtEs(vtEz(t,7.5,8.4)),hv=up*(1-dn);
+   /* SG naik dari tangan sambil berputar, melayang di atas kepala, lalu turun kembali ke tangan */
+   const px=.1+(.5-.1)*up+(.45-.5)*dn*up,py=1.05+(2.1-1.05)*up-(2.1-1.3)*dn*up+.07*sin(t*3)*hv,pz=.35-.15*up+.2*dn*up;
+   d.w.position.set(px,py,pz);
+   d.w.rotation.set((1-up)*PI*4+.25*sin(t*2.2)*hv,t*3.2*hv+(1-up)*PI*2,.35*sin(t*1.7)*hv+(dn*up)*.5);
+   d.w.scale.setScalar(em*(1+.12*sin(t*6)*hv)+.001)}
+  if(d.gun){vis(d.gun,win(t,1.5,2,5.2,5.6));d.gun.position.set(.02,1.3,.42);d.gun.rotation.set(0,PI/2,.06*sin(t*2))}}
  /* ---- pose: berdiri kuda-kuda memegang shotgun, lalu santai dengan tangan kanan di bahu ---- */
  const _vp=vtEpose;
  vtEpose=function(u,i,t){
   if(i!==IDX)return _vp(u,i,t);
-  const k=vtEs(vtEz(t,0,.6))*(1-vtEs(vtEz(t,E-.7,E)));
-  /* karakter diam: tetap berdiri memegang senjatanya seperti di lobi, hanya efek yang bergerak */
-  try{if(u.gm){u.gm.visible=true;armPose(u,true,false)}}catch(e){}
-  /* kepala menunduk melihat senjata seperti Free Fire lama */
+  const b=u.b,aL=u.aL,aR=u.aR,fL=u.fL,fR=u.fR,sL=u.sqL,sR=u.sqR,kL=u.knL,kR=u.knR,k=vtEs(vtEz(t,0,.6))*(1-vtEs(vtEz(t,E-.7,E)));
+  const h=win(t,1.2,1.9,4.6,5.3),cr=win(t,.05,.3,.9,1.5),lu=win(t,4.1,4.6,5.3,5.8),op=win(t,5.3,5.8,6.4,6.9),ex=win(t,6.2,6.9,7.8,8.4),lh=win(t,1.9,2.4,3.3,3.8),br=sin(t*2.4);
+  b.position.y=(-.05*h-.14*cr-.1*lu+.012*br)*k;b.rotation.x=(.04*h+.14*lu)*k;b.rotation.z=(.02*sin(t*1.5)+.06*lu)*k;
+  if(sL&&sR&&kL&&kR){const wd=.08+.1*h+.2*cr+.3*lu,bx=-(.12*h+.35*cr+.3*lu);sL.rotation.z=-wd*k;sR.rotation.z=wd*k;sL.rotation.x=sR.rotation.x=bx*k;kL.rotation.x=kR.rotation.x=(.2*h+.55*cr+.5*lu)*k}
+  aR.rotation.x=(-.35*h-.15*lu-.3*op-1.4*ex)*k;aL.rotation.x=(-.85*h*(1-.5*lh)-.2*lh)*k;
+  aR.rotation.z=(.1+.25*lu+.9*op+.1*ex)*k;aL.rotation.z=(-.1+.3*h*(1-lh)-.9*lh-.6*lu-.9*op)*k;
+  fR.rotation.x=(-1.2*h-.5*op-.3*ex-.1)*k;fL.rotation.x=(-.75*h-.15-.8*lh-.5*op)*k;
   try{if(u.hd){u.hd.rotation.x=0;u.hd.rotation.y=0}}catch(e){}
   try{show(u,t,k)}catch(e){}
  };

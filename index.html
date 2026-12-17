@@ -7750,7 +7750,7 @@ try{
  function show(u,t,k){
   const root=u.b&&u.b.parent;if(!root)return;
   const g=u.bhE||(u.bhE=build(root)),d=g.userData;d.seen=performance.now();g.visible=k>.01;
-  const all=win(t,0,.4,E-.7,E-.1),pil=win(t,0,.2,1,1.5),orb=win(t,1,2,5.6,6.2),gf=win(t,4.2,4.9,5.3,5.8),pf=win(t,5.4,5.8,6.3,6.9),em=win(t,6.4,7,E-.6,E-.1),bk=win(t,7.2,8,E-.5,E);
+  const all=win(t,0,.4,E-.7,E-.1),pil=win(t,0,.2,1,1.5),orb=win(t,1,2,5.6,6.2),gf=win(t,4.2,4.9,5.3,5.8),pf=win(t,5.4,5.8,6.3,6.9),em=win(t,5.6,6.2,E-.6,E-.1),bk=win(t,7.2,8,E-.5,E);
   const vis=(o,v)=>{o.visible=v>.01};
   vis(d.bg,bk);d.bg.material.opacity=bk;
   d.disc.rotation.z=t*1.4;d.disc.material.opacity=all*(1-bk);d.r1.material.opacity=.95*all*(1-bk);d.r1.scale.setScalar(1+.03*sin(t*5));
@@ -7770,18 +7770,18 @@ try{
   const sh=win(t,5.5,5.8,6.6,7.2),spread=vtEs(vtEz(t,5.5,6.9));
   d.shards.forEach((m,n)=>{const a=n*2.4;vis(m,sh);m.position.set(cos(a)*(.2+2*spread),1.5+sin(a)*(.2+1.4*spread),.2);m.rotation.set(t*3+n,t*2,n);m.scale.set(sh+.001,2*sh+.001,sh+.001)});
   vis(d.w,em);d.w.position.set(.48,1.95+.05*sin(t*3),.2);d.w.scale.setScalar(em+.001);
-  if(d.gun){vis(d.gun,win(t,1.5,2,6,6.4));d.gun.position.set(.02,1.3,.42);d.gun.rotation.set(0,PI/2,.06*sin(t*2))}}
+  if(d.gun){vis(d.gun,win(t,1.5,2,5.2,5.6));d.gun.position.set(.02,1.3,.42);d.gun.rotation.set(0,PI/2,.06*sin(t*2))}}
  /* ---- pose: berdiri kuda-kuda memegang shotgun, lalu santai dengan tangan kanan di bahu ---- */
  const _vp=vtEpose;
  vtEpose=function(u,i,t){
   if(i!==IDX)return _vp(u,i,t);
   const k=vtEs(vtEz(t,0,.6))*(1-vtEs(vtEz(t,E-.7,E))),b=u.b,aL=u.aL,aR=u.aR,fL=u.fL,fR=u.fR,sL=u.sqL,sR=u.sqR,kL=u.knL,kR=u.knR;
-  const h=win(t,1.2,1.9,6,6.6),r=vtEs(vtEz(t,6.2,7)),br=sin(t*2.4),wd=1-.5*r;
-  b.position.y=(-.05*h+.012*br)*k;b.rotation.x=.04*h*k;b.rotation.z=.02*sin(t*1.5)*k;
-  if(sL&&sR&&kL&&kR){sL.rotation.z=-.17*wd*k;sR.rotation.z=.17*wd*k;sL.rotation.x=sR.rotation.x=-.12*h*k;kL.rotation.x=kR.rotation.x=.2*h*k}
-  aR.rotation.x=(-.35*h-.45*r)*k;aL.rotation.x=-.85*h*k;
-  aR.rotation.z=(.12+.18*r)*k;aL.rotation.z=(-.12+.3*h)*k;
-  fR.rotation.x=(-1.2*h-1.7*r)*k;fL.rotation.x=(-.75*h-.15)*k;
+  const h=win(t,1.2,1.9,4.6,5.3),cr=win(t,.05,.3,.9,1.5),lu=win(t,4.1,4.6,5.3,5.8),op=win(t,5.3,5.8,6.4,6.9),ex=win(t,6.2,6.9,7.8,8.4),lh=win(t,1.9,2.4,3.3,3.8),br=sin(t*2.4);
+  b.position.y=(-.05*h-.14*cr-.1*lu+.012*br)*k;b.rotation.x=(.04*h+.14*lu)*k;b.rotation.z=(.02*sin(t*1.5)+.06*lu)*k;
+  if(sL&&sR&&kL&&kR){const wd=.08+.1*h+.2*cr+.3*lu,bx=-(.12*h+.35*cr+.3*lu);sL.rotation.z=-wd*k;sR.rotation.z=wd*k;sL.rotation.x=sR.rotation.x=bx*k;kL.rotation.x=kR.rotation.x=(.2*h+.55*cr+.5*lu)*k}
+  aR.rotation.x=(-.35*h-.15*lu-.3*op-1.4*ex)*k;aL.rotation.x=(-.85*h*(1-.5*lh)-.2*lh)*k;
+  aR.rotation.z=(.1+.25*lu+.9*op+.1*ex)*k;aL.rotation.z=(-.1+.3*h*(1-lh)-.9*lh-.6*lu-.9*op)*k;
+  fR.rotation.x=(-1.2*h-.5*op-.3*ex-.1)*k;fL.rotation.x=(-.75*h-.15-.8*lh-.5*op)*k;
   try{show(u,t,k)}catch(e){}
  };
  /* ---- lobi jadi hitam selama emote, lalu kembali ---- */

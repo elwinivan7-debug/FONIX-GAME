@@ -3288,8 +3288,8 @@ function lariTick(dt){const u=hero.userData;if(!u||!u.knL||!(dt>0))return;
  const condong=(.05*k+.17*r)*maju*(P.pose==1?0:1);
  u.b.rotation.x+=condong;u.b.position.z-=.8*Math.sin(condong);
  u.b.position.y+=.8-.8*Math.cos(condong)+(lompat?0:jogS(JOG.bob,jp)*k*jk)+Math.sin(T*2)*.006*(1-k);
- const putar=tembak?0:jogS(JOG.yaw,jp)*k*af;
- u.b.rotation.y=putar;u.b.rotation.z=tembak?0:jogS(JOG.rol,jp)*k;
+ const putar=tembak?0:jogS(JOG.yaw,jp)*k*af*.5;
+ u.b.rotation.y=putar;u.b.rotation.z=tembak?0:jogS(JOG.rol,jp)*k*.2;
  u.hd.rotation.x=-condong*.7;u.hd.rotation.y=-putar;
  {const bisa=tembak&&P.armed&&P.pose==0&&!P.v&&!lompat;u.gt=(u.gt||0)+((bisa?1:0)-(u.gt||0))*.25;if(u.gt<.01)u.gt=0;
   const ft=u.gt*(1-.5*k); /* makin cepat bergerak, gaya makin ringan */

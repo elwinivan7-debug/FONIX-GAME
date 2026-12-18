@@ -3248,6 +3248,9 @@ function wIcon(k){try{if(k==0)return wpSvg('AR',hxs(0x6b6f78));if(k==1)return wp
  if(SKI[d[0]])return SKI[d[0]];const M={CB:UMPC,GS:SGST,BH:BHOLE,PK:PNK,TH:TNG,ZM:ZMR,WN:WNT,DR:DRG};if(M[d[4]])return M[d[4]].icon();return wpSvg(d[1],hxs(d[2]))}catch(e){return ''}}
 /* ===== animasi gerak: idle, jalan, lari, sprint, berhenti (menggerakkan sendi rig manusia) ===== */
 const LR={x:0,z:0,v:0,f:1,s:0,ph:0,ada:0};
+/* data siklus lari dari Jogging.fbx (1 siklus penuh=2 langkah, 32 sampel; radian): paha,lutut,lengan,siku,putar badan,miring badan,naik-turun */
+const JOG={thL:[-0.247,-0.222,-0.214,-0.201,-0.161,-0.087,-0.078,-0.121,-0.153,-0.157,-0.136,-0.1,-0.052,0.027,0.132,0.244,0.342,0.368,0.355,0.342,0.35,0.377,0.406,0.417,0.402,0.354,0.273,0.166,0.051,-0.061,-0.154,-0.217],thR:[0.181,0.283,0.321,0.326,0.33,0.357,0.4,0.434,0.445,0.422,0.362,0.259,0.136,0.018,-0.081,-0.152,-0.197,-0.213,-0.219,-0.214,-0.198,-0.18,-0.185,-0.191,-0.187,-0.171,-0.148,-0.122,-0.086,-0.039,0.023,0.098],knL:[1.157,0.948,0.734,0.502,0.253,0.019,0.028,0.22,0.445,0.64,0.771,0.821,0.81,0.726,0.591,0.436,0.298,0.265,0.316,0.387,0.46,0.547,0.679,0.846,1.025,1.202,1.363,1.49,1.554,1.552,1.48,1.344],knR:[0.489,0.318,0.244,0.229,0.243,0.27,0.335,0.44,0.58,0.742,0.911,1.065,1.177,1.231,1.219,1.144,1.022,0.843,0.649,0.463,0.316,0.247,0.327,0.475,0.629,0.758,0.844,0.89,0.887,0.839,0.75,0.628],arL:[0.19,0.267,0.33,0.375,0.404,0.423,0.435,0.431,0.405,0.353,0.27,0.154,0.037,-0.059,-0.133,-0.184,-0.213,-0.216,-0.214,-0.216,-0.226,-0.244,-0.261,-0.266,-0.26,-0.245,-0.224,-0.186,-0.112,-0.021,0.067,0.138],arR:[-0.162,-0.188,-0.218,-0.244,-0.259,-0.261,-0.26,-0.254,-0.245,-0.231,-0.214,-0.192,-0.166,-0.135,-0.1,-0.056,0.005,0.067,0.124,0.169,0.2,0.221,0.237,0.245,0.23,0.182,0.098,-0.001,-0.067,-0.103,-0.125,-0.143],foL:[0.056,-0.015,-0.086,-0.143,-0.184,-0.214,-0.233,-0.232,-0.214,-0.18,-0.13,-0.063,-0.006,0.027,0.035,0.021,-0.007,-0.046,-0.087,-0.122,-0.14,-0.133,-0.096,-0.039,0.029,0.104,0.171,0.205,0.188,0.146,0.102,0.069],foR:[-0.029,0.002,0.036,0.066,0.087,0.095,0.098,0.095,0.089,0.078,0.065,0.051,0.038,0.027,0.02,0.018,0.022,0.019,0.016,0.02,0.027,0.033,0.025,0.008,-0.023,-0.066,-0.111,-0.129,-0.109,-0.081,-0.059,-0.045],yaw:[0.094,0.124,0.145,0.159,0.168,0.17,0.161,0.146,0.131,0.121,0.117,0.119,0.108,0.081,0.044,0.003,-0.034,-0.066,-0.086,-0.095,-0.096,-0.094,-0.096,-0.099,-0.099,-0.097,-0.095,-0.092,-0.071,-0.034,0.013,0.058],rol:[0.024,0.0,-0.025,-0.043,-0.052,-0.053,-0.054,-0.059,-0.07,-0.087,-0.111,-0.132,-0.139,-0.13,-0.108,-0.077,-0.043,0.001,0.036,0.05,0.043,0.02,0.002,-0.005,-0.0,0.01,0.021,0.032,0.046,0.056,0.056,0.045],bob:[0.039,0.051,0.058,0.063,0.065,0.065,0.059,0.051,0.039,0.027,0.017,0.01,0.008,0.012,0.021,0.032,0.043,0.052,0.058,0.061,0.061,0.059,0.052,0.043,0.032,0.021,0.013,0.006,0.006,0.009,0.017,0.028]};
+function jogS(a,p){const n=a.length,t=p/6.283185307*n,i=Math.floor(t)%n,f=t-Math.floor(t);return a[i]+(a[(i+1)%n]-a[i])*f}
 /* ===== TINJU: tanpa senjata, tombol tembak = tinju kiri-kanan bergantian ke depan ===== */
 const TJ={t:0,s:-1,D:.2,on:0,h:0,ex:0};
 function punchSnd(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,n=Math.floor(AC.sampleRate*.12),bf=AC.createBuffer(1,n,AC.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(i/n*Math.PI)*.5;const so=AC.createBufferSource();so.buffer=bf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=900;const g=AC.createGain();g.gain.value=.25;so.connect(f);f.connect(g);g.connect(AC.destination);so.start(t)}catch(e){}}
@@ -3267,14 +3270,15 @@ function lariTick(dt){const u=hero.userData;if(!u||!u.knL||!(dt>0))return;
  const w=LR.v,k=Math.min(1,w/3),r=Math.max(0,Math.min(1,(w-2)/5)),jk=P.pose==1?.45:1;
  if(w>.05)LR.ph=(LR.ph+dt*6.283*(.85+w*.23))%6.283;else LR.ph=0;
  const sn=Math.sin(LR.ph),cs=Math.cos(LR.ph),maju=LR.f<-.3?-1:1,amp=k*(.5+.4*r)*jk,stand=P.armed?0:.16*(1-k*.75)*(1-P.k1*.6);
- if(!lompat){[[u.lL,u.knL,1],[u.lR,u.knR,-1]].forEach(([paha,lutut,a])=>{
-   paha.rotation.x=-a*sn*amp*LR.f-r*.12*jk*maju;paha.rotation.z=a*sn*amp*LR.s*.4-a*stand;
-   lutut.rotation.x+=(Math.max(0,a*cs*maju)*(.45+1.05*r)+.08)*k*jk})}
+ const jp=maju>0?LR.ph:(6.283185307-LR.ph)%6.283185307,gj=k*(.6+.4*r)*jk,gk=k*(.45+.55*r)*jk,af=Math.abs(LR.f);
+ if(!lompat){[[u.lL,u.knL,1,'thL','knL'],[u.lR,u.knR,-1,'thR','knR']].forEach(([paha,lutut,a,th,kn])=>{
+   paha.rotation.x=jogS(JOG[th],jp)*gj*af-r*.12*jk*maju;paha.rotation.z=a*sn*amp*LR.s*.4-a*stand;
+   lutut.rotation.x+=jogS(JOG[kn],jp)*gk+.08*k*jk})}
  else{u.lL.rotation.set(-.55,0,-stand*.5);u.lR.rotation.set(.15,0,stand*.5);u.knL.rotation.x+=1;u.knR.rotation.x+=.5}
  const tembak=fire||keys.KeyF;
  if(!P.armed){const napas=Math.sin(T*2)*.03*(1-k)-.06*(1-k),za=.12*(1-k*.4);
-  u.aL.rotation.set(sn*amp*maju+napas,0,-za);u.aR.rotation.set(-sn*amp*maju+napas,0,za);
-  u.fL.rotation.x=u.fR.rotation.x=-.3-r*1.0;
+  const ga=k*(.7+.4*r)*jk;u.aL.rotation.set(jogS(JOG.arL,jp)*ga+napas,0,-za);u.aR.rotation.set(jogS(JOG.arR,jp)*ga+napas,0,za);
+  u.fL.rotation.x=-.3-r*1.0-jogS(JOG.foL,jp)*ga;u.fR.rotation.x=-.3-r*1.0-jogS(JOG.foR,jp)*ga;
   if(u.pgJari)u.pgJari.forEach(j=>j.o.quaternion.copy(j.buka).slerp(j.genggam,.3));
   if(TJ.on>0||TJ.t>0){const L=TJ.s>0,pa=L?u.aL:u.aR,pf=L?u.fL:u.fR,ga=L?u.aR:u.aL,gf=L?u.fR:u.fL,i=L?1:-1,ex=TJ.ex;
    if(TJ.t>0&&!TJ.h&&1-TJ.t/TJ.D>.4){TJ.h=1;punchHit()}
@@ -3283,9 +3287,9 @@ function lariTick(dt){const u=hero.userData;if(!u||!u.knL||!(dt>0))return;
    if(u.pgJari)u.pgJari.forEach(j=>j.o.quaternion.copy(j.buka).slerp(j.genggam,.95))}}
  const condong=(.05*k+.17*r)*maju*(P.pose==1?0:1);
  u.b.rotation.x+=condong;u.b.position.z-=.8*Math.sin(condong);
- u.b.position.y+=.8-.8*Math.cos(condong)+(lompat?0:Math.abs(cs)*(.02+.045*r)*k*jk)+Math.sin(T*2)*.006*(1-k);
- const putar=tembak?0:sn*(.05+.05*r)*k;
- u.b.rotation.y=putar;u.b.rotation.z=tembak?0:cs*.025*k;
+ u.b.position.y+=.8-.8*Math.cos(condong)+(lompat?0:jogS(JOG.bob,jp)*k*jk)+Math.sin(T*2)*.006*(1-k);
+ const putar=tembak?0:jogS(JOG.yaw,jp)*k*af;
+ u.b.rotation.y=putar;u.b.rotation.z=tembak?0:jogS(JOG.rol,jp)*k;
  u.hd.rotation.x=-condong*.7;u.hd.rotation.y=-putar;
  {const bisa=tembak&&P.armed&&P.pose==0&&!P.v&&!lompat;u.gt=(u.gt||0)+((bisa?1:0)-(u.gt||0))*.25;if(u.gt<.01)u.gt=0;
   const ft=u.gt*(1-.5*k); /* makin cepat bergerak, gaya makin ringan */

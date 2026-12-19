@@ -2829,7 +2829,8 @@ const EVT=[
 {n:'Scorpio',s:'Scorpio',no:16,d:'Event khusus emote transformasi Scorpio: badan hitam berurat merah menyala, rambut merah jabrik, masker bertaring perak. Tidak ada peluang acak: pasti dapat di putaran ke-200. Hadiah biasa tetap bisa keluar.',c:7000,p1:7000,p10:70000,pity:200,emo:['Scorpio'],w:[30,34,24,12,0],pool:[0,1,2,6,7,3,4,8,9,10,5,11,12],feat:[]},
 {n:'Kerangka Hijau',s:'Kerangka',no:17,d:'Event khusus emote transformasi Kerangka Hijau: kerangka berapi hijau dengan shotgun tulang berduri emas. Tidak ada peluang acak: pasti dapat di putaran ke-200. Hadiah biasa tetap bisa keluar.',c:7000,p1:7000,p10:70000,pity:200,emo:['Kerangka Hijau'],w:[30,34,24,12,0],pool:[0,1,2,6,7,3,4,8,9,10,5,11,12],feat:[]},
 {n:'Serigala Es',s:'Serigala',no:18,d:'Event khusus emote transformasi Serigala Es: manusia serigala berbulu biru-putih bermata merah, cakaran merah di dada, kristal es di bahu, ekor es, rantai dan tali hitam berduri. Tidak ada peluang acak: pasti dapat di putaran ke-200. Hadiah biasa tetap bisa keluar.',c:7000,p1:7000,p10:70000,pity:200,emo:['Serigala Es'],w:[30,34,24,12,0],pool:[0,1,2,6,7,3,4,8,9,10,5,11,12],feat:[]},
-{n:'Senjata Gudang',s:'Gudang',no:19,wl:1,d:'Semua senjata 700.000 dari Gudang Senjata.',c:50000,p1:50000,p10:450000,pity:20,w:[60,30,10,0,0],pool:[0,1,2,6,7,3,4,8,9],feat:[]}];
+{n:'Senjata Gudang',s:'Gudang',no:19,wl:1,d:'Semua senjata 700.000 dari Gudang Senjata.',c:50000,p1:50000,p10:450000,pity:20,w:[60,30,10,0,0],pool:[0,1,2,6,7,3,4,8,9],feat:[]},
+ {n:'Naruto Uzumaki',s:'Naruto',no:20,d:'Event khusus emote transformasi Naruto Uzumaki: jaket oranye, celana biru tua, sabuk dan lambang dada emas, rambut jabrik, jubah emas. Hanya didapat dari spin, tidak dijual di toko emote. Tidak ada peluang acak: pasti dapat di putaran ke-100 (100 putaran = 10.000.000 diamond). Hadiah biasa tetap bisa keluar.',c:100000,p1:100000,p10:1000000,pity:100,emo:['Naruto Uzumaki'],w:[30,34,24,12,0],pool:[0,1,2,6,7,3,4,8,9,10,5,11,12],feat:[]}];
 const WP=5,wlAll=()=>WL.map((d,i)=>({d,k:i+2})).filter(x=>x.d[4]);
 function wlGive(d){const i=d[4]=='DJ'?EV.findIndex(x=>x[6]===d[0]):-1;if(i>=0)ev.push(i);else wown.push(d[0])}
 function spinWl(n,e,c){const left=wlAll().filter(x=>!wHas(x.d[0]));if(!left.length)return toast('Semua senjata Gudang sudah kamu miliki');if(dm<c)return toast('Diamond kurang, Top Up dulu');spinning=1;dm-=c;
@@ -2869,7 +2870,7 @@ function spShow(key){spKey=String(key);if($('#mSp').classList.contains('hide'))r
  else if(spKey[0]=='w'){const d=WL[+spKey.slice(1)-2];name=d[0];col='#ff3d5a';sub='Senjata Gudang'+(wHas(d[0])?' · sudah dimiliki':'');flat=wIcon(+spKey.slice(1))}
  else{const i=+spKey;name=EV[i][0];col=RC[rk(i)];sub=RN[rk(i)]+(ev.includes(i)?' · sudah dimiliki':'');flat=spIc(i)}
  $('#spP').style.setProperty('--pc',col+'66');$('#spN').innerHTML=`${name}<small style="color:${col}">${sub}</small>`;
- try{const h=spKey[0]=='e'?null:spModel(spKey);if(!h)throw 0;spV=spV||spInit();spV.P.clear();spV.P.add(h);spV.yaw=0;if(!spV.cv.isConnected){box.innerHTML='';box.append(spV.cv);spV.w=0}if(!spV.on){spV.on=1;requestAnimationFrame(spLoop)}}
+ try{const h=spKey[0]=='e'?(window.spEmoModel?window.spEmoModel(name):null):spModel(spKey);if(!h)throw 0;spV=spV||spInit();spV.P.clear();spV.P.add(h);spV.yaw=0;if(!spV.cv.isConnected){box.innerHTML='';box.append(spV.cv);spV.w=0}if(!spV.on){spV.on=1;requestAnimationFrame(spLoop)}}
  catch(x){if(x)console.warn(x);box.innerHTML=spKey[0]=='e'?flat:`<div style="width:85%;height:60%">${flat}</div>`}}
 function spUi(){const e=EVT[spE],g=$('#spEv'),top=g.scrollTop,left=g.scrollLeft;g.innerHTML='';
  const BG=['#3b4a63','#0b6f8f','#5a22a8','#b86a00','#a3122c'];
@@ -4113,8 +4114,8 @@ function vtApplyRemote(u,str){const X=u&&u.VX;if(!X)return;u.vtOuS=str;
  const g=new THREE.Group(),h=C('hat'),mk=C('mask');
  if(h[4])g.add(vtHat(h[4],h[3]));if(mk[4])g.add(vtMask(mk[4],mk[3]));
  hmKepala(u,g,h,mk);X.hair.forEach(c=>c.visible=!h[4]&&mk[4]!='oni2');hmBajuTerap(u,sh,pn,so)}
-var VTR=['Manusia Api','Itachi','Bayangan Kosmik','Iblis Es','Naga Biru','Ksatria Senja','Petir Emas','Scorpio','Kerangka Hijau','Serigala Es','Sasuke','Gojo','Obito','Minato','Naruto','Fonix Legendaris'],FXTF={},FXON={};
-var EMP={24:1000000,25:1000000,26:1000000,27:1000000,28:1000000,29:1000000,30:1000000,31:1000000},_eb=null; // emote yang dijual langsung di Vault: Kerangka Hijau, Serigala Es
+var VTR=['Manusia Api','Itachi','Bayangan Kosmik','Iblis Es','Naga Biru','Ksatria Senja','Petir Emas','Scorpio','Kerangka Hijau','Serigala Es','Sasuke','Gojo','Obito','Minato','Naruto','Fonix Legendaris','Naruto Uzumaki'],FXTF={},FXON={};
+var EMP={24:1000000,25:1000000,26:1000000,27:1000000,28:1000000,29:1000000,30:1000000,31:1000000,33:100000000},_eb=null; // emote yang dijual langsung di Vault: Kerangka Hijau, Serigala Es
 function emoHas(k){return !EMP[k]||!!(VT.own&&Array.isArray(VT.own.emo)&&VT.own.emo.includes(k))}
 function emoBuy(k){const p=EMP[k];if(!VT.own)VT.own={};if(!Array.isArray(VT.own.emo))VT.own.emo=[];
  if(_eb&&_eb.k==k&&Date.now()-_eb.t<6000){_eb=null;if((dm||0)<p)return toast('Diamond kurang, Top Up dulu');dm-=p;dmu();VT.own.emo.push(k);vtSave();try{vtEUi()}catch(e){}toast('Dibeli: '+VE[k][0]);return}
@@ -4238,7 +4239,7 @@ if(!QC.gr)G1.visible=G2.visible=false;
 try{R.compile(S,C)}catch(e){}requestAnimationFrame(fxGameLoop);
 /* ===== Emote: ikon siluet, emote tambahan, roda yang bisa diatur ===== */
 (function(){
- VE.push(['Tinju Menang','',5],['Silang Tangan','',5],['Jongkok Goyang','',6],['Berpikir','',5],['Tendangan Api','',3.2],['Freestyle','',6],['Vristile','',6],['Manusia Api','',7],['Itachi','',7],['Bayangan Kosmik','',7],['Iblis Es','',7],['Naga Biru','',7],['Ksatria Senja','',7],['Petir Emas','',7],['Scorpio','',7],['Takhta Raja','',9],['Kerangka Hijau','',7],['Serigala Es','',7],['Sasuke','',7],['Gojo','',7],['Obito','',7],['Minato','',7],['Naruto','',7],['Fonix Legendaris','',8.5],['Lubang Hitam','',9]);
+ VE.push(['Tinju Menang','',5],['Silang Tangan','',5],['Jongkok Goyang','',6],['Berpikir','',5],['Tendangan Api','',3.2],['Freestyle','',6],['Vristile','',6],['Manusia Api','',7],['Itachi','',7],['Bayangan Kosmik','',7],['Iblis Es','',7],['Naga Biru','',7],['Ksatria Senja','',7],['Petir Emas','',7],['Scorpio','',7],['Takhta Raja','',9],['Kerangka Hijau','',7],['Serigala Es','',7],['Sasuke','',7],['Gojo','',7],['Obito','',7],['Minato','',7],['Naruto','',7],['Fonix Legendaris','',8.5],['Lubang Hitam','',9],['Naruto Uzumaki','',7]);
  const vp=vtEpose,S=Math.sin;
 
  /* ---- Takhta Raja: duduk di singgasana emas, dagu di tangan, kaki bersilang ---- */
@@ -4359,7 +4360,7 @@ try{R.compile(S,C)}catch(e){}requestAnimationFrame(fxGameLoop);
 ,{h:[52,16],t:[[50,28],[50,56]],a:[[[50,30],[72,24],[88,10]],[[50,30],[36,46],[30,62]]],l:[[[50,56],[34,72],[28,92]],[[50,56],[66,72],[72,92]]],x:'<circle cx="26" cy="70" r="7" fill="#fff"/>'+ln('M14 58q4-8 12-10')+ln('M92 24q4-4 4-12')+st(88,38,4)}
 ,{h:[50,16],t:[[50,28],[50,58]],a:[[[50,30],[30,40],[16,52]],[[50,30],[70,40],[84,52]]],l:[[[50,58],[38,76],[32,92]],[[50,58],[62,76],[68,92]]],x:'<circle cx="50" cy="4" r="3.5" fill="#fff"/><circle cx="28" cy="10" r="3.5" fill="#fff"/><circle cx="72" cy="10" r="3.5" fill="#fff"/><circle cx="12" cy="32" r="3.5" fill="#fff"/><circle cx="88" cy="32" r="3.5" fill="#fff"/><circle cx="10" cy="64" r="3.5" fill="#fff"/><circle cx="90" cy="64" r="3.5" fill="#fff"/>'}
 ,{h:[50,16],t:[[50,28],[50,56]],a:[[[50,30],[70,38],[86,40]],[[50,30],[36,44],[32,58]]],l:[[[50,56],[40,74],[36,92]],[[50,56],[60,74],[64,92]]],x:'<circle cx="90" cy="40" r="7" fill="#fff"/>'+ln('M30 56l-6 32')+ln('M70 56l6 32')+ln('M84 28q6-6 10 0')},{h:[50,16],t:[[50,28],[50,56]],a:[[[50,30],[34,40],[28,60]],[[50,30],[66,40],[72,60]]],l:[[[50,56],[42,74],[40,92]],[[50,56],[58,74],[60,92]]],x:st(22,24,5)+st(78,24,5)+ln('M44 68q6 5 12 0')+ln('M30 90l-8 6')+ln('M70 90l8 6')},{h:[50,22],t:[[50,32],[50,58]],a:[[[50,34],[34,26],[24,8]],[[50,34],[66,26],[76,8]]],l:[[[50,58],[44,76],[42,92]],[[50,58],[56,76],[58,92]]],x:ln('M30 40q-14-6-22-22')+ln('M70 40q14-6 22-22')+ln('M38 36q-8-14-12-26')+ln('M62 36q8-14 12-26')+st(50,6,5)}
-,{h:[50,38],t:[[50,50],[50,68]],a:[[[50,52],[32,62],[22,76]],[[50,52],[68,62],[78,76]]],l:[[[50,68],[34,78],[36,92]],[[50,68],[66,78],[64,92]]],x:'<ellipse cx="50" cy="95" rx="32" ry="5" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="14" cy="40" rx="5" ry="9" fill="#fff"/><ellipse cx="86" cy="34" rx="5" ry="9" fill="#fff"/><ellipse cx="26" cy="12" rx="4" ry="7" fill="#fff"/><ellipse cx="76" cy="14" rx="4" ry="7" fill="#fff"/>'}
+,{h:[50,38],t:[[50,50],[50,68]],a:[[[50,52],[32,62],[22,76]],[[50,52],[68,62],[78,76]]],l:[[[50,68],[34,78],[36,92]],[[50,68],[66,78],[64,92]]],x:'<ellipse cx="50" cy="95" rx="32" ry="5" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="14" cy="40" rx="5" ry="9" fill="#fff"/><ellipse cx="86" cy="34" rx="5" ry="9" fill="#fff"/><ellipse cx="26" cy="12" rx="4" ry="7" fill="#fff"/><ellipse cx="76" cy="14" rx="4" ry="7" fill="#fff"/>'},{h:[50,20],t:[[50,32],[50,60]],a:[[[50,34],[40,46],[50,50]],[[50,34],[60,46],[50,50]]],l:[[[50,60],[40,76],[36,92]],[[50,60],[60,76],[64,92]]],x:'<circle cx="50" cy="50" r="10" fill="none" stroke="#fff" stroke-width="3"/><path d="M50 50m-4 0a4 4 0 1 1 4 4" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M22 30l6 8M78 30l-6 8M16 56h8M76 56h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'}
  ];
  const P2=a=>a.map(q=>q.join(',')).join(' ');
  function silIn(i){const p=POSE[i];let s='<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">';
@@ -4379,7 +4380,7 @@ try{R.compile(S,C)}catch(e){}requestAnimationFrame(fxGameLoop);
  try{if(!LS.get('fx_emo_h24')){LS.set('fx_emo_h24',1);if(LO.indexOf(24)<0){const q=LO.indexOf(-1);if(q>=0){LO[q]=24;saveLO()}}}}catch(e){}
  try{if(!LS.get('fx_emo_h15')){LS.set('fx_emo_h15',1);if(LO.indexOf(15)<0){let s=LO.indexOf(-1);if(s<0)s=7;LO[s]=15;saveLO()}}}catch(e){}
  window.__emoAssign=function(k){try{if(LO.indexOf(k)>=0)return;const q=LO.indexOf(-1);if(q>=0){LO[q]=k;saveLO()}}catch(e){}};
- const TI=['g','c','c','c','p','p','p','p','c','c','p','c','p','g','g','g','g','g','g','g','g','g','g','g','g','c','p','g','p','g','g','g','p'],
+ const TI=['g','c','c','c','p','p','p','p','c','c','p','c','p','g','g','g','g','g','g','g','g','g','g','g','g','c','p','g','p','g','g','g','p','g'],
   TB={g:['linear-gradient(90deg,#ffb02e,#ff7a00)','#4a2a00'],c:['#19c3ff','#08384a'],p:['linear-gradient(90deg,#ff3df0,#7a3dff)','#431a66']};
  const pt=(r,a)=>{const t=a*Math.PI/180;return [+(r*Math.cos(t)).toFixed(2),+(r*Math.sin(t)).toFixed(2)]};
  let wheel=null,tap=null;
@@ -4425,7 +4426,7 @@ try{R.compile(S,C)}catch(e){}requestAnimationFrame(fxGameLoop);
   const E=$('#vtE');
   let h=wheelSvg(vsel)+'<div class="ewPh"><b>Slot '+(vsel+1)+': pilih emote</b><button class="gh" id="vwK">Kosongkan</button></div><div class="ewG">';
   VE.forEach((v,k)=>{const sl=LO.indexOf(k),tb=TB[TI[k]];
-   h+='<div class="ewC'+(LO[vsel]==k?' cur':'')+'" data-e="'+k+'" style="--bar:'+tb[0]+';--glow:'+tb[1]+'">'+(sl>=0?'<b>'+(sl+1)+'</b>':'')+sil(k,64)+'<span>'+v[0]+'</span>'+(EMP[k]&&!emoHas(k)?'<span style="color:#ffb02e;bottom:21px">'+fn(EMP[k])+' DM</span>':((k>=15&&k<=18)&&!(VT.own.emo||[]).includes(k)?'<span style="color:#ffb02e;bottom:21px">Event Spin</span>':''))+'<i></i></div>'});
+   h+='<div class="ewC'+(LO[vsel]==k?' cur':'')+'" data-e="'+k+'" style="--bar:'+tb[0]+';--glow:'+tb[1]+'">'+(sl>=0?'<b>'+(sl+1)+'</b>':'')+sil(k,64)+'<span>'+v[0]+'</span>'+(EMP[k]&&!emoHas(k)?'<span style="color:#ffb02e;bottom:21px">'+(k==33?'SPIN':fn(EMP[k])+' DM')+'</span>':((k>=15&&k<=18)&&!(VT.own.emo||[]).includes(k)?'<span style="color:#ffb02e;bottom:21px">Event Spin</span>':''))+'<i></i></div>'});
   E.innerHTML=h+'</div>';
   $('#vtEm').innerHTML=VE[VT.emo][1]+' Emote';
  };
@@ -5041,7 +5042,7 @@ FXTF['Iblis Es']=FXT_4;FXT_4(hero,0);
 
 
 /* ===== 2 Emote Transformasi baru: Naga Biru dan Ksatria Senja (tekan sekali berubah, tekan lagi kembali) ===== */
-const NX_OFFS=['fxHeatOff','fxItaOff','fxKosOff','fxIceOff','fxNagaOff','fxKsOff','fxPetirOff','fxScorOff','fxKerOff','fxWolfOff','fxSasOff','fxGojoOff','fxObitoOff','fxMinatoOff','fxNarutoOff','fxFonixLegOff'];
+const NX_OFFS=['fxHeatOff','fxItaOff','fxKosOff','fxIceOff','fxNagaOff','fxKsOff','fxPetirOff','fxScorOff','fxKerOff','fxWolfOff','fxSasOff','fxGojoOff','fxObitoOff','fxMinatoOff','fxNarutoOff','fxFonixLegOff','fxNarutoUzuOff'];
 const NX_cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const NX_tx=c=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t};
 const NX_rg=sd=>()=>(sd=sd*16807%2147483647)/2147483647;
@@ -6383,6 +6384,126 @@ const NX_FL={name:'Fonix Legendaris',off:'fxFonixLegOff',ls:'fx_fonixleg',tOn:'B
   if(kL){kL.rotation.x=kR.rotation.x=mx(L(.2,.04,e1),1.0,.04,.35)*k}}};
 FXTF['Fonix Legendaris']=FXT_NX(NX_FL);FXTF['Fonix Legendaris'](hero,0);
 {const cekFonix=()=>{if(!emoHas(31)&&typeof window.fxFonixLegOff=='function'){try{window.fxFonixLegOff()}catch(e){}}};cekFonix();setTimeout(cekFonix,2500)}
+})();
+
+/* ===== Emote Naruto Uzumaki (HANYA dari Event Spin): berubah jadi karakter Naruto Uzumaki (model Superhero_Male): jaket oranye, celana biru tua, sepatu merah tua, sabuk + lambang dada emas, rambut gelap jabrik, jubah emas, api chakra oranye ===== */
+(function(){
+const T3=THREE,PI=Math.PI,IDXN=VE.findIndex(e=>e[0]=='Naruto Uzumaki');
+if(IDXN<0)return;
+const WR={kulit:0xe0ac86,baju:0xf15a22,celana:0x001f3f,sepatu:0x7a1f1f,rambut:0x2a1a10,aksen:0xf5c542};
+/* warnai badan model per bagian (berdasarkan tulang paling berpengaruh di tiap titik) */
+function nuWarna(o){const g=o.geometry;if(!g||g.userData.nuOk||!o.skeleton)return;
+ const pos=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight;if(!pos||!si||!sw)return;g.userData.nuOk=1;
+ g.computeBoundingBox();const minY=g.boundingBox.min.y,H=g.boundingBox.max.y-minY,bn=o.skeleton.bones,n=pos.count,rg=new Array(n),dada=[];
+ const reg=nm=>{nm=nm.toLowerCase();if(/head|neck/.test(nm))return'kulit';if(/hand|index|middle|pinky|ring|thumb/.test(nm))return'kulit';if(/foot|ball|toe/.test(nm))return'sepatu';if(/thigh|calf|pelvis/.test(nm))return'celana';return'baju'};
+ for(let i=0;i<n;i++){const wv=[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)],jv=[si.getX(i),si.getY(i),si.getZ(i),si.getW(i)];let b=0;for(let k=1;k<4;k++)if(wv[k]>wv[b])b=k;
+  const nm=(bn[jv[b]]||{}).name||'';let r=reg(nm);
+  if(/^pelvis$/i.test(nm)&&pos.getY(i)>minY+1.0/1.81*H)r='aksen';
+  if(/spine_0[23]/i.test(nm)&&Math.abs(pos.getX(i))<.09&&pos.getY(i)>1.22&&pos.getY(i)<1.45)dada.push(i);
+  rg[i]=r}
+ let zm=-9;dada.forEach(i=>{zm=Math.max(zm,pos.getZ(i))});dada.forEach(i=>{if(pos.getZ(i)>zm-.035)rg[i]='aksen'});
+ const col=new Float32Array(n*3),tc=new T3.Color();
+ for(let i=0;i<n;i++){tc.setHex(WR[rg[i]]);col[i*3]=tc.r;col[i*3+1]=tc.g;col[i*3+2]=tc.b}
+ g.setAttribute('color',new T3.BufferAttribute(col,3))}
+const NX_NU={name:'Naruto Uzumaki',off:'fxNarutoUzuOff',ls:'fx_narutouzu',tOn:'Berubah jadi Naruto Uzumaki!',tOff:'Kembali jadi manusia',cols:[0xf15a22,0xf5c542,0xffffff,0xff8a1e],g1:'rgba(255,215,130,.95)',g2:'rgba(241,90,34,.5)',ring:0xf15a22,rise:true,mv:.22,up:true,
+ build(u,H){const {M,SP,reg,cloth,anim,spr}=H,b=u.b,std=o=>new T3.MeshStandardMaterial(o),K=o=>{o.userData.hmAdj=1;return o};
+  const X={
+   bodyM:std({color:0xffffff,vertexColors:true,skinning:true,roughness:.75,metalness:0}),
+   eyeM:new T3.MeshBasicMaterial({color:0x000000,skinning:true}),
+   browM:std({color:WR.rambut,skinning:true,roughness:.8}),
+   hairM:std({color:WR.rambut,emissive:0x120a05,emissiveIntensity:.5,roughness:.7,side:T3.DoubleSide}),
+   hairS:std({color:WR.rambut,emissive:0x120a05,emissiveIntensity:.5,roughness:.7})};
+  const capeM=std({color:WR.aksen,emissive:0x6a4a10,emissiveIntensity:.35,roughness:.6,side:T3.DoubleSide}),
+   hemM=new T3.MeshBasicMaterial({color:WR.baju,side:T3.DoubleSide});
+  // rambut jabrik: volume belakang kepala + duri-duri mengarah keluar dari tempurung kepala
+  K(M(new T3.SphereGeometry(1,16,12),X.hairS,b,0,1.7,-.06)).scale.set(.088,.085,.08);
+  const pc=new T3.Vector3(0,1.724,-.019),up=new T3.Vector3(0,1,0);
+  [[0,1,.25,.14],[-.45,.9,.1,.13],[.45,.9,.1,.13],[-.8,.65,0,.12],[.8,.65,0,.12],[0,.8,-.6,.13],[-.5,.75,-.5,.12],[.5,.75,-.5,.12],[-.95,.12,-.1,.11],[.95,.12,-.1,.11]].forEach(q=>{
+   const d=new T3.Vector3(q[0],q[1],q[2]).normalize(),h=q[3],o=K(M(new T3.ConeGeometry(.032,h,5),X.hairS,b,pc.x+d.x*(.1+h*.4),pc.y+d.y*(.1+h*.4),pc.z+d.z*(.1+h*.4)));
+   o.quaternion.setFromUnitVectors(up,d)});
+  // jubah emas di punggung, ujung bawah oranye, bergoyang
+  const g=new T3.Group();g.position.set(0,1.5,-.16);g.rotation.x=.1;
+  const pl=new T3.Mesh(new T3.PlaneGeometry(.5,.95).translate(0,-.475,0),capeM);g.add(pl);
+  const hem=new T3.Mesh(new T3.PlaneGeometry(.5,.06).translate(0,-.92,.001),hemM);g.add(hem);
+  reg(g,b,1);K(g);cloth.push({g,d:1});
+  // aura + api chakra oranye
+  const au=SP(0xff9a2a,.22,1.9,b,0,1.0,-.05);K(au);anim.push(T=>{au.scale.setScalar(1.8+.12*Math.sin(T*6));au.material.opacity=.17+.06*Math.sin(T*10)});
+  const fl=[];for(let i=0;i<30;i++){const s=spr(i%3?0xff8a1e:0xffc84a,0);s.visible=false;b.add(s);reg(s,b,1);K(s);fl.push({s,ph:i/30,a:i*2.399,r:.2+.12*((i*7)%5)/4})}
+  anim.push(T=>{fl.forEach(f=>{const q=(T*.6+f.ph)%1,a=f.a+T*.4;f.s.position.set(Math.cos(a)*f.r*1.5,.1+q*1.95,Math.sin(a)*f.r*.9);f.s.scale.setScalar(.05+.13*Math.sin(q*PI));f.s.material.opacity=.9*Math.sin(q*PI)})});
+  return X},
+ paint(o,leg,side,u,X){
+  if(o.name&&/^vt_/.test(o.name))return null;
+  if(o.isSkinnedMesh){const n=o.name+' '+(o.parent?o.parent.name:'');
+   if(/eyebrow/i.test(n))return X.browM;if(/eye/i.test(n))return X.eyeM;
+   nuWarna(o);return o.geometry.attributes.color?X.bodyM:null}
+  for(let p=o;p;p=p.parent)if(p===u.hmHair)return X.hairM;
+  return null},
+ pose(u,t,k,e1,e2,sh,L){const b=u.b,aL=u.aL,aR=u.aR,fL=u.fL,fR=u.fR,sL=u.sqL,sR=u.sqR,kL=u.knL,kR=u.knR,ch=vtEz(t,.5,1.7)*(1-e1),tr=Math.sin(t*40)*ch;
+  // fase 1: kedua tangan menyatu di depan dada mengumpulkan chakra (bergetar); fase 2: tangan terbuka lebar saat berubah; fase 3: berdiri tegak
+  aL.rotation.x=L(L(-1.15+tr*.05,-.2,e1),-.05,e2)*k;aR.rotation.x=L(L(-1.15-tr*.05,-.2,e1),-.05,e2)*k;
+  aL.rotation.z=L(L(.5,-1.2,e1),-.1,e2)*k;aR.rotation.z=L(L(-.5,1.2,e1),.1,e2)*k;
+  fL.rotation.x=L(L(-1.4,-.3,e1),-.12,e2)*k;fR.rotation.x=L(L(-1.4,-.3,e1),-.12,e2)*k;
+  fL.rotation.z=0;fR.rotation.z=0;
+  b.rotation.x=L(L(.1,-.15,e1),-.02,e2)*k;b.rotation.y=0;b.rotation.z=tr*.02*k;b.position.y=L(-.08,0,e1)*k;
+  if(sL){sL.rotation.x=sR.rotation.x=L(-.08,-.03,e1)*k;sL.rotation.z=L(-.12,-.1,e2)*k;sR.rotation.z=L(.12,.1,e2)*k}
+  if(kL){kL.rotation.x=kR.rotation.x=L(.2,.04,e1)*k}}};
+FXTF['Naruto Uzumaki']=FXT_NX(NX_NU);FXTF['Naruto Uzumaki'](hero,0);
+
+/* pratinjau 3D di layar spin: karakter Naruto Uzumaki lengkap (bisa diputar dengan geser jari), tanpa perlu memiliki emotenya */
+const nuPrevLama=function(nm){
+ if(nm!=='Naruto Uzumaki'||!THREE.GLTFLoader||typeof HM_GLB=='undefined')return null;
+ const gr=new T3.Group();gr.rotation.y=PI/2;
+ const sx=atob(HM_GLB),buf=new Uint8Array(sx.length);for(let i=0;i<sx.length;i++)buf[i]=sx.charCodeAt(i);
+ new THREE.GLTFLoader().parse(buf.buffer,'',g=>{try{
+  const m=g.scene,std=o=>new T3.MeshStandardMaterial(o);
+  const bodyM=std({color:0xffffff,vertexColors:true,skinning:true,roughness:.75}),eyeM=new T3.MeshBasicMaterial({color:0,skinning:true}),browM=std({color:WR.rambut,skinning:true,roughness:.8}),
+   hairM=std({color:WR.rambut,emissive:0x120a05,emissiveIntensity:.5,roughness:.7,side:T3.DoubleSide}),
+   capeM=std({color:WR.aksen,emissive:0x6a4a10,emissiveIntensity:.35,roughness:.6,side:T3.DoubleSide}),hemM=new T3.MeshBasicMaterial({color:WR.baju,side:T3.DoubleSide});
+  m.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;const n=o.name+' '+(o.parent?o.parent.name:'');
+   if(/eyebrow/i.test(n))o.material=browM;else if(/eye/i.test(n))o.material=eyeM;else{nuWarna(o);o.material=bodyM}});
+  gr.add(m);m.position.y=-.9;m.updateMatrixWorld(true);
+  /* turunkan lengan dari T-pose ke A-pose (diputar di ruang model) */
+  const relQ=b=>{const q=new T3.Quaternion(),c=[];for(let p=b.parent;p&&p!==m;p=p.parent)c.unshift(p);c.forEach(p=>q.multiply(p.quaternion));return q};
+  const putar=(b,d)=>{if(!b)return;const pq=relQ(b),qw=new T3.Quaternion().setFromAxisAngle(new T3.Vector3(0,0,1),d*PI/180);b.quaternion.premultiply(pq).premultiply(qw).premultiply(pq.clone().invert());b.updateMatrixWorld(true)};
+  putar(m.getObjectByName('upperarm_l'),-62);putar(m.getObjectByName('upperarm_r'),62);m.updateMatrixWorld(true);
+  /* aksesori dibuat di ruang model lalu ditempel ke tulang supaya ikut badan */
+  const rel=b=>new T3.Matrix4().copy(m.matrixWorld).invert().multiply(b.matrixWorld);
+  const pasang=(o,bone)=>{if(!bone){m.add(o);return}o.updateMatrix();const mo=o.matrix.clone().premultiply(rel(bone).invert());mo.decompose(o.position,o.quaternion,o.scale);bone.add(o)};
+  const kepala=m.getObjectByName('Head'),dada=m.getObjectByName('spine_03'),up=new T3.Vector3(0,1,0);
+  const cap=new T3.Mesh(new T3.SphereGeometry(.113,22,14,0,6.283,0,1.5),hairM);cap.position.set(0,1.724,-.019);pasang(cap,kepala);
+  const bk=new T3.Mesh(new T3.SphereGeometry(1,16,12),hairM);bk.position.set(0,1.7,-.06);bk.scale.set(.1,.085,.09);pasang(bk,kepala);
+  const pc=new T3.Vector3(0,1.724,-.019);
+  [[0,1,.25,.14],[-.45,.9,.1,.13],[.45,.9,.1,.13],[-.8,.65,0,.12],[.8,.65,0,.12],[0,.8,-.6,.13],[-.5,.75,-.5,.12],[.5,.75,-.5,.12],[-.95,.12,-.1,.11],[.95,.12,-.1,.11]].forEach(q=>{
+   const d=new T3.Vector3(q[0],q[1],q[2]).normalize(),h=q[3],o=new T3.Mesh(new T3.ConeGeometry(.032,h,5),hairM);
+   o.position.copy(pc).addScaledVector(d,.1+h*.4);o.quaternion.setFromUnitVectors(up,d);pasang(o,kepala)});
+  const jb=new T3.Group();jb.position.set(0,1.5,-.16);jb.rotation.x=.1;
+  jb.add(new T3.Mesh(new T3.PlaneGeometry(.5,.95).translate(0,-.475,0),capeM));jb.add(new T3.Mesh(new T3.PlaneGeometry(.5,.06).translate(0,-.92,.001),hemM));pasang(jb,dada);
+ }catch(e){console.warn('Pratinjau Naruto gagal',e)}},e=>console.warn('Model pratinjau gagal',e));
+ return gr};
+
+/* pratinjau 3D SEMUA emote transformasi di layar spin: karakter asli game dipakai, bentuk emote dinyalakan, api/jubah ikut bergerak; geser jari untuk memutar */
+window.__spEC={};
+window.spEmoModel=function(nm){
+ try{
+  if(window.__spEC[nm])return window.__spEC[nm];
+  if(typeof human!='function'||typeof rTf!='function'||!FXTF[nm])throw 0;
+  const h=human(0x1f4f9c,0xc98e68,false,1),u=h.userData;S.remove(h);
+  const tanpaSenjata=()=>{[u.gm,u.st,u.sg,u.gg,u.vtFire].forEach(o=>{if(o)o.visible=false});if(u.wc)for(const q in u.wc)if(u.wc[q])u.wc[q].visible=false};tanpaSenjata();
+  const r={h,tf:{},ei:-1,et:0},gr=new T3.Group();gr.add(h);gr.rotation.y=PI/2;gr.scale.setScalar(.8);gr.position.y=-.85;
+  const g=rTf(r,nm);if(!g||!g.setOn)throw 0;
+  const nyala=()=>{try{if(!g.isOn())g.setOn(true)}catch(e){console.warn('Pratinjau emote',e)}};
+  u.hmSiap=()=>nyala();setTimeout(nyala,2500);
+  const tk=new T3.Mesh(new T3.PlaneGeometry(.001,.001),new T3.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));tk.frustumCulled=false;
+  let t0=performance.now();
+  tk.onBeforeRender=()=>{const n=performance.now(),dt=Math.min(.1,(n-t0)/1000);t0=n;try{tanpaSenjata();hmVaultSembunyi(u,!!g.isOn());if(g.vtEtick)g.vtEtick(dt)}catch(e){}};
+  gr.add(tk);
+  return window.__spEC[nm]=gr
+ }catch(e){if(e)console.warn('Pratinjau emote gagal',e);return nm==='Naruto Uzumaki'?nuPrevLama(nm):null}};
+const punya=()=>!!(VT&&VT.own&&Array.isArray(VT.own.emo)&&VT.own.emo.includes(IDXN));
+/* tidak dijual di toko emote: hanya terbuka lewat Event Spin Naruto Uzumaki */
+{const _v0=vtEmo;vtEmo=function(i){if(i==IDXN&&!punya()){toast('Emote Naruto Uzumaki hanya didapat dari Event Spin: Naruto Uzumaki (100 putaran)');return}return _v0.apply(this,arguments)}}
+{const _b0=emoBuy;emoBuy=function(k){if(k==IDXN){toast('Emote ini tidak dijual. Dapatkan dari Event Spin: Naruto Uzumaki');return}return _b0.apply(this,arguments)}}
+{const cek=()=>{if(!punya()&&typeof window.fxNarutoUzuOff=='function'){try{window.fxNarutoUzuOff()}catch(e){}}};cek();setTimeout(cek,2500)}
 })();
 
 

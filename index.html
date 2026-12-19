@@ -3269,7 +3269,7 @@ function lariTick(dt){const u=hero.userData;if(!u||!u.knL||!(dt>0))return;
   LR.f+=(f-LR.f)*halus(10);LR.s+=(sm-LR.s)*halus(10)}
  const w=LR.v,k=Math.min(1,w/3),r=Math.max(0,Math.min(1,(w-2)/5)),jk=P.pose==1?.45:1;
  if(w>.05)LR.ph=(LR.ph+dt*6.283*(.75+w*.15))%6.283;else LR.ph=0;
- const sn=Math.sin(LR.ph),cs=Math.cos(LR.ph),maju=LR.f<-.3?-1:1,amp=k*(.5+.4*r)*jk,stand=P.armed?0:.16*(1-k*.75)*(1-P.k1*.6);
+ const sn=Math.sin(LR.ph),cs=Math.cos(LR.ph),maju=LR.f<-.3?-1:1,amp=k*(.5+.4*r)*jk,stand=P.armed?0:.08*(1-k*.75)*(1-P.k1*.6);
  const jp=maju>0?LR.ph:(6.283185307-LR.ph)%6.283185307,jq=LR.jq==null?jp:LR.jq,jd=((jp-jq+9.424777961)%6.283185307+6.283185307)%6.283185307-3.141592654,W=p=>((p%6.283185307)+6.283185307)%6.283185307,jg=a=>(jogS(a,W(jq+jd/3))+jogS(a,W(jq+jd*2/3))+jogS(a,jp))/3;LR.jq=jp;
  const gj=k*(.6+.4*r)*jk,gk=k*(.45+.55*r)*jk,af=Math.abs(LR.f);
  if(!lompat){[[u.lL,u.knL,1,'thL','knL'],[u.lR,u.knR,-1,'thR','knR']].forEach(([paha,lutut,a,th,kn])=>{

@@ -3286,7 +3286,7 @@ function lariTick(dt){const u=hero.userData;if(!u||!u.knL||!(dt>0))return;
    pa.rotation.set(-.55-.95*ex,0,i*(.12+.1*ex));pf.rotation.x=-1.5*(1-ex)-.05*ex;
    ga.rotation.set(-.6,0,-i*.18);gf.rotation.x=-1.6;
    if(u.pgJari)u.pgJari.forEach(j=>j.o.quaternion.copy(j.buka).slerp(j.genggam,.95))}}
- const condong=(.05*k+.17*r)*maju*(P.pose==1?0:1);
+ const condong=(.03*k+.07*r)*maju*(P.pose==1?0:1);
  u.b.rotation.x+=condong;u.b.position.z-=.8*Math.sin(condong);
  u.b.position.y+=.8-.8*Math.cos(condong)+(lompat?0:jg(JOG.bob)*k*jk)+Math.sin(T*2)*.006*(1-k);
  const putar=tembak?0:jg(JOG.yaw)*k*af*.5;

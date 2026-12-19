@@ -3268,17 +3268,18 @@ function lariTick(dt){const u=hero.userData;if(!u||!u.knL||!(dt>0))return;
  if(v>.2){const ry=hero.rotation.y,n=Math.hypot(dx,dz),f=(dx*Math.sin(ry)+dz*Math.cos(ry))/n,sm=(dx*Math.cos(ry)-dz*Math.sin(ry))/n;
   LR.f+=(f-LR.f)*halus(10);LR.s+=(sm-LR.s)*halus(10)}
  const w=LR.v,k=Math.min(1,w/3),r=Math.max(0,Math.min(1,(w-2)/5)),jk=P.pose==1?.45:1;
- if(w>.05)LR.ph=(LR.ph+dt*6.283*(.85+w*.23))%6.283;else LR.ph=0;
+ if(w>.05)LR.ph=(LR.ph+dt*6.283*(.75+w*.15))%6.283;else LR.ph=0;
  const sn=Math.sin(LR.ph),cs=Math.cos(LR.ph),maju=LR.f<-.3?-1:1,amp=k*(.5+.4*r)*jk,stand=P.armed?0:.16*(1-k*.75)*(1-P.k1*.6);
- const jp=maju>0?LR.ph:(6.283185307-LR.ph)%6.283185307,gj=k*(.6+.4*r)*jk,gk=k*(.45+.55*r)*jk,af=Math.abs(LR.f);
+ const jp=maju>0?LR.ph:(6.283185307-LR.ph)%6.283185307,jq=LR.jq==null?jp:LR.jq,jd=((jp-jq+9.424777961)%6.283185307+6.283185307)%6.283185307-3.141592654,W=p=>((p%6.283185307)+6.283185307)%6.283185307,jg=a=>(jogS(a,W(jq+jd/3))+jogS(a,W(jq+jd*2/3))+jogS(a,jp))/3;LR.jq=jp;
+ const gj=k*(.6+.4*r)*jk,gk=k*(.45+.55*r)*jk,af=Math.abs(LR.f);
  if(!lompat){[[u.lL,u.knL,1,'thL','knL'],[u.lR,u.knR,-1,'thR','knR']].forEach(([paha,lutut,a,th,kn])=>{
-   paha.rotation.x=jogS(JOG[th],jp)*gj*af-r*.12*jk*maju;paha.rotation.z=a*sn*amp*LR.s*.4-a*stand;
-   lutut.rotation.x+=jogS(JOG[kn],jp)*gk+.08*k*jk})}
+   paha.rotation.x=jg(JOG[th])*gj*af-r*.12*jk*maju;paha.rotation.z=a*sn*amp*LR.s*.4-a*stand;
+   lutut.rotation.x+=jg(JOG[kn])*gk+.08*k*jk})}
  else{u.lL.rotation.set(-.55,0,-stand*.5);u.lR.rotation.set(.15,0,stand*.5);u.knL.rotation.x+=1;u.knR.rotation.x+=.5}
  const tembak=fire||keys.KeyF;
  if(!P.armed){const napas=Math.sin(T*2)*.03*(1-k)-.06*(1-k),za=.12*(1-k*.4);
-  const ga=k*(.7+.4*r)*jk;u.aL.rotation.set(jogS(JOG.arL,jp)*ga+napas,0,-za);u.aR.rotation.set(jogS(JOG.arR,jp)*ga+napas,0,za);
-  u.fL.rotation.x=-.3-r*1.0-jogS(JOG.foL,jp)*ga;u.fR.rotation.x=-.3-r*1.0-jogS(JOG.foR,jp)*ga;
+  const ga=k*(.7+.4*r)*jk;u.aL.rotation.set(jg(JOG.arL)*ga+napas,0,-za);u.aR.rotation.set(jg(JOG.arR)*ga+napas,0,za);
+  u.fL.rotation.x=-.3-r*1.0-jg(JOG.foL)*ga;u.fR.rotation.x=-.3-r*1.0-jg(JOG.foR)*ga;
   if(u.pgJari)u.pgJari.forEach(j=>j.o.quaternion.copy(j.buka).slerp(j.genggam,.3));
   if(TJ.on>0||TJ.t>0){const L=TJ.s>0,pa=L?u.aL:u.aR,pf=L?u.fL:u.fR,ga=L?u.aR:u.aL,gf=L?u.fR:u.fL,i=L?1:-1,ex=TJ.ex;
    if(TJ.t>0&&!TJ.h&&1-TJ.t/TJ.D>.4){TJ.h=1;punchHit()}
@@ -3287,9 +3288,9 @@ function lariTick(dt){const u=hero.userData;if(!u||!u.knL||!(dt>0))return;
    if(u.pgJari)u.pgJari.forEach(j=>j.o.quaternion.copy(j.buka).slerp(j.genggam,.95))}}
  const condong=(.05*k+.17*r)*maju*(P.pose==1?0:1);
  u.b.rotation.x+=condong;u.b.position.z-=.8*Math.sin(condong);
- u.b.position.y+=.8-.8*Math.cos(condong)+(lompat?0:jogS(JOG.bob,jp)*k*jk)+Math.sin(T*2)*.006*(1-k);
- const putar=tembak?0:jogS(JOG.yaw,jp)*k*af*.5;
- u.b.rotation.y=putar;u.b.rotation.z=tembak?0:jogS(JOG.rol,jp)*k*.2;
+ u.b.position.y+=.8-.8*Math.cos(condong)+(lompat?0:jg(JOG.bob)*k*jk)+Math.sin(T*2)*.006*(1-k);
+ const putar=tembak?0:jg(JOG.yaw)*k*af*.5;
+ u.b.rotation.y=putar;u.b.rotation.z=tembak?0:jg(JOG.rol)*k*.2;
  u.hd.rotation.x=-condong*.7;u.hd.rotation.y=-putar;
  {const bisa=tembak&&P.armed&&P.pose==0&&!P.v&&!lompat;u.gt=(u.gt||0)+((bisa?1:0)-(u.gt||0))*.25;if(u.gt<.01)u.gt=0;
   const ft=u.gt*(1-.5*k); /* makin cepat bergerak, gaya makin ringan */

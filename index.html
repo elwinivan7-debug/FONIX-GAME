@@ -313,7 +313,7 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
  <div id="ewH">Ketuk karakter untuk emote</div>
  <div id="brand"><h1>IPAN HUWAE</h1><p>Pembuat game: IPAN HUWAE HATUANG &middot; Versi 7</p></div>
  <div id="pf" style="position:absolute;left:14px;top:calc(62px + env(safe-area-inset-top,0px));display:flex;gap:10px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:6px 16px 6px 6px;cursor:pointer"><div id="pfa" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ffb02e,#d6342c);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#1b1100">T</div><div><div id="pfn" style="font-weight:700">Tamu</div><div id="pfi" style="font-size:12px;color:var(--mu)">Masuk untuk dapat ID</div><div id="pfR" style="font-size:12px;font-weight:700">Season 1</div></div></div>
- <div id="menu"><button class="btn" id="mGo">Masuk SG</button><button class="gh" id="mGd">Gudang Senjata</button><button class="gh" id="bSp">Spin Evo</button><button class="gh" id="bGs">Toko Gloo</button><button class="gh" id="bWs">Toko Senjata</button></div>
+ <div id="menu"><button class="btn" id="mGo">Masuk SG</button><button class="gh" id="mGd">Gudang Senjata</button><button class="gh" id="bSp">Spin Evo</button><button class="gh" id="bGs">Toko Gloo</button><button class="gh" id="bWs">Toko Senjata</button><button class="gh" id="bSpd" style="border-color:#e0202e;color:#ffd0d4">&#128375;&#65039; Bundle Spider-Man</button></div>
  <button id="bLoginG" onclick="loginDenganGoogle()" style="position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:5;background:#fff;color:#222;border:0;border-radius:12px;padding:10px 16px;font:700 14px system-ui">Login with Google</button>
 </div>
 <div id="look" class="hide"></div>
@@ -520,6 +520,63 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
  <p class="note">Saldo: <b id="sRp">Rp 0</b></p><div class="pb"><i id="sKn" style="background:#52d7a0"></i></div><p class="note" id="sKt">Kenyang 0%</p>
  <h3>Belanja &amp; makan</h3><div id="sList"></div>
  <div class="sum"><button class="gh" id="sTop">+ Saldo demo Rp50.000</button><span></span></div></div></div>
+<style>
+#mSpd .panel{width:min(1000px,100%);max-height:96%;padding:10px 14px;background:linear-gradient(110deg,#e9dbe9 0%,#bccfe9 40%,#1b4d9e 58%,#091c4a 100%);border:2px solid #4aa8ff;color:#fff}
+#mSpd header{margin-bottom:6px}
+#mSpd .spT{font-size:clamp(1.8rem,8vh,3.2rem);font-style:italic;font-weight:900;letter-spacing:-2px;line-height:1;background:linear-gradient(#fff,#9dbbdc 55%,#4f78a8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #5d7ea8;filter:drop-shadow(2px 2px 0 #2b4a78)}
+#mSpd .spA{display:flex;gap:10px;align-items:center;font-weight:800}
+#mSpd .spM{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:start}
+@media(max-width:640px){#mSpd .spM{grid-template-columns:1fr}}
+#mSpd .spFr{border:3px solid #2f8cf0;border-radius:6px;box-shadow:0 0 14px #2f8cf0aa;background:#12356d99;padding:6px}
+#mSpd .spTw{max-height:min(62vh,430px);overflow-y:auto;touch-action:pan-y}
+#mSpd table{width:100%;border-collapse:separate;border-spacing:3px;text-align:center}
+#mSpd th{position:sticky;top:0;background:#131d2b;padding:8px 4px;font-size:.85rem;z-index:1}
+#mSpd td{padding:9px 4px;background:#cfe0f3d9;color:#0e1a30;font-weight:800;font-size:.95rem}
+#mSpd td:first-child{width:16%}
+#mSpd tr.r1 td{background:#f1d11c;color:#1d1700}
+#mSpd tr.r2 td{background:#b7bbc0}
+#mSpd tr.r3 td{background:#c98a4b;color:#2b1500}
+#mSpd tr.me td{outline:3px solid #e0202e;outline-offset:-3px}
+#mSpd .spS{text-align:center;font-weight:800}
+#mSpd .spL{display:inline-block;background:linear-gradient(#2a5fcf,#13307a);border:2px solid #8cc4ff;border-radius:99px;padding:2px 22px;font-size:1.2rem;box-shadow:0 0 12px #5aa8ffaa}
+#mSpd .spV{margin:8px auto 0;border:2px solid #8cc4ff;border-radius:10px;overflow:hidden;background:#000}
+#mSpd iframe{display:block;width:100%;height:min(220px,34vh);border:0}
+#mSpd .cr{font-size:11px;font-weight:600;margin:4px 0 0;color:#cfe3ff}
+#mSpd .cr a{color:#8cc4ff;font-weight:800;text-decoration:none}
+#mSpd h3{font-size:1.05rem;line-height:1.25;margin:10px 0 4px;color:#fff}
+#mSpd .ch{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;font-size:.75rem;margin-bottom:6px}
+#mSpd .ch span{background:#ffffff1f;border:1px solid #8cc4ff66;border-radius:99px;padding:2px 9px}
+#mSpd .big{font-size:1.6rem;color:#9fe0ff}
+#mSpd #spBid{display:block;width:100%;max-width:320px;margin:8px auto 4px;padding:10px;border:2px solid #ffd0d4;border-radius:8px;background:linear-gradient(#f0303e,#b8101e);color:#fff;font-size:1.2rem;font-weight:800;box-shadow:0 0 10px #ff4452aa}
+#mSpd #spBid:disabled{filter:grayscale(.7);opacity:.7}
+#mSpd .sm{font-weight:600;font-size:.85rem;color:#dcebff}
+#mSpd .spQs{display:flex;gap:6px;justify-content:center;margin:6px 0 4px}#mSpd .spQ{padding:5px 10px;font-size:.85rem}
+#mSpd #spIn{width:100%;max-width:320px;padding:9px;border-radius:8px;border:2px solid #8cc4ff;background:#0b1f4acc;color:#fff;font-weight:800;font-size:1rem;text-align:center}
+</style>
+<div class="modal hide" id="mSpd"><div class="panel">
+ <header><div class="spT">TOP 100</div><div class="spA"><span>💎 <b id="spD">0</b></span><button class="gh x">Tutup</button></div></header>
+ <div class="spM">
+  <div class="spFr"><div class="spTabs"><button class="gh spTab on" data-t="all">Semua Pemain</button><button class="gh spTab" data-t="fr">Teman 👥</button></div><div class="spTw"><table><thead><tr><th>RANK</th><th>NAMA PEMAIN</th><th>JUMLAH PENAWARAN</th></tr></thead><tbody id="spB"></tbody></table></div></div>
+  <div class="spS">
+   <div class="spL">NO. 00001</div>
+   <div class="spV"><iframe id="spF" title="Classic Superior Spider-Man" allowfullscreen allow="autoplay; fullscreen; xr-spatial-tracking"></iframe></div>
+   <p class="cr"><a href="https://sketchfab.com/3d-models/classic-superior-spider-man-d47167cb8b2a421eb962c049b0f8a7eb" target="_blank" rel="nofollow noopener">Classic Superior Spider-Man</a> oleh <a href="https://sketchfab.com/Mint_Donut" target="_blank" rel="nofollow noopener">Mint_Donut</a> di <a href="https://sketchfab.com" target="_blank" rel="nofollow noopener">Sketchfab</a></p>
+   <h3>TAWAR SEKARANG: TOP 5 DAPAT BUNDLE SPIDER-MAN</h3>
+   <div class="sm">ISI BUNDLE</div><div class="ch"><span>🕷️ Emote Transformasi Spider-Man</span><span>🕸️ Model 3D Classic Superior Spider-Man</span></div>
+   <button class="gh" id="spTry" style="margin:2px 0 8px">▶ Coba / Preview Emote</button>
+   <div class="sm">PENAWARAN TERTINGGI NO.00001</div>
+   <div class="big">💎 <span id="spT">0</span></div>
+   <div class="sm" id="spN"></div><div class="spW" id="spW"></div>
+   <div class="spQs"><button class="gh" id="spT5">Masuk Top 5</button><button class="gh" id="spT1">Jadi #1</button><button class="gh" id="spShare">Ajak Teman</button></div><div class="spQs"><button class="gh spQ" data-a="1000">+1K</button><button class="gh spQ" data-a="10000">+10K</button><button class="gh spQ" data-a="100000">+100K</button><button class="gh spQ" data-a="1000000">+1JT</button></div>
+   <input id="spIn" type="number" inputmode="numeric" min="0" placeholder="Nominal tawaran (bebas)">
+   <button id="spBid" class="btn">BID</button>
+   <div class="sm" id="spR"></div>
+   <div class="sm">Lelang berakhir pada 20 Desember 2026 08.00 WIB</div>
+   <div class="sm" id="spC"></div>
+  </div>
+ </div>
+</div></div>
+
 <script>var __eN=0;addEventListener('error',function(e){if(window.__FXW)return;if(e.message==='Script error.'&&!e.lineno)return;__eN++;var d=document.getElementById('fxErr');if(!d){d=document.createElement('div');d.id='fxErr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#7a1010;color:#fff;padding:8px;border-radius:8px;font:12px monospace;white-space:pre-wrap;max-height:40%;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='Eror ('+__eN+'x): '+(e.message||(e.target&&e.target.src?'gagal memuat '+String(e.target.src).slice(0,60):'?'))+(e.lineno?' (baris '+e.lineno+')':'')},true)</script>
 <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="document.write('<script src=https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js><\/script>')"></script>
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" onerror="document.write('<script src=https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js><\/script>')"></script>
@@ -3702,6 +3759,104 @@ function gsUi(){$('#gsD').textContent=dm.toLocaleString('id-ID');const L=$('#gsL
   else{b.className='gh';b.textContent='Ke Spin 13';b.onclick=()=>{$('#mGs').classList.add('hide');spE=12;evUi();open('#mSp');spShow(spKey)}}
   r.append(sw,t,b);L.append(r)})}
 $('#bGs').onclick=()=>{gsUi();open('#mGs')};
+/* ===== EVENT LELANG BUNDLE SPIDER-MAN: ONLINE (Firestore), TOP 5 PENAWAR MENANG BUNDLE ===== */
+try{(function(){
+const M=document.getElementById('mSpd'),B=document.getElementById('bSpd');if(!M||!B)return;
+/* PENGATURAN: WINNERS = berapa peringkat teratas yang dapat bundle, MIN = tawaran minimal, STEP = kenaikan default */
+const g=s=>M.querySelector(s),WINNERS=5,MIN=1000,STEP=1000,END=Date.UTC(2026,11,20,1,0,0),COL='lelang_spd1';
+const SRC='https://sketchfab.com/models/d47167cb8b2a421eb962c049b0f8a7eb/embed';
+const f=n=>Math.round(n).toLocaleString('id-ID');
+const net=p=>typeof cepat==='function'?cepat(p):p;
+const online=()=>!!(DB&&acc&&me&&me.id&&/^[gf]_/.test(acc)&&acc.length>14);
+let RW=[],unsub=null,tab='all',wasIn=false,loadErr='',busy=0,nextTry=0,doneFor='';
+const stl=document.createElement('style');stl.textContent='#mSpd .spTabs{display:flex;gap:6px;margin:0 0 6px}#mSpd .spTab{flex:1;padding:6px;font-size:.85rem}#mSpd .spTab.on{background:#2f8cf0;color:#fff;border-color:#bfe0ff}#mSpd tr.win td:first-child{box-shadow:inset 4px 0 0 #3be07a}#mSpd tr.fr td{font-style:italic}#mSpd .spW{margin:6px 0;padding:6px 8px;border-radius:8px;background:#0b1f4acc;border:1px solid #3be07a88;color:#caffdf;font-size:.8rem;font-weight:700}#mSpd .spE{color:#ffd27a;font-size:.75rem}';document.head.appendChild(stl);
+const sortL=a=>a.slice().sort((x,y)=>(y.a-x.a)||((x.t||0)-(y.t||0)));
+const list=()=>{const mid=me?String(me.id):'',fr=((me&&me.fr)||[]).map(String);return sortL(RW.filter(r=>r&&r.a>0)).map((r,i)=>Object.assign({},r,{rk:i+1,me:String(r.id)===mid,fr:fr.includes(String(r.id))}))};
+let lastL=[];
+function ui(){
+ const L=list();lastL=L;const ended=Date.now()>=END,tb=g('#spB'),mine=L.find(r=>r.me),top=L[0],t5=L[WINNERS-1];
+ tb.textContent='';
+ const show=tab=='fr'?L.filter(r=>r.me||r.fr):L;
+ if(!show.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent=tab=='fr'?'Belum ada temanmu yang menawar. Tambah teman lewat menu Teman, lalu ajak mereka ikut.':'Belum ada penawar. Jadilah yang pertama!';tr.appendChild(td);tb.appendChild(tr)}
+ show.slice(0,100).forEach(r=>{const tr=document.createElement('tr');tr.className=(r.rk<=3?'r'+r.rk:'')+(r.rk<=WINNERS?' win':'')+(r.me?' me':'')+(r.fr?' fr':'');[r.rk,r.n+(r.me?' (KAMU)':r.fr?' \uD83D\uDC65':''),'\uD83D\uDC8E '+f(r.a)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+ g('#spD').textContent=f(dm||0);g('#spT').textContent=top?f(top.a):'0';g('#spN').textContent=top?'oleh '+top.n:'Belum ada penawar';
+ const need5=L.length<WINNERS?MIN:t5.a+1;
+ g('#spW').innerHTML='\uD83D\uDC65 <b>'+(L.length>=100?'100+':L.length)+' pemain</b> sedang bertarung (semua orang bisa melihat, tanpa login).<br>\uD83C\uDFC6 <b>TOP '+WINNERS+'</b> penawar tertinggi semuanya dapat bundle.'+(ended?' Lelang selesai.':' Syarat masuk Top '+WINNERS+' sekarang: \uD83D\uDC8E '+f(need5))+'<div class="spE">Teman yang kamu tambahkan muncul bertanda \uD83D\uDC65 dan di tab Teman. Diamond tawaran yang kalah dikembalikan saat lelang selesai.</div>';
+ const b=g('#spBid'),mineA=mine?mine.a:0;
+ const inTop=!!(mine&&mine.rk<=WINNERS);
+ if(wasIn&&!inTop&&!ended)toast('Kamu terlempar dari Top '+WINNERS+'! Tambah bid sekarang');
+ wasIn=inTop;
+ if(ended){b.disabled=true;b.textContent='LELANG SELESAI'}
+ else{const v=Math.min(parseInt(g('#spIn').value,10)||0,1e12),want=v>0?v:mineA+STEP,bad=want<=mineA||want<MIN,need=want-mineA;
+  g('#spIn').placeholder=mineA?'Tambah dari '+f(mineA)+' (bebas)':'Nominal bebas, minimal '+f(MIN);b.disabled=false;
+  b.textContent=!online()?'LOGIN DULU UNTUK BID':bad?'NOMINAL HARUS > '+f(Math.max(mineA,MIN-1)):(dm||0)>=need?(mineA?'TAMBAH BID ':'BID ')+'\uD83D\uDC8E '+f(want):'TOP UP +'+f(need-(dm||0))+' \uD83D\uDC8E'}
+ let r=mine?'Peringkat kamu: #'+mine.rk+' \u00B7 tawaranmu '+f(mine.a)+(inTop?' \u2705 MASUK TOP '+WINNERS:' \u00B7 kurang \uD83D\uDC8E '+f(t5.a+1-mine.a)+' lagi ke Top '+WINNERS):'Kamu belum menawar';
+ if(!online())r+=' \u00B7 login Google/Facebook agar tawaranmu terlihat orang lain';
+ if(loadErr)r+=' \u00B7 '+loadErr;
+ g('#spR').textContent=r;
+}
+function grant(rk){try{const x=VE.findIndex(e=>e[0]=='Spider-Man');if(x<0)return;if(!VT.own)VT.own={};if(!Array.isArray(VT.own.emo))VT.own.emo=[];if(VT.own.emo.includes(x))return;VT.own.emo.push(x);vtSave();try{if(window.__emoAssign)window.__emoAssign(x)}catch(e){}try{vtEUi()}catch(e){}toast('SELAMAT! Kamu Top '+(rk||WINNERS)+'. Emote Spider-Man jadi milikmu, cek di roda emote')}catch(e){console.warn('grant spiderman',e)}}
+async function settle(){
+ if(Date.now()<END||busy||!online()||typeof dm!=='number'||doneFor===String(me.id)||Date.now()<nextTry)return;
+ busy=1;nextTry=Date.now()+30000;
+ try{
+  const ref=DB.doc(COL+'/'+me.id),q=await net(ref.get());
+  if(!q.exists){doneFor=String(me.id);return}
+  const d=q.data();
+  if(d.done){if(d.won)grant(d.rk);doneFor=String(me.id);return}
+  const rows=sortL((await net(DB.list(COL,'a',WINNERS+25))).filter(r=>r&&r.a>0)),ix=rows.findIndex(r=>String(r.id)===String(me.id));
+  if(ix>=0&&ix<WINNERS){await net(ref.set({done:1,won:1,rk:ix+1},{merge:true}));grant(ix+1)}
+  else{await net(ref.set({done:1,won:0},{merge:true}));dm+=d.a;dmu();toast('Lelang selesai. Diamond bid dikembalikan: '+f(d.a))}
+  doneFor=String(me.id);
+ }catch(e){console.warn('settle lelang',e)}finally{busy=0}
+}
+function watch(){if(unsub||!DB)return;try{unsub=DB.watch(COL,'a',100,rows=>{RW=rows;loadErr='';ui()},e=>{console.warn('lelang watch',e);loadErr='Papan gagal dimuat (cek internet / aturan Firestore)';ui()})}catch(e){unsub=null}}
+function unwatch(){if(unsub){try{unsub()}catch(e){}unsub=null}}
+g('#spBid').onclick=async()=>{
+ if(busy||Date.now()>=END)return;
+ if(!online()){M.classList.add('hide');const t=document.getElementById('tAcc');if(t)t.click();toast('Login Google/Facebook dulu supaya tawaranmu terlihat teman dan pemain lain');return}
+ const mine=lastL.find(r=>r.me),mineA=mine?mine.a:0,v=Math.min(parseInt(g('#spIn').value,10)||0,1e12),want=v>0?v:mineA+STEP,need=want-mineA;
+ if(want<=mineA){toast('Nominal harus lebih besar dari tawaranmu: '+f(mineA));return}
+ if(want<MIN){toast('Tawaran minimal '+f(MIN));return}
+ if((dm||0)<need){M.classList.add('hide');const t=document.getElementById('tTop');if(t)t.click();toast('Diamond kurang '+f(need-dm)+', Top Up dulu');return}
+ busy=1;dm-=need;dmu();ui();
+ try{
+  const row={id:String(me.id),n:String(dnm()||'Pemain').slice(0,16),a:want,t:Date.now(),done:0};
+  await net(DB.doc(COL+'/'+me.id).set(row));
+  RW=RW.filter(r=>String(r.id)!==String(me.id)).concat([row]);g('#spIn').value='';
+  const rk=list().find(r=>r.me).rk;toast('Bid '+f(want)+' masuk! Peringkat kamu #'+rk+(rk<=WINNERS?' (Top '+WINNERS+')':''));
+ }catch(e){console.warn('bid gagal',e);dm+=need;dmu();toast('Gagal kirim tawaran, diamond dikembalikan. Cek internet / aturan Firestore')}
+ busy=0;ui();
+};
+M.querySelectorAll('.spTab').forEach(b=>{b.onclick=()=>{tab=b.dataset.t;M.querySelectorAll('.spTab').forEach(x=>x.classList.toggle('on',x===b));ui()}});
+M.querySelectorAll('.spQ').forEach(q=>{q.onclick=()=>{const mine=lastL.find(r=>r.me),base=parseInt(g('#spIn').value,10)||(mine?mine.a:0)||0;g('#spIn').value=base+(+q.dataset.a);ui()}});
+g('#spT5').onclick=()=>{const t=lastL[WINNERS-1];g('#spIn').value=Math.max(MIN,t?t.a+1:MIN);ui()};
+g('#spT1').onclick=()=>{const t=lastL[0];g('#spIn').value=Math.max(MIN,t?t.a+1:MIN);ui()};
+g('#spShare').onclick=async()=>{const tx='Ayo ikut lelang Bundle Spider-Man! Top '+WINNERS+' penawar tertinggi dapat bundle.'+(me&&me.id?' Tambah aku jadi teman, ID: '+me.id:'');try{if(navigator.share){await navigator.share({text:tx,url:location.href});return}}catch(e){if(e&&e.name=='AbortError')return}try{await navigator.clipboard.writeText(tx+' '+location.href);toast('Teks ajakan disalin, kirim ke temanmu')}catch(e){toast(tx)}};
+g('#spIn').oninput=ui;
+g('#spTry').onclick=()=>{try{
+ const x=VE.findIndex(e=>e[0]=='Spider-Man');if(x<0){toast('Emote belum siap');return}
+ M.classList.add('hide');
+ const ep=EMP[x],own=!!(VT.own&&Array.isArray(VT.own.emo)&&VT.own.emo.includes(x));
+ window.__spTest=1;EMP[x]=0;
+ try{vtEmo(x)}finally{window.__spTest=0;EMP[x]=ep}
+ toast('Uji coba emote Spider-Man...');
+ if(!own)setTimeout(()=>{try{if(window.fxSpiderOff)window.fxSpiderOff()}catch(e){}},11000)
+}catch(e){console.warn('coba emote',e)}};
+B.onclick=()=>{open('#mSpd');g('#spF').setAttribute('src',SRC);if(!DB&&window.fxFbBoot){try{window.fxFbBoot()}catch(e){}}watch();settle();ui()};
+new MutationObserver(()=>{if(M.classList.contains('hide')){g('#spF').setAttribute('src','about:blank');unwatch()}}).observe(M,{attributes:true,attributeFilter:['class']});
+setInterval(()=>{
+ if(Date.now()>=END)settle();
+ if(M.classList.contains('hide'))return;
+ if(!unsub)watch();
+ const l=Math.max(0,END-Date.now()),s=Math.floor(l/1000);
+ g('#spC').textContent=l>0?'Sisa '+Math.floor(s/3600)+' jam '+Math.floor(s%3600/60)+' menit '+s%60+' detik':'Lelang sudah selesai';
+ ui();
+},1000);
+/* tawaran lama (versi offline sebelum online) dikembalikan sekali ke diamond */
+setInterval(()=>{try{if(!acc||typeof dm!=='number')return;const o=JSON.parse(localStorage.getItem('fxSpd1')||'null');if(!o)return;localStorage.removeItem('fxSpd1');if(o.a>0&&!o.won&&!o.done){dm+=o.a;dmu();toast('Tawaran lama '+f(o.a)+' dikembalikan. Lelang kini online, silakan bid lagi')}}catch(e){}},3000);
+})()}catch(e){console.warn('lelang spiderman',e)}
+
 // ===== VAULT: penyimpanan topi, topeng, baju, celana, sepatu =====
 var VC=[['hat','Topi'],['mask','Topeng'],['shirt','Baju'],['pants','Celana'],['shoes','Sepatu'],['bag','Tas']];
 var VR=['#9db0c8','#5fb7ff','#b06cff','#ffb02e'],VRN=['Biasa','Langka','Epik','Legendaris'],VK='hat',PV={};
@@ -4114,7 +4269,7 @@ function vtApplyRemote(u,str){const X=u&&u.VX;if(!X)return;u.vtOuS=str;
  const g=new THREE.Group(),h=C('hat'),mk=C('mask');
  if(h[4])g.add(vtHat(h[4],h[3]));if(mk[4])g.add(vtMask(mk[4],mk[3]));
  hmKepala(u,g,h,mk);X.hair.forEach(c=>c.visible=!h[4]&&mk[4]!='oni2');hmBajuTerap(u,sh,pn,so)}
-var VTR=['Manusia Api','Itachi','Bayangan Kosmik','Iblis Es','Naga Biru','Ksatria Senja','Petir Emas','Scorpio','Kerangka Hijau','Serigala Es','Sasuke','Gojo','Obito','Minato','Naruto','Fonix Legendaris','Naruto Uzumaki'],FXTF={},FXON={};
+var VTR=['Manusia Api','Itachi','Bayangan Kosmik','Iblis Es','Naga Biru','Ksatria Senja','Petir Emas','Scorpio','Kerangka Hijau','Serigala Es','Sasuke','Gojo','Obito','Minato','Naruto','Fonix Legendaris','Naruto Uzumaki','Spider-Man'],FXTF={},FXON={};
 var EMP={24:1000000,25:1000000,26:1000000,27:1000000,28:1000000,29:1000000,30:1000000,31:1000000,33:100000000},_eb=null; // emote yang dijual langsung di Vault: Kerangka Hijau, Serigala Es
 function emoHas(k){return !EMP[k]||!!(VT.own&&Array.isArray(VT.own.emo)&&VT.own.emo.includes(k))}
 function emoBuy(k){const p=EMP[k];if(!VT.own)VT.own={};if(!Array.isArray(VT.own.emo))VT.own.emo=[];
@@ -4239,7 +4394,7 @@ if(!QC.gr)G1.visible=G2.visible=false;
 try{R.compile(S,C)}catch(e){}requestAnimationFrame(fxGameLoop);
 /* ===== Emote: ikon siluet, emote tambahan, roda yang bisa diatur ===== */
 (function(){
- VE.push(['Tinju Menang','',5],['Silang Tangan','',5],['Jongkok Goyang','',6],['Berpikir','',5],['Tendangan Api','',3.2],['Freestyle','',6],['Vristile','',6],['Manusia Api','',7],['Itachi','',7],['Bayangan Kosmik','',7],['Iblis Es','',7],['Naga Biru','',7],['Ksatria Senja','',7],['Petir Emas','',7],['Scorpio','',7],['Takhta Raja','',9],['Kerangka Hijau','',7],['Serigala Es','',7],['Sasuke','',7],['Gojo','',7],['Obito','',7],['Minato','',7],['Naruto','',7],['Fonix Legendaris','',8.5],['Lubang Hitam','',9],['Naruto Uzumaki','',7]);
+ VE.push(['Tinju Menang','',5],['Silang Tangan','',5],['Jongkok Goyang','',6],['Berpikir','',5],['Tendangan Api','',3.2],['Freestyle','',6],['Vristile','',6],['Manusia Api','',7],['Itachi','',7],['Bayangan Kosmik','',7],['Iblis Es','',7],['Naga Biru','',7],['Ksatria Senja','',7],['Petir Emas','',7],['Scorpio','',7],['Takhta Raja','',9],['Kerangka Hijau','',7],['Serigala Es','',7],['Sasuke','',7],['Gojo','',7],['Obito','',7],['Minato','',7],['Naruto','',7],['Fonix Legendaris','',8.5],['Lubang Hitam','',9],['Naruto Uzumaki','',7],['Spider-Man','',7]);
  const vp=vtEpose,S=Math.sin;
 
  /* ---- Takhta Raja: duduk di singgasana emas, dagu di tangan, kaki bersilang ---- */
@@ -4361,6 +4516,7 @@ try{R.compile(S,C)}catch(e){}requestAnimationFrame(fxGameLoop);
 ,{h:[50,16],t:[[50,28],[50,58]],a:[[[50,30],[30,40],[16,52]],[[50,30],[70,40],[84,52]]],l:[[[50,58],[38,76],[32,92]],[[50,58],[62,76],[68,92]]],x:'<circle cx="50" cy="4" r="3.5" fill="#fff"/><circle cx="28" cy="10" r="3.5" fill="#fff"/><circle cx="72" cy="10" r="3.5" fill="#fff"/><circle cx="12" cy="32" r="3.5" fill="#fff"/><circle cx="88" cy="32" r="3.5" fill="#fff"/><circle cx="10" cy="64" r="3.5" fill="#fff"/><circle cx="90" cy="64" r="3.5" fill="#fff"/>'}
 ,{h:[50,16],t:[[50,28],[50,56]],a:[[[50,30],[70,38],[86,40]],[[50,30],[36,44],[32,58]]],l:[[[50,56],[40,74],[36,92]],[[50,56],[60,74],[64,92]]],x:'<circle cx="90" cy="40" r="7" fill="#fff"/>'+ln('M30 56l-6 32')+ln('M70 56l6 32')+ln('M84 28q6-6 10 0')},{h:[50,16],t:[[50,28],[50,56]],a:[[[50,30],[34,40],[28,60]],[[50,30],[66,40],[72,60]]],l:[[[50,56],[42,74],[40,92]],[[50,56],[58,74],[60,92]]],x:st(22,24,5)+st(78,24,5)+ln('M44 68q6 5 12 0')+ln('M30 90l-8 6')+ln('M70 90l8 6')},{h:[50,22],t:[[50,32],[50,58]],a:[[[50,34],[34,26],[24,8]],[[50,34],[66,26],[76,8]]],l:[[[50,58],[44,76],[42,92]],[[50,58],[56,76],[58,92]]],x:ln('M30 40q-14-6-22-22')+ln('M70 40q14-6 22-22')+ln('M38 36q-8-14-12-26')+ln('M62 36q8-14 12-26')+st(50,6,5)}
 ,{h:[50,38],t:[[50,50],[50,68]],a:[[[50,52],[32,62],[22,76]],[[50,52],[68,62],[78,76]]],l:[[[50,68],[34,78],[36,92]],[[50,68],[66,78],[64,92]]],x:'<ellipse cx="50" cy="95" rx="32" ry="5" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="14" cy="40" rx="5" ry="9" fill="#fff"/><ellipse cx="86" cy="34" rx="5" ry="9" fill="#fff"/><ellipse cx="26" cy="12" rx="4" ry="7" fill="#fff"/><ellipse cx="76" cy="14" rx="4" ry="7" fill="#fff"/>'},{h:[50,20],t:[[50,32],[50,60]],a:[[[50,34],[40,46],[50,50]],[[50,34],[60,46],[50,50]]],l:[[[50,60],[40,76],[36,92]],[[50,60],[60,76],[64,92]]],x:'<circle cx="50" cy="50" r="10" fill="none" stroke="#fff" stroke-width="3"/><path d="M50 50m-4 0a4 4 0 1 1 4 4" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M22 30l6 8M78 30l-6 8M16 56h8M76 56h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'}
+,{h:[50,34],t:[[50,44],[50,66]],a:[[[50,46],[34,58],[26,72]],[[50,46],[70,36],[88,22]]],l:[[[50,66],[34,76],[26,92]],[[50,66],[66,76],[74,92]]],x:ln('M92 18l6-8')+ln('M94 25h6')+ln('M91 31l7 6')+ln('M44 40l-14-16')+ln('M56 40l14-16')}
  ];
  const P2=a=>a.map(q=>q.join(',')).join(' ');
  function silIn(i){const p=POSE[i];let s='<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">';
@@ -4380,7 +4536,7 @@ try{R.compile(S,C)}catch(e){}requestAnimationFrame(fxGameLoop);
  try{if(!LS.get('fx_emo_h24')){LS.set('fx_emo_h24',1);if(LO.indexOf(24)<0){const q=LO.indexOf(-1);if(q>=0){LO[q]=24;saveLO()}}}}catch(e){}
  try{if(!LS.get('fx_emo_h15')){LS.set('fx_emo_h15',1);if(LO.indexOf(15)<0){let s=LO.indexOf(-1);if(s<0)s=7;LO[s]=15;saveLO()}}}catch(e){}
  window.__emoAssign=function(k){try{if(LO.indexOf(k)>=0)return;const q=LO.indexOf(-1);if(q>=0){LO[q]=k;saveLO()}}catch(e){}};
- const TI=['g','c','c','c','p','p','p','p','c','c','p','c','p','g','g','g','g','g','g','g','g','g','g','g','g','c','p','g','p','g','g','g','p','g'],
+ const TI=['g','c','c','c','p','p','p','p','c','c','p','c','p','g','g','g','g','g','g','g','g','g','g','g','g','c','p','g','p','g','g','g','p','g','g'],
   TB={g:['linear-gradient(90deg,#ffb02e,#ff7a00)','#4a2a00'],c:['#19c3ff','#08384a'],p:['linear-gradient(90deg,#ff3df0,#7a3dff)','#431a66']};
  const pt=(r,a)=>{const t=a*Math.PI/180;return [+(r*Math.cos(t)).toFixed(2),+(r*Math.sin(t)).toFixed(2)]};
  let wheel=null,tap=null;
@@ -4426,7 +4582,7 @@ try{R.compile(S,C)}catch(e){}requestAnimationFrame(fxGameLoop);
   const E=$('#vtE');
   let h=wheelSvg(vsel)+'<div class="ewPh"><b>Slot '+(vsel+1)+': pilih emote</b><button class="gh" id="vwK">Kosongkan</button></div><div class="ewG">';
   VE.forEach((v,k)=>{const sl=LO.indexOf(k),tb=TB[TI[k]];
-   h+='<div class="ewC'+(LO[vsel]==k?' cur':'')+'" data-e="'+k+'" style="--bar:'+tb[0]+';--glow:'+tb[1]+'">'+(sl>=0?'<b>'+(sl+1)+'</b>':'')+sil(k,64)+'<span>'+v[0]+'</span>'+(EMP[k]&&!emoHas(k)?'<span style="color:#ffb02e;bottom:21px">'+(k==33?'SPIN':fn(EMP[k])+' DM')+'</span>':((k>=15&&k<=18)&&!(VT.own.emo||[]).includes(k)?'<span style="color:#ffb02e;bottom:21px">Event Spin</span>':''))+'<i></i></div>'});
+   h+='<div class="ewC'+(LO[vsel]==k?' cur':'')+'" data-e="'+k+'" style="--bar:'+tb[0]+';--glow:'+tb[1]+'">'+(sl>=0?'<b>'+(sl+1)+'</b>':'')+sil(k,64)+'<span>'+v[0]+'</span>'+(EMP[k]&&!emoHas(k)?'<span style="color:#ffb02e;bottom:21px">'+(k==33?'SPIN':k==34?'LELANG':fn(EMP[k])+' DM')+'</span>':((k>=15&&k<=18)&&!(VT.own.emo||[]).includes(k)?'<span style="color:#ffb02e;bottom:21px">Event Spin</span>':''))+'<i></i></div>'});
   E.innerHTML=h+'</div>';
   $('#vtEm').innerHTML=VE[VT.emo][1]+' Emote';
  };
@@ -5042,7 +5198,7 @@ FXTF['Iblis Es']=FXT_4;FXT_4(hero,0);
 
 
 /* ===== 2 Emote Transformasi baru: Naga Biru dan Ksatria Senja (tekan sekali berubah, tekan lagi kembali) ===== */
-const NX_OFFS=['fxHeatOff','fxItaOff','fxKosOff','fxIceOff','fxNagaOff','fxKsOff','fxPetirOff','fxScorOff','fxKerOff','fxWolfOff','fxSasOff','fxGojoOff','fxObitoOff','fxMinatoOff','fxNarutoOff','fxFonixLegOff','fxNarutoUzuOff'];
+const NX_OFFS=['fxHeatOff','fxItaOff','fxKosOff','fxIceOff','fxNagaOff','fxKsOff','fxPetirOff','fxScorOff','fxKerOff','fxWolfOff','fxSasOff','fxGojoOff','fxObitoOff','fxMinatoOff','fxNarutoOff','fxFonixLegOff','fxNarutoUzuOff','fxSpiderOff'];
 const NX_cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const NX_tx=c=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t};
 const NX_rg=sd=>()=>(sd=sd*16807%2147483647)/2147483647;
@@ -6507,6 +6663,70 @@ const punya=()=>!!(VT&&VT.own&&Array.isArray(VT.own.emo)&&VT.own.emo.includes(ID
 })();
 
 
+
+/* ===== Emote Spider-Man (HADIAH Event Lelang Spider-Man): berubah jadi Spider-Man (model Superhero_Male): topeng + baju merah, celana/sepatu/sarung tangan hitam, lambang putih, 4 kaki laba-laba emas di punggung, mata putih ===== */
+(function(){
+const T3=THREE,PI=Math.PI,IDXS=VE.findIndex(e=>e[0]=='Spider-Man');
+if(IDXS<0)return;
+try{if(typeof EMP!=='undefined')EMP[IDXS]=100000000}catch(e){}
+const WS={topeng:0xc8141c,baju:0xc8141c,celana:0x15151c,sepatu:0x15151c,tangan:0x15151c,aksen:0xf2f2f6};
+function spWarna(o){const g=o.geometry;if(!g||!o.skeleton)return;
+ const pos=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight;if(!pos||!si||!sw)return;
+ g.computeBoundingBox();const bn=o.skeleton.bones,n=pos.count,rg=new Array(n),dada=[];
+ const reg=nm=>{nm=nm.toLowerCase();if(/head|neck/.test(nm))return'topeng';if(/hand|index|middle|pinky|ring|thumb/.test(nm))return'tangan';if(/foot|ball|toe/.test(nm))return'sepatu';if(/thigh|calf|pelvis/.test(nm))return'celana';return'baju'};
+ for(let i=0;i<n;i++){const wv=[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)],jv=[si.getX(i),si.getY(i),si.getZ(i),si.getW(i)];let b=0;for(let k=1;k<4;k++)if(wv[k]>wv[b])b=k;
+  const nm=(bn[jv[b]]||{}).name||'';
+  if(/spine_0[23]/i.test(nm)&&Math.abs(pos.getX(i))<.09&&pos.getY(i)>1.22&&pos.getY(i)<1.45)dada.push(i);
+  rg[i]=reg(nm)}
+ let zm=-9;dada.forEach(i=>{zm=Math.max(zm,pos.getZ(i))});dada.forEach(i=>{if(pos.getZ(i)>zm-.035)rg[i]='aksen'});
+ const col=new Float32Array(n*3),tc=new T3.Color();
+ for(let i=0;i<n;i++){tc.setHex(WS[rg[i]]);col[i*3]=tc.r;col[i*3+1]=tc.g;col[i*3+2]=tc.b}
+ g.userData.nuOk=0; /* supaya emote Naruto Uzumaki menghitung ulang warnanya sendiri nanti */
+ g.setAttribute('color',new T3.BufferAttribute(col,3))}
+const NX_SP={name:'Spider-Man',off:'fxSpiderOff',ls:'fx_spiderman',tOn:'Berubah jadi Spider-Man!',tOff:'Kembali jadi manusia',cols:[0xffffff,0xff2a2a,0xdcdcdc,0x2a5cff],g1:'rgba(255,255,255,.95)',g2:'rgba(220,30,40,.5)',ring:0xdc1e28,rise:true,mv:.22,up:true,
+ build(u,H){const {M,SP,reg,cloth,anim,spr}=H,b=u.b,std=o=>new T3.MeshStandardMaterial(o),K=o=>{o.userData.hmAdj=1;return o};
+  const X={
+   bodyM:std({color:0xffffff,vertexColors:true,skinning:true,roughness:.6,metalness:0}),
+   eyeM:new T3.MeshBasicMaterial({color:0xffffff,skinning:true}),
+   browM:std({color:WS.topeng,skinning:true,roughness:.7}),
+   hairM:std({color:WS.topeng,roughness:.7,side:T3.DoubleSide})};
+  /* 4 kaki laba-laba emas di punggung (bergerak pelan) */
+  const gold=std({color:0xe0a82a,emissive:0x5a3c08,emissiveIntensity:.5,roughness:.4}),tip=std({color:0xffffff,emissive:0x555555,emissiveIntensity:.4}),legs=[];
+  [[-1,0],[1,0],[-1,1],[1,1]].forEach(q=>{const s=q[0],l=q[1],g=new T3.Group();g.position.set(s*.09,1.42-l*.14,-.19);
+   g.add(new T3.Mesh(new T3.CylinderGeometry(.02,.026,.55,6).translate(0,.275,0),gold));
+   const h=new T3.Group();h.position.y=.55;g.add(h);
+   h.add(new T3.Mesh(new T3.CylinderGeometry(.012,.02,.6,6).translate(0,.3,0),gold));
+   h.add(new T3.Mesh(new T3.ConeGeometry(.02,.12,6).translate(0,.66,0),tip));
+   reg(g,b,1);K(g);legs.push({g,h,s,l})});
+  anim.push(T=>{legs.forEach((q,i)=>{q.g.rotation.set(-.55+.08*Math.sin(T*2.2+i),0,-q.s*(1.05+.1*q.l)+.08*Math.sin(T*2.6+i*1.7));q.h.rotation.z=q.s*(1.9+.15*Math.sin(T*3+i))})});
+  /* aura merah + percikan jaring */
+  const au=SP(0xff2a2a,.22,1.9,b,0,1.0,-.05);K(au);anim.push(T=>{au.scale.setScalar(1.8+.12*Math.sin(T*6));au.material.opacity=.17+.06*Math.sin(T*10)});
+  const fl=[];for(let i=0;i<30;i++){const s=spr(i%3?0xffffff:0xff3a3a,0);s.visible=false;b.add(s);reg(s,b,1);K(s);fl.push({s,ph:i/30,a:i*2.399,r:.2+.12*((i*7)%5)/4})}
+  anim.push(T=>{fl.forEach(f=>{const q=(T*.6+f.ph)%1,a=f.a+T*.4;f.s.position.set(Math.cos(a)*f.r*1.5,.1+q*1.95,Math.sin(a)*f.r*.9);f.s.scale.setScalar(.05+.13*Math.sin(q*PI));f.s.material.opacity=.9*Math.sin(q*PI)})});
+  return X},
+ paint(o,leg,side,u,X){
+  if(o.name&&/^vt_/.test(o.name))return null;
+  if(o.isSkinnedMesh){const n=o.name+' '+(o.parent?o.parent.name:'');
+   if(/eyebrow/i.test(n))return X.browM;if(/eye/i.test(n))return X.eyeM;
+   spWarna(o);return o.geometry.attributes.color?X.bodyM:null}
+  for(let p=o;p;p=p.parent)if(p===u.hmHair)return X.hairM;
+  return null},
+ pose(u,t,k,e1,e2,sh,L){const b=u.b,aL=u.aL,aR=u.aR,fL=u.fL,fR=u.fR,sL=u.sqL,sR=u.sqR,kL=u.knL,kR=u.knR,tr=Math.sin(t*30)*(1-e1)*vtEz(t,.5,1.7);
+  /* fase 1: jongkok pose Spider-Man; fase 2: lompat + tangan kanan menembak jaring; fase 3: berdiri tegap */
+  aL.rotation.x=L(L(-.4,-.5,e1),-.05,e2)*k;aR.rotation.x=L(L(-.6,-1.7,e1),-.12,e2)*k;
+  aL.rotation.z=L(L(.9,.5,e1),.1,e2)*k;aR.rotation.z=L(L(-.9,-.15,e1),-.1,e2)*k;
+  fL.rotation.x=L(L(-.9,-.4,e1),-.12,e2)*k;fR.rotation.x=L(L(-1.2,-.1,e1),-.12,e2)*k;
+  fL.rotation.z=0;fR.rotation.z=0;
+  b.rotation.x=L(L(.3,.05,e1),-.02,e2)*k;b.rotation.y=0;b.rotation.z=tr*.02*k;b.position.y=L(L(-.22,-.05,e1),0,e2)*k;
+  if(sL){sL.rotation.x=sR.rotation.x=L(L(-.4,-.12,e1),-.03,e2)*k;sL.rotation.z=L(L(-.2,-.12,e1),-.1,e2)*k;sR.rotation.z=L(L(.2,.12,e1),.1,e2)*k}
+  if(kL){kL.rotation.x=kR.rotation.x=L(L(.7,.25,e1),.04,e2)*k}}};
+FXTF['Spider-Man']=FXT_NX(NX_SP);FXTF['Spider-Man'](hero,0);
+const punyaS=()=>!!(VT&&VT.own&&Array.isArray(VT.own.emo)&&VT.own.emo.includes(IDXS));
+/* tidak dijual: hanya didapat dari Event Lelang Spider-Man */
+{const _v0=vtEmo;vtEmo=function(i){if(i==IDXS&&!punyaS()&&!window.__spTest){toast('Emote Spider-Man hanya didapat dari Event Lelang Spider-Man');return}return _v0.apply(this,arguments)}}
+{const _b0=emoBuy;emoBuy=function(k){if(k==IDXS){toast('Emote ini tidak dijual. Menangkan Event Lelang Spider-Man');return}return _b0.apply(this,arguments)}}
+{const cek=()=>{if(!punyaS()&&typeof window.fxSpiderOff=='function'){try{window.fxSpiderOff()}catch(e){}}};cek();setTimeout(cek,2500)}
+})();
 </script>
 <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" onerror="document.write('<script src=https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js><\/script>')"></script>
 <script>

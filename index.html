@@ -296,6 +296,13 @@ body.edit #szBar{display:flex}
 #jfl::before{content:'';position:absolute;inset:7%;border-radius:50%;border:1.5px dashed rgba(255,255,255,.2);pointer-events:none}
 #jfl i{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eee,#98a0aa);box-shadow:0 2px 8px rgba(0,0,0,.45);opacity:.92;will-change:transform;pointer-events:none}
 body:not(.edit) #joy{visibility:hidden;pointer-events:none}
+#netHud{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:14px;background:rgba(0,0,0,.38);font:600 15px/1 'Chakra Petch',system-ui,sans-serif;color:#fff;pointer-events:none;text-shadow:0 1px 2px #000;--nc:#37e06b}
+#netHud svg{width:22px;height:18px;display:block;overflow:visible}
+#netHud svg path{fill:none;stroke:rgba(255,255,255,.28);stroke-width:2.6;stroke-linecap:round}
+#netHud svg circle{fill:rgba(255,255,255,.28)}
+#netHud svg .on{stroke:var(--nc)}#netHud svg circle.on{fill:var(--nc);stroke:none}
+#netHud b{color:var(--nc);font-weight:600;min-width:2ch;text-align:left}
+#netHud small{font-size:10px;opacity:.8;margin-left:-2px}
 </style></head><body>
 <div id="vig"></div>
 <div id="top">
@@ -324,7 +331,34 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
  <button class="gh" id="bY" style="position:fixed;left:calc(12px + var(--sl));top:calc(10px + env(safe-area-inset-top,0px));z-index:6;opacity:.55;padding:5px 10px;font-size:12px">Atur</button>
  <button class="gh" id="bX" style="position:fixed;left:calc(84px + var(--sl));top:calc(10px + env(safe-area-inset-top,0px));z-index:6;opacity:.55;padding:5px 10px;font-size:12px">Keluar</button>
  <button class="gh" id="bW" style="position:fixed;left:calc(156px + var(--sl));top:calc(10px + env(safe-area-inset-top,0px));z-index:6;opacity:.55;padding:5px 10px;font-size:12px">Toko</button>
- <div id="wpHud" aria-hidden="true">
+ <div id="netHud" aria-label="Kualitas jaringan"><svg viewBox="0 0 24 18"><path id="nw3" d="M2 6.5C8 1 16 1 22 6.5"/><path id="nw2" d="M5.5 10.2C9.5 6.8 14.5 6.8 18.5 10.2"/><path id="nw1" d="M9 13.8C11 12.2 13 12.2 15 13.8"/><circle id="nw0" cx="12" cy="16.4" r="1.6"/></svg><b id="netMs">--</b><small>ms</small></div>
+ <script>(function(){
+ var el=document.getElementById('netHud'),ms=document.getElementById('netMs'),seg=['nw0','nw1','nw2','nw3'].map(function(i){return document.getElementById(i)}),hist=[],busy=0;
+ var URLS=['https://www.gstatic.com/generate_204','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
+ function show(v){
+  var lv,c;
+  if(v==null){lv=0;c='#8a96a6';ms.textContent='X'}
+  else{ms.textContent=v;if(v<=80){lv=4;c='#37e06b'}else if(v<=150){lv=3;c='#a6e03a'}else if(v<=250){lv=2;c='#ffc21a'}else if(v<=400){lv=1;c='#ff8a1f'}else{lv=1;c='#ff3b3b'}}
+  el.style.setProperty('--nc',c);
+  seg.forEach(function(n,i){n.classList.toggle('on',i<lv)});
+ }
+ function probe(){
+  if(busy||document.hidden)return;
+  if(navigator.onLine===false){hist=[];show(null);return}
+  busy=1;var t0=performance.now(),ac=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ac)ac.abort()},4000);
+  function done(ok,i){clearTimeout(to);
+   if(ok){var d=Math.round(performance.now()-t0);hist.push(d);if(hist.length>4)hist.shift();var a=hist.reduce(function(x,y){return x+y},0)/hist.length;show(Math.round(a));busy=0}
+   else if(i<URLS.length-1){t0=performance.now();to=setTimeout(function(){if(ac)ac.abort()},4000);go(i+1)}
+   else{hist=[];show(null);busy=0}}
+  function go(i){
+   var o={mode:'no-cors',cache:'no-store'};if(i==1)o.method='HEAD';
+   fetch(URLS[i]+'?_='+Date.now(),o).then(function(){done(1,i)}).catch(function(){done(0,i)})}
+  go(0);
+ }
+ show(null);probe();setInterval(probe,3000);
+ addEventListener('online',probe);addEventListener('offline',function(){hist=[];show(null)});
+ })();</script>
+<div id="wpHud" aria-hidden="true">
   <div class="t" id="wpS1"><div class="n">20<small>/100</small></div><div class="ic" id="wpI1"></div><div class="br"></div></div>
   <div class="r">
    <div class="s pk" id="wpS2"><div class="ic" id="wpI2"></div><b>80</b><i></i></div>
@@ -3514,11 +3548,11 @@ function aimPoint(d){try{const o=C.position,t0=Math.min(o.distanceTo(P.p)+.6,12)
  for(let t=t0;t<70;t+=.5){v.copy(o).addScaledVector(d,t);if(v.y<0)return Math.max(t0,t);
   for(const q of boxes)if(v.y<(q.h||3.4)&&v.x>q.x0&&v.x<q.x1&&v.z>q.z0&&v.z<q.z1)return t;
   for(const n of NP){if(n.dead>0||n.un)continue;const q=n.h.position;if(Math.abs(v.x-q.x)<.5&&Math.abs(v.z-q.z)<.5&&v.y>q.y&&v.y<q.y+1.9)return t}}}catch(e){}return 70}
-function shoot(){if(cd>0||P.v||P.dead)return;if(!DJ.gate())return;const W=gunDef(),sg=wp==1;cd=W.cd;const d=new THREE.Vector3().subVectors(ct,C.position).normalize(),tp=C.position.clone().addScaledVector(d,aimPoint(d));
+function shoot(){if(cd>0||P.v||P.dead)return;if(!DJ.gate())return;if(window.amGate&&!amGate())return;const W=gunDef(),sg=wp==1;cd=W.cd;const d=new THREE.Vector3().subVectors(ct,C.position).normalize(),tp=C.position.clone().addScaledVector(d,aimPoint(d));
  hero.rotation.y=Math.atan2(d.x,d.z);const fx=Math.sin(hero.rotation.y),fz=Math.cos(hero.rotation.y),o=W.o,m=new THREE.Vector3(P.p.x+fx*o,P.p.y+1.2,P.p.z+fz*o);
  for(let i=0;i<W.pel;i++){const t=W.spr?tp.clone().add(new THREE.Vector3(rnd(-W.spr,W.spr),rnd(-W.spr,W.spr),rnd(-W.spr,W.spr))):tp.clone(),b=new THREE.Mesh(bgm,W.pel>1?(W.pm||bm2):bm);b.position.copy(m);if(W.pel==2)b.position.y+=i?-.04:.04;b.userData={v:t.sub(m).normalize().multiplyScalar(W.sp),s:W.sp,d:W.dmg,l:W.life};S.add(b);B.push(b)}
  if(GR){shK++;GR.presence({sh:{k:shK,m:[+m.x.toFixed(2),+m.y.toFixed(2),+m.z.toFixed(2)],t:[+tp.x.toFixed(2),+tp.y.toFixed(2),+tp.z.toFixed(2)],w:W.pel>1?1:0}}).catch(()=>{})}
- fl.position.copy(m);fl.material.color.setHex(W.fc||(sg?(rbS?bm2.color.getHex():EV[evs][1]):0xffb347));fl.visible=true;fv=.05;W.sn==3?DJ.snd():W.sn==2?snd2():snd();DJ.fired(m,d);try{UMPC.fired()}catch(e){}try{DRG.fired()}catch(e){}try{SGST.fired()}catch(e){}try{BHOLE.fired()}catch(e){}try{PNK.fired()}catch(e){}try{TNG.fired()}catch(e){}try{ZMR.fired()}catch(e){}try{WNT.fired()}catch(e){}}
+ fl.position.copy(m);fl.material.color.setHex(W.fc||(sg?(rbS?bm2.color.getHex():EV[evs][1]):0xffb347));fl.visible=true;fv=.05;W.sn==3?DJ.snd():W.sn==2?(wpCls()=='SG'?sndSG():snd2()):snd();DJ.fired(m,d);try{UMPC.fired()}catch(e){}try{DRG.fired()}catch(e){}try{SGST.fired()}catch(e){}try{BHOLE.fired()}catch(e){}try{PNK.fired()}catch(e){}try{TNG.fired()}catch(e){}try{ZMR.fired()}catch(e){}try{WNT.fired()}catch(e){}}
 
 // ===== MODE BR: musuh menembak, darah 100, efek darah =====
 const bm3=new THREE.MeshBasicMaterial({color:0xff5a3a}),BLO=[],blG=new THREE.BoxGeometry(.07,.07,.07),blM=new THREE.MeshBasicMaterial({color:0xb0121a});
@@ -3553,7 +3587,7 @@ function bul(dt){cd-=dt;if(fv>0&&(fv-=dt)<=0)fl.visible=false;
    for(const w of GW){if(w.dead||p.y<w.y0||p.y>w.y0+w.h)continue;const dx=p.x-w.x,dz=p.z-w.z,lx=dx*Math.cos(w.ry)-dz*Math.sin(w.ry),lz=dx*Math.sin(w.ry)+dz*Math.cos(w.ry);if(Math.abs(lx)<w.hw&&Math.abs(lz-gwz(lx))<w.hd+.05){if(!b.userData.vis)hitWall(w,b.userData.d||18);dead=true;break}}
    if(dead)break;
    if(b.userData.en&&BR&&!P.dead){const t=P.v?P.v.g.position:P.p,hh=P.v?1.5:P.pose==2?.7:P.pose==1?1.3:1.8;if(Math.hypot(t.x-p.x,t.z-p.z)<.5&&p.y>=t.y-.1&&p.y<=t.y+hh){hurt(b.userData.d||7,t);dead=true;break}}
-   if(!b.userData.vis&&!b.userData.en)for(const n of NP){if(n.dead>0)continue;const q=n.h.position;if(Math.hypot(q.x-p.x,q.z-p.z)<.5&&p.y>0&&p.y<2.35){dead=true;if(n.net)break;blood(p,BR?7:10,1);if(BR&&(n.hp-=(b.userData.d||20))>0){toast('Kena! Darah musuh '+Math.max(0,Math.ceil(n.hp)));break}n.dead=3;if(BR){rkKill();if(OB.a){OB.n=Math.max(0,OB.n-1);n.out=0;if(OB.n==0){n.out=1;if(!P.dead)brEnd(true)}else brN()}else{SB.n=Math.max(0,SB.n-1);n.out=0;if(n.e)n.e.d=1;n.e=null;if(brN()==0&&!P.dead)brEnd(true)}}HIT++;gk++;if(me)saveAcc({kills:(me.kills||0)+1});toast(BR?'Musuh kalah! Sisa '+brN():'Kena! Total '+HIT);break}}}
+   if(!b.userData.vis&&!b.userData.en)for(const n of NP){if(n.dead>0)continue;const q=n.h.position;if(Math.hypot(q.x-p.x,q.z-p.z)<.5&&p.y>0&&p.y<2.35){dead=true;if(n.net)break;try{dmgNum(p,b.userData.d||20)}catch(e){}blood(p,BR?7:10,1);if(BR&&(n.hp-=(b.userData.d||20))>0){toast('Kena! Darah musuh '+Math.max(0,Math.ceil(n.hp)));break}n.dead=3;if(BR){rkKill();if(OB.a){OB.n=Math.max(0,OB.n-1);n.out=0;if(OB.n==0){n.out=1;if(!P.dead)brEnd(true)}else brN()}else{SB.n=Math.max(0,SB.n-1);n.out=0;if(n.e)n.e.d=1;n.e=null;if(brN()==0&&!P.dead)brEnd(true)}}HIT++;gk++;if(me)saveAcc({kills:(me.kills||0)+1});toast(BR?'Musuh kalah! Sisa '+brN():'Kena! Total '+HIT);break}}}
   b.userData.l-=dt;if(b.userData.l<=0)dead=true;
   if(dead){S.remove(b);B.splice(i,1)}}}
 function rs(){const w=Math.round(window.innerWidth||document.documentElement.clientWidth),h=Math.round(window.innerHeight||document.documentElement.clientHeight);if(!w||!h)return;R.setPixelRatio(PRT);R.setSize(w,h);const a=w/h,h0=2*Math.atan(Math.tan(31*PI/180)*1.6);C.aspect=a;C.fov=a>=1.6?62:Math.min(95,2*Math.atan(Math.tan(h0/2)/a)*180/PI);C.updateProjectionMatrix();document.body.classList.toggle('port',a<1)}
@@ -3675,7 +3709,7 @@ function update(dt){try{aimAssist(dt)}catch(e){}try{bul(dt)}catch(e){fxBug('bul'
    if(P.armed&&(fire||keys.KeyF||aimOn))hero.rotation.y+=ad(hero.rotation.y,Math.atan2(-s,-c))*Math.min(1,dt*20); /* menembak/membidik: badan menghadap arah kamera (crosshair), kaki tetap berjalan sesuai analog */
    else if(ml>.1)hero.rotation.y+=ad(hero.rotation.y,Math.atan2(mx,mz))*Math.min(1,dt*12);
    walk(hero,sp,T,P.p.y<=P.gy+.01)}
-  {const u=hero.userData;u.gm.visible=u.st.visible=P.armed;armPose(u,P.armed,fire||keys.KeyF)}
+  {const u=hero.userData;u.gm.visible=u.st.visible=P.armed;armPose(u,P.armed,fire||keys.KeyF);if(window.drawAnim)drawAnim(u,dt);if(window.amTick)amTick(u,dt)}
   if((fire||keys.KeyF)&&!P.v){if(P.armed){const c0=cd;shoot(dt);if(cd>c0&&wpCls()=='SR'){fire=0;if(aimOn){aimOn=false;try{$('#bK').classList.remove('on')}catch(e){}}}}else punchGo()}
   $('#xh').classList.toggle('hide',!(P.armed||TJ.on>0||TJ.t>0||fire||keys.KeyF)||!!P.v);
   P.k1+=((P.pose==1?1:0)-P.k1)*Math.min(1,dt*10);P.k2+=((P.pose==2?1:0)-P.k2)*Math.min(1,dt*8);
@@ -3684,6 +3718,7 @@ function update(dt){try{aimAssist(dt)}catch(e){}try{bul(dt)}catch(e){fxBug('bul'
  else{if(typeof window.LOBBYRY!='number'){window.LOBBYRY=.5;window.LOBBYV=0}if(!window.LOBBYD){window.LOBBYRY+=window.LOBBYV;window.LOBBYV*=.93}hero.rotation.y=window.LOBBYRY;const u=hero.userData;u.hd.rotation.x=0;u.hd.rotation.y=0;u.gm.visible=u.st.visible=true;armPose(u,true);P.k1=P.k2=0;u.b.scale.y=1;u.b.rotation.x=0;u.b.position.z=0;u.sqL.rotation.x=u.sqR.rotation.x=u.knL.rotation.x=u.knR.rotation.x=0;if(u.shL)u.shL.rotation.x=0;if(u.shR)u.shR.rotation.x=0;$('#xh').classList.add('hide');u.b.position.y=0}
  try{lariTick(dt)}catch(e){}
  try{vtEtick(dt)}catch(e){vtEa=null}
+ try{aimNempel(dt)}catch(e){}
  // kamera
  if(mode=='lobby'){const a=.5;tg.set(0,1.15,0);ds.set(Math.sin(a)*3.4,1.4,Math.cos(a)*3.4);const _n=window.FXLOBBYN|0,_W=window.__fxLS||(window.__fxLS={n:_n,t:0,s:_n});if(_n!==_W.n){_W.n=_n;_W.t=0}else _W.t+=Math.min(dt,.1);if(_W.t>1.2)_W.s=_n;const _sn=_W.s;{const ts=_sn>2?2.1:_sn>1?1.5:1,cs=ring.scale.x,ns=cs+(ts-cs)*(1-Math.exp(-4*Math.min(dt,.1)));ring.scale.set(ns,1,ns);ring2.scale.set(ns,ns,1)}if(_sn>1){const big=_sn>2,d=Math.max(big?6:4.6,(big?3.4:2.6)/(Math.tan(C.fov*PI/360)*C.aspect));tg.set(0,big?1:.95,0);ds.set(0,big?2.4:2,d)}}
  else{const o=P.v?P.v.g.position:P.p,h=P.v?1.5:1.55-.6*P.k1-1.1*P.k2,d=P.v?(P.v.t=='car'?8.5:6):4.4-3.95*SCP.k;tg.set(o.x,o.y+h,o.z);ds.set(tg.x+Math.sin(P.cy)*Math.cos(P.cp)*d,tg.y+Math.sin(P.cp)*d,tg.z+Math.cos(P.cy)*Math.cos(P.cp)*d);if(!P.v){const sx=Math.cos(P.cy)*.75*(1-SCP.k),sz=-Math.sin(P.cy)*.75*(1-SCP.k);tg.x+=sx;tg.z+=sz;ds.x+=sx;ds.z+=sz}}
@@ -6809,6 +6844,118 @@ const punyaS=()=>!!(VT&&VT.own&&Array.isArray(VT.own.emo)&&VT.own.emo.includes(I
 {const _v0=vtEmo;vtEmo=function(i){if(i==IDXS&&!punyaS()&&!window.__spTest){toast('Emote Spider-Man hanya didapat dari Event Lelang Spider-Man');return}return _v0.apply(this,arguments)}}
 {const _b0=emoBuy;emoBuy=function(k){if(k==IDXS){toast('Emote ini tidak dijual. Menangkan Event Lelang Spider-Man');return}return _b0.apply(this,arguments)}}
 {const cek=()=>{if(!punyaS()&&typeof window.fxSpiderOff=='function'){try{window.fxSpiderOff()}catch(e){}}};cek();setTimeout(cek,2500)}
+})();
+</script>
+<script>
+/* ===== ANIMASI TARIK / SIMPAN SENJATA (gaya Free Fire) =====
+   Senjata tergantung tegak di punggung -> tangan kanan meraih ke atas bahu -> senjata diayun ke depan sampai terpegang (kilau biru di tangan).
+   Simpan = urutan dibalik. Ubah angka di DRW untuk menyesuaikan. */
+const DRW={tarik:.55,simpan:.45,reach:[-3.05,0,-.32],reachSiku:-.55,angkat:.42,kilau:1};
+(function(){
+const Q=THREE.Quaternion,V=THREE.Vector3,E=THREE.Euler;
+const qR=new Q().setFromEuler(new E(DRW.reach[0],DRW.reach[1],DRW.reach[2])),qRS=new Q().setFromEuler(new E(DRW.reachSiku,0,0));
+const cl=t=>t<0?0:t>1?1:t,ez=t=>{t=cl(t);return t*t*(3-2*t)};
+const SL=['aR','fR','aL','fL'];
+const sc=(u)=>u.dC||(u.dC={a:{},r:{},p:new V(),q:new Q(),s:1,ok:0});
+function posBelakang(u,g,swap){
+ if(swap)return{p:new V(0,1.08,-.18),q:_qb.clone(),s:g.userData.sgn?pgSkala(g):.75};
+ const t=pgTitik(g),sk=t.p&&!t.pendek?(g.userData.sgn?PGG_PANJANG:.95)/t.p:PG_SKALA,tg=t.p?t.max-t.p/2:0;let x=0;
+ try{const d=wsl.filter(k=>WL[k-2]&&DJL.real(k));if(d.length>1)x=d.indexOf(wp)==0?1:-1}catch(e){}
+ return{p:new V(x*PGG_X,PGG_Y+tg*sk,PGG_Z),q:new Q().setFromEuler(new E(Math.PI/2,0,0)),s:sk}}
+function kilau(u){if(u.dK)return u.dK;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:fTex,color:0x66ccff,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.visible=false;u.b.add(s);return u.dK=s}
+function sembunyiBelakang(u){const bg=u.wc&&u.wc.punggung;if(bg)bg.visible=false}
+window.drawAnim=function(u,dt){try{
+ const g=u.gm;if(!g)return;const c=sc(u),now=performance.now(),armed=!!P.armed;
+ let em=false;try{em=!!vtEa}catch(e){}
+ const gone=P.dead||P.v||fire||keys.KeyF||em||mode!='game';
+ const simpan=()=>{SL.forEach(k=>{if(armed)c.a[k]=(c.a[k]||new Q()).copy(u[k].quaternion);else c.r[k]=(c.r[k]||new Q()).copy(u[k].quaternion)});
+  if(armed){c.p.copy(g.position);c.q.copy(g.quaternion);c.s=g.scale.x;c.ok=1}};
+ if(u.dPrev===undefined||now-(u.dLast||0)>300){u.dPrev=armed;u.dWp=wp;u.dA=null;u.dLast=now;simpan();return}
+ u.dLast=now;let A=u.dA;
+ if(A&&(armed!=u.dPrev||wp!==u.dWp)){A=u.dA=null;if(u.dK)u.dK.visible=false;if(!armed){try{wBack()}catch(e){}}}
+ if(!A&&!gone&&(armed!=u.dPrev||(armed&&wp!==u.dWp))){
+  if(armed){ /* TARIK: titik akhir = pose pegang yang baru dihitung armPose */
+   const swap=u.dPrev&&armed;
+   A=u.dA={d:1,t:0,dur:DRW.tarik,b:posBelakang(u,g,swap),e:{p:g.position.clone(),q:g.quaternion.clone(),s:g.scale.x},ar:{},ae:{}};
+   SL.forEach(k=>{A.ar[k]=(c.r[k]||u[k].quaternion).clone();A.ae[k]=u[k].quaternion.clone()});
+  }else if(c.ok){ /* SIMPAN: mulai dari pose pegang terakhir, berakhir di punggung */
+   A=u.dA={d:-1,t:0,dur:DRW.simpan,b:posBelakang(u,g,false),e:{p:c.p.clone(),q:c.q.clone(),s:c.s},ar:{},ae:{}};
+   SL.forEach(k=>{A.ar[k]=u[k].quaternion.clone();A.ae[k]=(c.a[k]||u[k].quaternion).clone()});
+  }
+ }
+ u.dPrev=armed;u.dWp=wp;
+ if(!A){simpan();return}
+ if(gone){u.dA=null;if(u.dK)u.dK.visible=false;if(A.d<0){try{wBack()}catch(e){}}return}
+ A.t+=dt/A.dur;
+ if(A.t>=1){u.dA=null;if(u.dK)u.dK.visible=false;if(A.d<0){g.visible=false;try{wBack()}catch(e){}}simpan();return}
+ const tt=A.d>0?A.t:1-A.t; /* 0 = di punggung, 1 = di tangan */
+ sembunyiBelakang(u);g.visible=true;
+ const gp=ez((tt-.3)/.7);
+ g.position.lerpVectors(A.b.p,A.e.p,gp);g.position.y+=Math.sin(Math.PI*gp)*DRW.angkat;
+ g.quaternion.copy(A.b.q).slerp(A.e.q,gp);g.scale.setScalar(A.b.s+(A.e.s-A.b.s)*gp);
+ /* tangan kanan: meraih ke atas bahu (0-40%), lalu membawa senjata ke depan */
+ const a1=ez(tt/.4),a2=ez((tt-.4)/.6),tmp=new Q();
+ const tR=(rest,reach,end)=>{tmp.copy(rest).slerp(reach,a1);return tmp.slerp(end,a2)};
+ u.aR.quaternion.copy(tR(A.ar.aR,qR,A.ae.aR));u.fR.quaternion.copy(tR(A.ar.fR,qRS,A.ae.fR));
+ const l=ez((tt-.5)/.5);u.aL.quaternion.copy(A.ar.aL).slerp(A.ae.aL,l);u.fL.quaternion.copy(A.ar.fL).slerp(A.ae.fL,l);
+ try{pgTangan(u,tt>.3)}catch(e){}
+ const k=kilau(u);k.visible=DRW.kilau>0;k.position.copy(g.position);const o=Math.sin(Math.PI*cl((tt-.2)/.8));k.material.opacity=.9*o;k.scale.setScalar(.3+.5*o);
+}catch(e){try{u.dA=null}catch(_){}}};
+})();
+</script>
+<script>
+/* ===== GAYA TEMBAK ALA FREE FIRE: suara SG, angka damage, bidik menempel, isi ulang (Reload) ===== */
+(function(){
+/* ---- 1. suara tembak shotgun: ledakan panjang + gema ~1 detik + kokang (sesuai video) ---- */
+function nz(c,out,cv,t,dur,f0,f1,vol,when){const sr=c.sampleRate,n=Math.floor(sr*dur),b=c.createBuffer(1,n,sr),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+ const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(f0,t+when);f.frequency.exponentialRampToValueAtTime(f1,t+when+dur);
+ const g=c.createGain();g.gain.setValueAtTime(vol,t+when);g.gain.exponentialRampToValueAtTime(.001,t+when+dur);s.connect(f);f.connect(g);g.connect(out);if(cv)g.connect(cv);s.start(t+when)}
+window.sndSG=function(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();
+ const c=AC,t=c.currentTime,sr=c.sampleRate,out=c.createGain();out.gain.value=.7;out.connect(c.destination);
+ if(!sndSG.ir){const n=Math.floor(sr*1.1),b=c.createBuffer(2,n,sr);for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5)}sndSG.ir=b}
+ const cv=c.createConvolver();cv.buffer=sndSG.ir;const rg=c.createGain();rg.gain.value=.3;cv.connect(rg);rg.connect(out);
+ nz(c,out,cv,t,.9,7000,350,.8,0);nz(c,out,null,t,.12,12000,2500,.7,0);
+ const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(40,t+.5);og.gain.setValueAtTime(.9,t);og.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(og);og.connect(out);o.start(t);o.stop(t+.75);
+ nz(c,out,null,t,.05,3500,900,.35,.5);nz(c,out,null,t,.06,3000,700,.35,.63)}catch(e){}};
+function klik(v,f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();const c=AC,t=c.currentTime,out=c.createGain();out.gain.value=v||.4;out.connect(c.destination);nz(c,out,null,t,.05,f||4000,700,.9,0);nz(c,out,null,t,.04,f?f*.7:2500,500,.6,.07)}catch(e){}}
+/* ---- 2. angka damage kuning melayang di tiap peluru yang kena ---- */
+const box=document.createElement('div');box.id='dmgN';box.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden;z-index:8';document.body.appendChild(box);
+const vv=new THREE.Vector3();
+window.dmgNum=function(p,d){vv.copy(p);vv.y+=.45;vv.project(C);if(vv.z>1)return;const w=innerWidth,h=innerHeight,x=(vv.x*.5+.5)*w+(Math.random()*44-22),y=(1-(vv.y*.5+.5))*h+(Math.random()*26-13)-18;
+ while(box.childElementCount>45)box.firstChild.remove();
+ const e=document.createElement('i');e.textContent=Math.round(d);
+ e.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;font:700 '+(15+(Math.random()*4|0))+"px/1 'Chakra Petch',system-ui,sans-serif;font-style:normal;color:#ffe53b;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;transform:translate(-50%,-50%) scale(1.4);opacity:1;transition:transform .85s cubic-bezier(.2,.7,.3,1),opacity .85s ease-in";
+ box.appendChild(e);requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transform='translate(-50%,calc(-50% - 36px)) scale(1)';e.style.opacity='0'}));setTimeout(()=>e.remove(),950)};
+/* ---- 3. bidik menempel: saat menembak, kamera ditarik halus ke musuh terdekat dari crosshair ---- */
+const wv=new THREE.Vector3(),dd=new THREE.Vector3();
+window.aimNempel=function(dt){if(mode!='game'||P.dead||P.v||!P.armed||!(fire||keys.KeyF))return;
+ dd.subVectors(ct,C.position).normalize();const ex=P.p.x,ey=P.p.y+1.55,ez=P.p.z;let best=null,ba=.42;
+ for(const n of NP){if(n.dead>0||n.un||n.net)continue;const q=n.h.position;wv.set(q.x-ex,q.y+1.15-ey,q.z-ez);const L=wv.length();if(L>48||L<1.5)continue;
+  const a=Math.acos(Math.max(-1,Math.min(1,wv.dot(dd)/L)));if(a<ba&&aimLihat(q)){ba=a;best=wv.clone()}}
+ if(!best)return;const L=best.length(),ty=Math.atan2(-best.x,-best.z),tp=Math.asin(Math.max(-1,Math.min(1,-best.y/L))),k=Math.min(1,dt*10);
+ P.cy+=ad(P.cy,ty)*k;P.cp=Math.max(-.1,Math.min(1.2,P.cp+(tp-P.cp)*k))};
+/* ---- 4. amunisi + Reload (angka "isi/24" dan bar di slot senjata kanan atas) ---- */
+const MAG={SG:2,AR:30,SMG:25,SR:5,LMG:60,PS:12},RT={SG:1.8,AR:1.6,SMG:1.4,SR:2.2,LMG:3,PS:1.1};
+const A=window.AM={s:{},rl:0,t:0,dur:1,k:-1,dl:0,ui:''};
+const dj=()=>{try{return !!(WL[wp-2]&&WL[wp-2][4]=='DJ')}catch(e){return false}};
+const cls=()=>{try{return wpCls()}catch(e){return'AR'}},mx=()=>MAG[cls()]||30,cur=()=>{if(A.s[wp]===undefined)A.s[wp]=mx();return A.s[wp]};
+function mulai(){if(A.rl||dj()||mode!='game'||!P.armed||P.dead||cur()>=mx())return false;A.rl=1;A.t=0;A.dur=RT[cls()]||1.6;A.k=wp;A.c=0;return true}
+window.amGate=function(){if(dj()||mode!='game')return true;if(A.rl)return false;if(cur()<=0){mulai();return false}A.s[wp]=cur()-1;if(A.s[wp]<=0)A.dl=.35;return true};
+addEventListener('keydown',e=>{if(e.code=='KeyR'&&!e.repeat&&mode=='game')mulai()});
+window.amTick=function(u,dt){try{
+ if(mode!='game'){A.s={};A.rl=0;A.dl=0}
+ const n=$('#wpS1 .n'),br=$('#wpS1 .br');
+ if(A.rl&&(A.k!==wp||P.dead||!P.armed||mode!='game'||dj()))A.rl=0;
+ if(!A.rl&&A.dl>0&&(A.dl-=dt)<=0)mulai();
+ if(!A.rl&&!dj()&&mode=='game'&&P.armed&&cur()<=0&&A.dl<=0)A.dl=.01;
+ let pr=1;
+ if(A.rl){A.t+=dt;pr=Math.min(1,A.t/A.dur);const c=cls(),st=c=='SG'?[.25,.5,.85]:[.2,.6,.88];while(A.c<st.length&&pr>=st[A.c]){klik(A.c==st.length-1?.5:.35,A.c==st.length-1?2500:4500);A.c++}
+  if(pr>=1){A.s[wp]=mx();A.rl=0;pr=1}}
+ if(!dj()&&n){const key=cur()+'|'+(A.rl?1:0);if(key!==A.ui){A.ui=key;n.innerHTML=cur()+'<small>/24</small>'+(A.rl||cur()<=0?'<em class="rl">Reload</em>':'');n.style.color=cur()<=0?'#ff4a3a':''}}
+ if(br){br.style.transformOrigin='left';br.style.transform=A.rl&&!dj()?'scaleX('+pr.toFixed(3)+')':''}
+ if(A.rl&&u&&u.gm&&!u.dA&&P.armed){const g=u.gm,s=Math.sin(Math.PI*pr);g.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-.55*s));g.position.y-=.08*s}
+}catch(e){}};
+const st=document.createElement('style');st.textContent='#wpHud .n .rl{position:absolute;left:8px;top:36px;font:600 13px/1 "Chakra Petch",system-ui,sans-serif;font-style:normal;color:#fff;letter-spacing:.3px}#wpHud .br{transition:none}';document.head.appendChild(st);
 })();
 </script>
 <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" onerror="document.write('<script src=https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js><\/script>')"></script>

@@ -192,6 +192,7 @@ body.edit #wpHud{pointer-events:auto;outline:2px dashed var(--amb);outline-offse
 .ckSp{width:56px;height:56px;border:5px solid rgba(255,255,255,.15);border-top-color:var(--amb);border-radius:50%;animation:ckr .8s linear infinite}@keyframes ckr{to{transform:rotate(360deg)}}
 .ckTick{width:84px;height:84px;border-radius:50%;background:#2fc76a;color:#fff;font-size:50px;display:flex;align-items:center;justify-content:center;font-weight:700}
 .vfB{display:inline-flex;align-items:center;justify-content:center;width:1.05em;height:1.05em;margin-left:6px;border-radius:50%;background:linear-gradient(135deg,#3aa0ff,#1565e0);color:#fff;font-size:.62em;font-weight:900;vertical-align:middle;box-shadow:0 0 6px rgba(58,160,255,.8);line-height:1}
+.fxB{display:inline-flex;align-items:center;justify-content:center;width:1.05em;height:1.05em;margin-left:6px;border-radius:50%;background:linear-gradient(135deg,#ffd23a,#ff8a00);color:#3a1d00;font-size:.62em;font-weight:900;vertical-align:middle;box-shadow:0 0 6px rgba(255,170,0,.8);line-height:1}
 .vtT{display:flex;gap:6px;margin:10px 0 10px;overflow-x:auto;touch-action:pan-x}.vtT button{flex:1;white-space:nowrap;padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:700;font-size:13px}
 .vtI{text-align:center}.vtI .vtP{width:100%;height:40px}.vtI .vtP svg{width:100%;height:100%;display:block}.vtI .vtN{font-size:12px;font-weight:700;line-height:1.15;margin-top:4px;min-height:28px;display:flex;align-items:center}.vtI em{font-style:normal;font-size:10px;font-weight:700}
 .vtBar{position:sticky;bottom:-16px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px -16px -16px;padding:12px 16px;background:#0d1726;border-top:1px solid var(--line)}.vtBar .btn,.vtBar .gh{flex:none;min-width:96px}
@@ -532,7 +533,7 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
  <h3>Koleksi Skin Senapan (pilih untuk dipakai)</h3><div class="grid" id="evR"></div><h3>Koleksi Skin Gloo Wall (pilih untuk dipakai)</h3><div class="grid" id="evGl"></div><h3>Koleksi SG Spesial (pilih untuk dipakai)</h3><div class="grid" id="evW"></div></div></div>
 <div class="modal hide" id="mPf"><div class="panel"><header><h2>Profil</h2><button class="gh x">Tutup</button></header>
  <div id="pfB" style="height:110px;border-radius:12px;margin-top:10px;background:linear-gradient(135deg,#1b2a44,#3a2a5c) center/cover no-repeat;border:1px solid var(--line)"></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="gh" id="pfEa" style="padding:6px 12px;font-size:13px">&#128247; Ganti Foto</button><button class="gh" id="pfEb" style="padding:6px 12px;font-size:13px">&#128444; Ganti Banner</button><button class="gh" id="pfEn" style="padding:6px 12px;font-size:13px">&#9998; Ubah Nama</button><button class="gh" id="pfEr" style="padding:6px 12px;font-size:13px">Reset</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="gh" id="pfEa" style="padding:6px 12px;font-size:13px">&#128247; Ganti Foto</button><button class="gh" id="pfEb" style="padding:6px 12px;font-size:13px">&#128444; Ganti Banner</button><button class="gh" id="pfEn" style="padding:6px 12px;font-size:13px">&#9998; Ubah Nama</button><button class="gh" id="pfEr" style="padding:6px 12px;font-size:13px">Reset</button><button class="gh" id="pfGear" title="Pengaturan lencana" style="padding:6px 12px;font-size:16px">&#9881;&#65039;</button></div>
  <input type="file" id="pfFa" accept="image/*" class="hide"><input type="file" id="pfFb" accept="image/*" class="hide">
  <div id="pfNe" class="hide" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="pfNi" maxlength="16" autocomplete="off" placeholder="Nama baru (3-16 huruf)" style="flex:1;min-width:0"><button class="btn" id="pfNs" style="white-space:nowrap">Simpan</button></div>
  <div style="display:flex;gap:14px;align-items:center;margin:14px 0"><div id="pfA" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#ffb02e,#d6342c);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:#1b1100">T</div>
@@ -540,6 +541,7 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
  <div>Level <b id="pfL">1</b> <span class="note">(naik tiap 10 kill)</span></div><div style="height:8px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px 0 14px"><i id="pfX" style="display:block;height:100%;width:0;background:var(--amb)"></i></div>
  <div id="pfPr"></div>
  <div style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="vfPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Kode PIN lencana" style="flex:1;min-width:0"><button class="btn" id="vfGo" style="white-space:nowrap">Klaim &#10003;</button></div>
+ <button class="btn" id="vfAdm" style="white-space:nowrap;opacity:.55;font-size:12px;padding:6px 10px">Admin: Kasih Lencana F</button>
  <div id="rkBox" style="margin:10px 0"></div><div class="grid" id="pfS"></div></div></div>
 <div class="modal hide" id="mGs"><div class="panel"><header><h2>Toko Gloo Wall</h2><button class="gh x">Tutup</button></header><p class="note">Saldo: <b id="gsD">0</b> diamond. Skin mengubah warna Gloo Wall yang kamu pasang. Skin Naga punya gambar naga di dindingnya. Skin Naga Pelangi hanya dari Spin event 13.</p><div id="gsL"></div></div></div>
 <div class="modal hide" id="mWs"><div class="panel"><header><h2>Toko Senjata &amp; Item</h2><button class="gh x">Tutup</button></header><p class="note">Saldo: <b id="wsD">0</b> diamond. Beli senjata, lalu pasang ke Slot 1 atau Slot 2 (dua senjata di kanan atas layar). Ketuk slot saat main untuk ganti senjata.</p><div class="sum" style="gap:8px;justify-content:flex-start"><button class="btn" id="wsTabW">Senjata</button><button class="gh" id="wsTabI">Item</button></div><div id="wsL"></div><div id="wsI" class="hide"><p class="note">Saldo: <b id="wsRp">Rp 0</b> · <span id="wsKt"></span></p><div id="wsIL"></div></div></div></div>
@@ -2738,7 +2740,7 @@ const pbUi=()=>{const e=$('#pBadge');if(!e)return;if(!acc){e.innerHTML='';e.styl
  e.title=l?'Prime '+l:'Belum Prime'};
 const dmt=()=>{$('#dmn').textContent=dm.toLocaleString('id-ID');try{pbUi()}catch(e){}try{rkUi()}catch(e){}};
 const dmu=()=>{dmt();saveAcc({dm});gSave()};
-const PR=[2000,40000,120000,300000,2500000,8000000,25000000,80000000],PCOL=['#9db0c8','#5fd38d','#52d7ff','#8a7dff','#ff7ad9','#ffb02e','#ff7a3d','#ff3d5a','#ffd84a'];
+const PR=[2000,40000,120000,5000000,50000000,500000000,5000000000,30000000000],PCOL=['#9db0c8','#5fd38d','#52d7ff','#8a7dff','#ff7ad9','#ffb02e','#ff7a3d','#ff3d5a','#ffd84a'];
 const fn=n=>n.toLocaleString('id-ID');
 const pLv=()=>{let l=0;PR.forEach((r,i)=>{if(tu>=r)l=i+1});return l};
 function addTu(n){tu+=n;saveAcc({tu})}
@@ -2844,13 +2846,13 @@ async function nickSimpan(){if(nkSibuk)return;const n=$('#nkIn').value.replace(/
 $('#nkOk').onclick=nickSimpan;$('#nkIn').onkeydown=e=>{if(e.key=='Enter')nickSimpan()};
 $('#nkAcc').onclick=()=>{$('#mNick').classList.add('hide');open('#mAcc')};
 function pfUi(){const n=dnm()||LS.get('fx_nick')||'Tamu',k=me?me.kills||0:gk,lv=1+Math.floor(k/10);
- $('#pfa').textContent=$('#pfA').textContent=n[0].toUpperCase();$('#pfn').textContent=$('#pfN').textContent=n;if(hasVf()){['#pfn','#pfN'].forEach(q=>{const e=$(q);if(e)e.insertAdjacentHTML('beforeend','<span class="vfB" title="Terverifikasi">&#10003;</span>')})}
+ $('#pfa').textContent=$('#pfA').textContent=n[0].toUpperCase();$('#pfn').textContent=$('#pfN').textContent=n;if(hasVf()&&!me.vh){['#pfn','#pfN'].forEach(q=>{const e=$(q);if(e)e.insertAdjacentHTML('beforeend','<span class="vfB" title="Terverifikasi">&#10003;</span>')})}else if(me&&me.fb&&!me.vh){['#pfn','#pfN'].forEach(q=>{const e=$(q);if(e)e.insertAdjacentHTML('beforeend','<span class="fxB" title="Pelanggan FONIX">F</span>')})}
  const gid=!me&&LS.get('fx_gid');$('#pfi').textContent=me?'ID: '+me.id+' · Lv '+lv+(pLv()?' · ★P'+pLv():''):gid?'ID: '+gid+' · Lv '+lv:'Masuk untuk dapat ID';$('#pfI').textContent=me?me.id:gid||'-';$('#pfL').textContent=lv;$('#pfX').style.width=(k%10)*10+'%';
  const st=[['Kill',k],['Diamond',dm.toLocaleString('id-ID')],['Teman',me?(me.fr||[]).length:0],['Koleksi Evo',ev.length+'/'+EV.length],['Evo dipakai',EV[evs][0]],['Akun',me?(DB?'Online':'Lokal'):'Tamu']],G=$('#pfS');G.innerHTML='';
  st.forEach(a=>{const d=document.createElement('div');d.style.cssText='background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center';const v=document.createElement('b'),l=document.createElement('div');v.textContent=a[1];l.textContent=a[0];l.style.cssText='color:var(--mu);font-size:12px;margin-top:2px';d.append(v,l);G.append(d)});primeUi();pfImg();try{rkUi()}catch(e){}}
 function accUi(){pfUi();$('#tAcc').textContent=dnm()||'Daftar';$('#aOut').classList.toggle('hide',!acc);$('#aIn').classList.toggle('hide',!!acc);$('#aWho').textContent=acc?`Masuk sebagai ${dnm()}${me.pv?' (via '+(me.pv=='google'?'Google':'Facebook')+')':''}. ID Pemain: ${me.id}. ${DB&&isOn(acc)?'Tersimpan online: masuk lagi dengan tombol '+(acc[0]=='g'?'Google':'Facebook')+' dari HP mana pun.':'Data hanya di perangkat ini. Kaitkan dengan Google supaya aman.'}`:'';$('#aLink').classList.toggle('hide',!acc||isOn(acc));$('#bLoginG').classList.toggle('hide',isOn(acc))}
 function isOn(n){return /^[gf]_/.test(n||'')&&n.length>14}
-function pres(){if(RM)RM.presence({id:me?me.id:null,n:acc,vf:hasVf()?1:0}).catch(()=>{})}
+function pres(){if(RM)RM.presence({id:me?me.id:null,n:acc,vf:(hasVf()&&!me.vh)?1:0}).catch(()=>{})}
 function login(n,u){acc=n;me=u;$('#mNick').classList.add('hide');try{if(LS.get('fx_vf')){if(!u.vf)u.vf=1;try{localStorage.removeItem('fx_vf')}catch(e){}if(DB)DB.doc('acc/'+n).update({vf:1}).catch(()=>{});const q=LS.get('ap_users')||{};q[n]=u;LS.set('ap_users',q)}}catch(e){}if(!u.fr)u.fr=[];ev=u.ev||[0];evs=u.evs||0;try{wLoad(u)}catch(e){}gls=(u.gls!=null&&ev.includes(u.gls))?u.gls:-1;evr=u.evr!=null?u.evr:-1;if(u.dm!=null)dm=u.dm;pty=(u.pty&&typeof u.pty=='object')?u.pty:{};tu=u.tu||0;td=u.td||0;tdd=u.tdd||'';tda=u.tda||0;LS.set('ap_cur',n);dmt();accUi();applyEvo(evs);applyRf(evr);let _fix=0;try{const bk=(LS.get('fx_acc_bk')||{})[n];if(bk){if(Array.isArray(bk.emo)&&bk.emo.length){u.vt=(u.vt&&typeof u.vt=='object')?u.vt:{};u.vt.own=(u.vt.own&&typeof u.vt.own=='object')?u.vt.own:{};const cu=Array.isArray(u.vt.own.emo)?u.vt.own.emo:[],mg=[...new Set(cu.concat(bk.emo))];if(mg.length!=cu.length){u.vt.own.emo=mg;_fix=1}}if(Array.isArray(bk.ev)){const e2=[...new Set((u.ev||[0]).concat(bk.ev))];if(e2.length!=(u.ev||[0]).length){u.ev=e2;ev=e2;_fix=1}}}}catch(e){}try{vtLoad(u)}catch(e){}if(_fix){try{vtSave();saveAcc({ev})}catch(e){}}evUi();frUi();pres();migId(n,u);
  if(unsA){unsA();unsA=null}if(DB){try{unsA=DB.doc('acc/'+n).onSnapshot(q=>{if(q.exists&&me){{const d=q.data();me.fr=d.fr||[];frUi();if(typeof d.dm=='number'&&d.dm>dm){const p=d.dm-dm;dm=d.dm;me.dm=dm;if(typeof d.tu=='number'&&d.tu>tu){tu=d.tu;me.tu=tu}dmt();try{pfUi()}catch(e){}toast('+'+p.toLocaleString('id-ID')+' diamond dari Admin')}}}},()=>{})}catch(e){}}}
 async function auth(reg){const n=$('#aUser').value.trim().toLowerCase(),p=$('#aPin').value;if(!/^[a-z0-9_]{3,16}$/.test(n))return toast('Nama 3-16 huruf, angka, atau _');if(p.length<4)return toast('Kata sandi minimal 4 karakter');
@@ -2920,7 +2922,7 @@ $('#aLink').onclick=async()=>{if(!acc||!me||isOn(acc)||linking)return;
   login(n,o);toast('Akun terkait dengan Google. ID kamu '+id)
  }catch(e){console.error('Gagal mengaitkan',tahap,e);const c=(e&&e.code)||'';if(c!='auth/popup-closed-by-user')alert('Gagal mengaitkan (tahap '+tahap+')\nKode: '+(c||'-')+'\nPesan: '+((e&&e.message)||e))}
  finally{linking=0}};
-const BK=['h','dm','tu','td','tdd','tda','id','fr','ev','evs','evr','gls','dn','av','bn','pv','em','kills','rk','hn','rd','pty','vf','wown','wsn','senjata_aktif','vt','rank_points','current_rank','rank_season','heroic_count','heroic_season'];
+const BK=['h','dm','tu','td','tdd','tda','id','fr','ev','evs','evr','gls','dn','av','bn','pv','em','kills','rk','hn','rd','pty','vf','fb','vh','wown','wsn','senjata_aktif','vt','rank_points','current_rank','rank_season','heroic_count','heroic_season'];
 $('#aBkC').onclick=()=>{if(!acc||!me)return;const o={};BK.forEach(k=>{if(me[k]!==undefined)o[k]=me[k]});const c=btoa(unescape(encodeURIComponent(JSON.stringify({n:acc,u:o}))));
  try{navigator.clipboard.writeText(c).then(()=>toast('Kode cadangan disalin'),()=>{$('#aWho').textContent='Kode cadangan: '+c})}catch(e){$('#aWho').textContent='Kode cadangan: '+c}};
 $('#aBkR').onclick=async()=>{const kode=$('#aBk').value.replace(/[^A-Za-z0-9+\/=]/g,'');if(!kode)return toast('Tempel kode cadangan dulu');try{const d=JSON.parse(decodeURIComponent(escape(atob(kode)))),n=d.n,r=d.u;
@@ -3066,7 +3068,7 @@ async function findId(){const id=$('#fId').value.trim(),o=$('#fRes');o.textConte
  const dn=String(d.dn||n),lv=1+Math.floor((d.kills||0)/10);let pl=0;PR.forEach((r,i)=>{if((d.tu||0)>=r)pl=i+1});
  o.textContent='';const card=document.createElement('div');card.style.cssText='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-top:8px';
  const av=document.createElement('div');av.style.cssText='width:44px;height:44px;flex:none;border-radius:50%;background:linear-gradient(135deg,#ffb02e,#d6342c);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;color:#1b1100';av.textContent=dn[0].toUpperCase();
- const inf=document.createElement('div');inf.style.cssText='flex:1;min-width:0';const nn=document.createElement('div');nn.style.cssText='font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';nn.textContent=dn;if(d.vf)nn.insertAdjacentHTML('beforeend','<span class="vfB" title="Terverifikasi">&#10003;</span>');
+ const inf=document.createElement('div');inf.style.cssText='flex:1;min-width:0';const nn=document.createElement('div');nn.style.cssText='font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';nn.textContent=dn;if(d.vf&&!d.vh)nn.insertAdjacentHTML('beforeend','<span class="vfB" title="Terverifikasi">&#10003;</span>');else if(d.fb&&!d.vh)nn.insertAdjacentHTML('beforeend','<span class="fxB" title="Pelanggan FONIX">F</span>');
  const sb=document.createElement('div');sb.style.cssText='font-size:12px;color:var(--mu)';sb.textContent='ID: '+id+' · Lv '+lv+(pl?' · ★P'+pl:'')+(onl?' · Online':' · Offline');inf.append(nn,sb);
  const b=document.createElement('button');b.className='btn';b.textContent='+';b.title=has?'Ajak mabar':'Tambah teman & ajak mabar';b.style.cssText='width:44px;height:44px;flex:none;border-radius:50%;padding:0;font-size:26px;line-height:1';b.onclick=()=>addInv(id,n,dn,has);
  const pk=document.createElement('button');pk.className='gh';pk.textContent='Profil';pk.onclick=()=>peek(id);av.style.cursor=inf.style.cursor='pointer';av.onclick=inf.onclick=()=>peek(id);card.append(av,inf,pk,b);o.append(card);if(has){const h=document.createElement('div');h.style.marginTop='4px';h.textContent='Sudah berteman. Tekan + untuk ajak mabar.';o.append(h)}}
@@ -3105,7 +3107,7 @@ function fpTab(k){const d=FPD;if(!d)return;document.querySelectorAll('#fpMenu bu
  else{H(({role:'ROLE',sejarah:'SEJARAH MATCH',album:'ALBUM',wish:'WISHLIST'})[k]||'');N('Belum tersedia di game ini.')}}
 function fpOpen(d){FPD=d;const m=$('#fpMenu');if(!m.children.length){[['galeri','Galeri'],['overview','Overview'],['bundel','Bundel'],['tampil','Tampilan'],['skin','Skin'],['role','Role'],['sejarah','Sejarah Match'],['senjata','Senjata'],['album','Album'],['honor','Honor Score'],['wish','Wishlist']].forEach(a=>{const b=document.createElement('button');b.textContent=a[1];b.dataset.k=a[0];b.onclick=()=>fpTab(a[0]);m.append(b)})}
  const c=$('#fpCard');c.innerHTML='';const av=document.createElement('div');av.id='fpAv';if(d.av&&typeof d.av=='string'&&/^(data:image\/|https:)/.test(d.av)&&!/["\\\s)]/.test(d.av)){av.style.backgroundImage='url("'+d.av+'")'}else av.textContent=d.dn[0].toUpperCase();
- const inf=document.createElement('div');inf.style.cssText='flex:1;min-width:0';const nm=document.createElement('div');nm.className='nm';nm.textContent=d.dn;if(d.vf)nm.insertAdjacentHTML('beforeend','<span class="vfB" title="Terverifikasi">&#10003;</span>');
+ const inf=document.createElement('div');inf.style.cssText='flex:1;min-width:0';const nm=document.createElement('div');nm.className='nm';nm.textContent=d.dn;if(d.vf&&!d.vh)nm.insertAdjacentHTML('beforeend','<span class="vfB" title="Terverifikasi">&#10003;</span>');else if(d.fb&&!d.vh)nm.insertAdjacentHTML('beforeend','<span class="fxB" title="Pelanggan FONIX">F</span>');
  const l1=document.createElement('div');l1.className='sb';{const sp=document.createElement('span');sp.className='lv';sp.textContent='Lv'+(Math.max(0,Math.floor(+d.lv))||1);l1.append(sp,' · '+(d.onl?'Online':'Offline'))};const l2=document.createElement('div');l2.className='sb';l2.textContent='ID: '+d.id;inf.append(nm,l1,l2);c.append(av,inf);
  const hc=Math.max(0,d.hc|0);if(hc){const hb=document.createElement('div');hb.className='fpHero';hb.title='Heroic '+hc;try{hb.innerHTML=rkHero(hc,d.ri)}catch(e){}c.append(hb)}
  $('#mFp').classList.remove('hide');fpTab('galeri');fpChar(d.ou,d.sj)}
@@ -3117,7 +3119,7 @@ async function peek(id){id=String(id);toast('Membuka profil '+id+'...');let d={}
  const dn=String(d.dn||n),k=d.kills||0;let pl=0;PR.forEach((r,i)=>{if((d.tu||0)>=r)pl=i+1});
  const rp=rkEff(d),rt=RK_T[rkIdx(rp)],ei=d.evs|0,okI=x=>typeof x=='string'&&x.length<400000&&/^(data:image\/|https:)/.test(x)&&!/["\\\s)]/.test(x),en=i=>(Number.isInteger(i)&&i>=0&&EV[i])?EV[i][0]:'Standar';
  let ou=typeof d.ou=='string'?d.ou:'';if(!ou&&d.vt&&d.vt.eq)ou=VC.map(([c])=>d.vt.eq[c]|0).join(',');
- fpOpen({sj:fpSenjata(d),id,dn,vf:d.vf,av:okI(d.av)?d.av:'',bn:okI(d.bn)?d.bn:'',evrn:en(d.evr),glsn:en(d.gls),eq:(ou?ou.split(','):[]).map(Number),kills:k,lv:1+Math.floor(k/10),pl,dm:d.dm||0,
+ fpOpen({sj:fpSenjata(d),id,dn,vf:d.vf&&!d.vh,av:okI(d.av)?d.av:'',bn:okI(d.bn)?d.bn:'',evrn:en(d.evr),glsn:en(d.gls),eq:(ou?ou.split(','):[]).map(Number),kills:k,lv:1+Math.floor(k/10),pl,dm:d.dm||0,
   fc:d.fc!=null?d.fc:(Array.isArray(d.fr)?d.fr.length:0),evc:d.evc!=null?d.evc:(Array.isArray(d.ev)?d.ev.length:0),evn:d.evn||(EV[ei]?EV[ei][0]:'-'),
   rkc:rt[2],rkt:rt[0]=='Grandmaster'?'GM':rt[0][0],rkn:rt[0]+' '+rp+' RP',onl:RM?!!ON[id]:true,ou,hc:d.heroic_count|0,ri:rkIdx(rp)})}
 function addInv(id,n,dn,has){if(!me)return;if(!RM&&window.FXP&&FXP.inv)return FXP.inv(id);if(!RM)return toast('Butuh koneksi online');if(!ON[id])return toast(dn+' sedang offline');invite(id,!has);toast((has?'Ajakan':'Permintaan')+' terkirim ke '+dn)}
@@ -3176,6 +3178,67 @@ function hasVf(){return !!(me&&me.vf)}
 $('#vfGo').onclick=()=>{const i=$('#vfPin');if(pinH(i.value.trim())!==PIN_H){toast('PIN salah');i.value='';return}if(!acc||!me){toast('Masuk akun dulu untuk klaim lencana');i.value='';return}if(hasVf()){toast('Lencana sudah kamu punya');i.value='';return}saveAcc({vf:1});i.value='';pfUi();pres();toast('Lencana V didapat!')};
 let cuOK=false;const pinH=x=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<x.length;i++){const c=x.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
 const PIN_H='16lfogqs204';
+/* ===== LENCANA V versi 2: khusus admin, kasih / cabut lencana ke ID pemain =====
+   Password = 16 spasi (disimpan sebagai hash, bukan teks). Hanya kunci tampilan; pengaman asli = Firestore Rules (akun Google admin). */
+(function(){
+ const H2='1dn0w4iomqg';let salah=0,kunci=0,busy=0;
+ const el=(t,css,txt)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e};
+ const BOX='position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+ const CARD='background:#111a2b;border:1px solid #2b3a55;border-radius:18px;padding:20px;width:100%;max-width:360px;color:#fff;font-family:inherit;max-height:92vh;overflow:auto';
+ const INP='width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #2b3a55;background:#1b2740;color:#fff;font-size:17px;margin-top:8px;user-select:text;-webkit-user-select:text;touch-action:auto';
+ const bt=(t,bg,fg)=>el('button','flex:1;padding:12px;border:0;border-radius:12px;font-size:15px;font-weight:700;background:'+bg+';color:'+fg,t);
+ function buka(){
+  if(document.getElementById('vfAdmBox'))return;
+  const o=el('div',BOX),c=el('div',CARD);o.id='vfAdmBox';o.append(c);
+  const pw=el('input',INP+';text-align:center');pw.type='password';pw.autocomplete='off';pw.maxLength=16;pw.placeholder='Password admin';
+  const iid=el('input',INP);iid.type='text';iid.inputMode='numeric';iid.maxLength=12;iid.placeholder='ID pemain';
+  const st=el('div','min-height:40px;margin-top:10px;font-size:14px;line-height:1.4');
+  const say=(t,k)=>{st.textContent=t;st.style.color=k===1?'#6bff9a':k===0?'#ff6b6b':'#fff'};
+  const r=el('div','display:flex;gap:8px;margin-top:12px;flex-wrap:wrap'),bC=bt('Cari','#2b3a55','#fff'),bK=bt('Kasih Lencana F','#f0a830','#111'),bD=bt('Cabut','#7a2b2b','#fff'),bX=bt('Tutup','#2b3a55','#fff');
+  r.append(bC,bK,bD,bX);
+  c.append(el('h3','margin:0 0 4px','Lencana F (Pelanggan)'),el('p','margin:0;font-size:13px;opacity:.7','Masukkan password, isi ID pemain, tekan Cari, lalu Kasih Lencana.'),pw,iid,st,r);
+  let tgt=null;iid.oninput=()=>{tgt=null};
+  const cek=()=>{if(Date.now()<kunci){say('Terlalu banyak salah. Tunggu '+Math.ceil((kunci-Date.now())/1000)+' detik',0);return false}
+   if(pinH(pw.value)===H2){salah=0;return true}
+   salah++;pw.value='';if(salah>=5){salah=0;kunci=Date.now()+60000;say('Password salah 5x. Dikunci 60 detik',0)}else say('Password salah',0);return false};
+  const izin=()=>{const u=window.firebase&&firebase.apps.length&&firebase.auth().currentUser;if(!DB||!u){say('Belum tersambung ke akun, tunggu 10 detik lalu coba lagi',0);return null}if(u.isAnonymous){say('Login dulu dengan akun Google admin di game ini',0);return null}return u};
+  const galat=e=>say(e&&e.code=='permission-denied'?'DITOLAK server: akun ini bukan admin di Firestore Rules.':'Gagal: '+((e&&(e.code||e.message))||'coba lagi'),0);
+  bC.onclick=async()=>{if(busy||!cek())return;const id=iid.value.trim();if(!/^\d{1,12}$/.test(id))return say('ID harus berupa angka',0);if(!izin())return;
+   busy=1;say('Mencari...');
+   try{const q=await DB.doc('ids/'+id).get();if(!q.exists)return say('ID tidak ditemukan',0);
+    const n=q.data().n,a=await DB.doc('acc/'+n).get();if(!a.exists)return say('ID ini masih tamu (belum punya akun).',0);
+    const d=a.data();tgt={n,id,nama:String(d.dn||'Pemain').slice(0,24)};say('Ditemukan: '+tgt.nama+' (ID '+id+'). Lencana F: '+(d.fb?'SUDAH punya':'belum punya'),1)}
+   catch(e){galat(e)}finally{busy=0}};
+  const ubah=async v=>{if(busy||!cek())return;if(!tgt)return say('Tekan Cari dulu untuk memilih pemain',0);if(!izin())return;
+   busy=1;say('Memproses...');
+   try{await DB.doc('acc/'+tgt.n).set({fb:v},{merge:true});
+    if(typeof acc==='string'&&acc===tgt.n&&me){me.fb=v;try{pfUi()}catch(e){}}
+    say(v?'BERHASIL: lencana F diberikan ke '+tgt.nama+' (ID '+tgt.id+')':'Lencana F dicabut dari '+tgt.nama+' (ID '+tgt.id+')',1)}
+   catch(e){galat(e)}finally{busy=0}};
+  bK.onclick=()=>ubah(1);bD.onclick=()=>ubah(0);bX.onclick=()=>o.remove();
+  document.body.append(o);setTimeout(()=>pw.focus(),50)}
+ const b=document.getElementById('vfAdm');if(b)b.onclick=buka;
+})();
+/* ===== PENGATURAN LENCANA (ikon roda gigi di profil): sembunyikan / tampilkan lencana sendiri ===== */
+(function(){
+ const el=(t,css,txt)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e};
+ const BOX='position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+ const CARD='background:#111a2b;border:1px solid #2b3a55;border-radius:18px;padding:20px;width:100%;max-width:340px;color:#fff;font-family:inherit';
+ const b=document.getElementById('pfGear');if(!b)return;
+ b.onclick=()=>{
+  if(document.getElementById('lcBox'))return;
+  const o=el('div',BOX),c=el('div',CARD);o.id='lcBox';o.append(c);
+  c.append(el('h3','margin:0 0 6px','Pengaturan Lencana'));
+  if(!me||!(me.vf||me.fb)){c.append(el('p','margin:0 0 14px;font-size:14px;opacity:.8','Kamu belum punya lencana, atau belum masuk akun.'))}
+  else{
+   const row=el('label','display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;margin:10px 0 6px'),t=el('span','','Tampilkan lencana ke pemain lain'),cb=el('input');cb.type='checkbox';cb.checked=!me.vh;cb.style.cssText='width:22px;height:22px';
+   row.append(t,cb);
+   const st=el('div','font-size:13px;opacity:.75;margin-bottom:12px;min-height:34px',me.vh?'Lencana disembunyikan: tidak terlihat di profil, teman, dan lobi.':'Lencana terlihat oleh semua orang.');
+   cb.onchange=()=>{const v=cb.checked?0:1;me.vh=v;try{saveAcc({vh:v})}catch(e){}try{pfUi()}catch(e){}try{pres()}catch(e){}st.textContent=v?'Lencana disembunyikan: tidak terlihat di profil, teman, dan lobi.':'Lencana terlihat oleh semua orang.'};
+   c.append(row,st)}
+  const x=el('button','width:100%;padding:12px;border:0;border-radius:12px;font-size:15px;font-weight:700;background:#2b3a55;color:#fff','Tutup');x.onclick=()=>o.remove();c.append(x);
+  document.body.append(o)};
+})();
 function pinAsk(){if(cuOK)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px';
  o.innerHTML='<div style="background:#111a2b;border:1px solid #2b3a55;border-radius:18px;padding:22px;width:100%;max-width:320px;color:#fff;font-family:inherit"><h3 style="margin:0 0 6px">Khusus Admin</h3><p style="margin:0 0 12px;opacity:.7;font-size:14px">Masukkan PIN untuk isi jumlah sendiri</p><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #2b3a55;background:#1b2740;color:#fff;font-size:18px;text-align:center;letter-spacing:6px"><div id="pinErr" style="color:#ff6b6b;font-size:13px;min-height:18px;margin-top:6px;text-align:center"></div><div style="display:flex;gap:10px;margin-top:8px"><button id="pinNo" style="flex:1;padding:12px;border:0;border-radius:12px;background:#2b3a55;color:#fff;font-size:15px">Batal</button><button id="pinOk" style="flex:1;padding:12px;border:0;border-radius:12px;background:#f0a830;color:#111;font-weight:700;font-size:15px">Buka</button></div></div>';
  document.body.append(o);const i=o.querySelector('#pinIn');setTimeout(()=>i.focus(),50);
@@ -7524,7 +7587,7 @@ function joinRoom2(d,cb){const code=d.code;teardown();const g=gen;const P0=pr=ne
   c.on('data',m=>{if(g!==gen||!m)return;heard=Date.now();if(m.a){const f=ak[m.a];delete ak[m.a];f&&f(m.r)}else so.h[m.e]&&so.h[m.e](m.d)});
   c.on('close',()=>{if(g===gen&&ok)so.h.disconnect&&so.h.disconnect()})});
  P0.on('error',e=>{if(!ok)fail(e.type=='peer-unavailable'?'Kode room tidak ditemukan':'Gagal terhubung ('+e.type+')')})}
-const ident=()=>({pid:(acc&&me&&me.id)?String(me.id):'',name:E('#onN').value.trim()||acc||'Tamu',uid:acc?'a:'+acc:'g:'+uid,today:todayS(),rank:Object.assign({},rkGet(),{vf:hasVf()?1:0})});
+const ident=()=>({pid:(acc&&me&&me.id)?String(me.id):'',name:E('#onN').value.trim()||acc||'Tamu',uid:acc?'a:'+acc:'g:'+uid,today:todayS(),rank:Object.assign({},rkGet(),{vf:(hasVf()&&!me.vh)?1:0})});
 const res=r=>{E('#onE').textContent=r&&r.ok?'':(r&&r.err)||'Gagal terhubung ke server';if(r&&r.ok&&r.rank){rkSave({rk:r.rank.rk,hn:r.rank.hn,rd:r.rank.rd});rkUi()}};
 E('#onC').onclick=()=>{mig=0;E('#onE').textContent='Membuat room...';hostRoom(ident(),res)};
 E('#onJ').onclick=()=>{mig=0;E('#onE').textContent='Menghubungkan...';joinRoom2(Object.assign(ident(),{code:E('#onK').value.trim().toUpperCase()}),res)};
@@ -7895,7 +7958,7 @@ setInterval(()=>{lwo.classList.toggle('hide',!(LW.on&&inLobby()&&E('#mLW').class
 // ===== Undang teman lewat ID game: tiap pemain yang sudah login "mendengarkan" di alamat fxu+ID =====
 let ip=null,ipId='';
 function startInv(){if(ip){try{ip.destroy()}catch(e){}ip=null}if(!me||!me.id)return;ipId=String(me.id);ip=new Peer('fxu'+ipId);
- ip.on('connection',c=>c.on('data',m=>{if(m&&m.q=='who'){if(me)try{c.send({who:{n:acc,dn:dnm(),id:me.id,vf:hasVf()?1:0,kills:me.kills||0,tu:tu,evc:(ev||[]).length,evn:EV[evs]?EV[evs][0]:'',rank_points:me.rank_points|0,rank_season:me.rank_season|0,heroic_count:me.heroic_count|0,fc:(me.fr||[]).length,dm:dm,ou:vtOu(),av:me.av||'',bn:(typeof me.bn=='string'&&me.bn.length<250000)?me.bn:'',evr:evr,gls:gls}})}catch(e){}return}
+ ip.on('connection',c=>c.on('data',m=>{if(m&&m.q=='who'){if(me)try{c.send({who:{n:acc,dn:dnm(),id:me.id,vf:(hasVf()&&!me.vh)?1:0,kills:me.kills||0,tu:tu,evc:(ev||[]).length,evn:EV[evs]?EV[evs][0]:'',rank_points:me.rank_points|0,rank_season:me.rank_season|0,heroic_count:me.heroic_count|0,fc:(me.fr||[]).length,dm:dm,ou:vtOu(),av:me.av||'',bn:(typeof me.bn=='string'&&me.bn.length<250000)?me.bn:'',evr:evr,gls:gls}})}catch(e){}return}
   if(m&&m.ack){gotAck(m.ack);return}const v=m&&m.inv;if(v&&/^[A-Z2-9]{4}$/.test(v.code))onInv(v)}));ip.on('error',()=>{})}
 setInterval(()=>{if(me&&me.id){if(String(me.id)!==ipId)startInv()}else if(ip){try{ip.destroy()}catch(e){}ip=null;ipId=''}},2000);
 /* ===== Emote: topi, topeng, baju Vault tetap terpasang di wujud berubah + karakter emote sedikit lebih kecil ===== */
@@ -7914,7 +7977,7 @@ function gotAck(a){if(!me||!a)return;const id=String(a.id);if(!/^\d{3,8}$/.test(
 const FXP=window.FXP={pend:null,
  lookup(id){return new Promise((res,rej)=>{if(!ip||!ip.open)return rej(new Error('Koneksi belum siap, coba lagi sebentar.'));let done=0,t,h;const c=ip.connect('fxu'+id,{reliable:true});const fin=(f,v)=>{if(done)return;done=1;clearTimeout(t);try{ip.off('error',h)}catch(e){}f(v);setTimeout(()=>{try{c.close()}catch(e){}},500)};const bad=()=>fin(rej,new Error('ID tidak ditemukan atau temanmu sedang offline.'));h=e=>{if(e&&e.type=='peer-unavailable'&&String(e.message||'').indexOf('fxu'+id)>=0)bad()};ip.on('error',h);t=setTimeout(bad,8000);c.on('open',()=>c.send({q:'who'}));c.on('data',m=>{if(m&&m.who&&String(m.who.id)==String(id))fin(res,m.who)})})},
  inv(id){if(!me||!ip||!ip.open)return toast('Koneksi belum siap, coba lagi');id=String(id);
-  const go=()=>{const c=ip.connect('fxu'+id,{reliable:true});let ok=0;c.on('open',()=>{ok=1;sentTo[id]=Date.now();c.send({inv:{code,name:ident().name,from:me.id,fn:acc,dn:dnm(),vf:hasVf()?1:0,fr:1}});toast('Pemberitahuan terkirim, menunggu dia tekan Gabung');setTimeout(()=>{try{c.close()}catch(e){}},1500)});setTimeout(()=>{if(!ok)toast('Temanmu sedang offline')},7000)};
+  const go=()=>{const c=ip.connect('fxu'+id,{reliable:true});let ok=0;c.on('open',()=>{ok=1;sentTo[id]=Date.now();c.send({inv:{code,name:ident().name,from:me.id,fn:acc,dn:dnm(),vf:(hasVf()&&!me.vh)?1:0,fr:1}});toast('Pemberitahuan terkirim, menunggu dia tekan Gabung');setTimeout(()=>{try{c.close()}catch(e){}},1500)});setTimeout(()=>{if(!ok)toast('Temanmu sedang offline')},7000)};
   E('#mFr').classList.add('hide');if(on&&code){show('#mOn',1);go();return}
   if(!E('#onN').value)E('#onN').value=acc||'';E('#onE').textContent='Membuat room...';hostRoom(ident(),res);show('#mOn',1);let k=0;const iv=setInterval(()=>{if(on&&code){clearInterval(iv);go()}else if(++k>50){clearInterval(iv);toast('Gagal membuat room')}},100)},
  join(c){if(on||mig)quitParty();show('#mOn',1);E('#onE').textContent='Menghubungkan...';joinRoom2(Object.assign(ident(),{code:c}),res)},

@@ -376,7 +376,7 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
 <div class="modal hide" id="mMap"><div class="panel"><header><h2>Pilih Map</h2><button class="gh x">Tutup</button></header>
  <p class="note">Pilih mode permainan yang mau dimainkan.</p>
  <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
-  <button class="btn" id="mpBR" style="text-align:left;padding:14px 16px">BR (Battle Royale)<br><small style="font-weight:500">10.000 musuh bersenjata bisa menembakmu Darah kamu 500. Kalahkan semua musuh untuk jadi juara.</small></button>
+  <button class="btn" id="mpBR" style="text-align:left;padding:14px 16px">BR (Battle Royale)<br><small style="font-weight:500">50 musuh bersenjata bisa menembakmu Darah kamu 500. Kalahkan semua musuh untuk jadi juara.</small></button>
   <button class="gh" id="mpNm" style="text-align:left;padding:14px 16px;font-size:16px">Main Biasa<br><small style="font-weight:500;color:var(--mu)">Santai di pulau, tidak ada yang menyerangmu.</small></button>
  </div></div></div>
 
@@ -625,9 +625,9 @@ const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI
 const ad=(a,b)=>{let d=b-a;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;return d};
 try{(function(){const L=THREE.MeshLambertMaterial;THREE.MeshStandardMaterial=function(p){if(p){p=Object.assign({},p);delete p.roughness;delete p.metalness;delete p.flatShading}return new L(p)}})()}catch(e){}
 const LOW=matchMedia('(pointer:coarse)').matches||innerWidth<900;let FQ=LOW?'r':'t';try{const m=location.hash.match(/q=([rst])/);FQ=m?m[1]:'r'}catch(e){}
-const QS={r:{p:2,sh:0,ev:99,nd:45,gr:0},s:{p:1.75,sh:1,ev:4,nd:65,gr:1},t:{p:LOW?2:2.5,sh:1,ev:LOW?3:1,nd:LOW?75:95,gr:1}},QC=QS[FQ]||QS.t;
-let PRT=Math.min(devicePixelRatio||1,QC.p);const PRMAX=PRT,PRMIN=Math.min(PRMAX,LOW?1.6:1.5);let shEvery=QC.ev,upN=0,NPD=QC.nd;
-const R=new THREE.WebGLRenderer({alpha:true,antialias:(devicePixelRatio||1)<2||QC.p<2,powerPreference:'high-performance'});R.setPixelRatio(PRT);
+const QS={r:{p:LOW?1.5:2,sh:0,ev:99,nd:45,gr:0},s:{p:1.75,sh:1,ev:4,nd:65,gr:1},t:{p:LOW?2:2.5,sh:1,ev:LOW?3:1,nd:LOW?75:95,gr:1}},QC=QS[FQ]||QS.t;
+let PRT=Math.min(devicePixelRatio||1,QC.p);const PRMAX=PRT,PRMIN=Math.min(PRMAX,LOW?1:1.25);let shEvery=QC.ev,upN=0,NPD=QC.nd;
+const R=new THREE.WebGLRenderer({alpha:true,antialias:!LOW&&((devicePixelRatio||1)<2||QC.p<2),powerPreference:'high-performance'});R.setPixelRatio(PRT);
 R.shadowMap.enabled=!!QC.sh;R.shadowMap.type=LOW?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
 document.body.prepend(R.domElement);
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(62,1,.1,500);
@@ -3557,7 +3557,7 @@ function shoot(){if(cd>0||P.v||P.dead)return;if(!DJ.gate())return;if(window.amGa
 // ===== MODE BR: musuh menembak, darah 100, efek darah =====
 const bm3=new THREE.MeshBasicMaterial({color:0xff5a3a}),BLO=[],blG=new THREE.BoxGeometry(.07,.07,.07),blM=new THREE.MeshBasicMaterial({color:0xb0121a});
 function esnd(d){if(d>38)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.08);g.gain.setValueAtTime(.07*(1-d/40),t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(AC.destination);o.start();o.stop(t+.1)}catch(e){}}
-var SB={n:10000,L:[]},BQ={t:0};function PM(){return OB.a?100:500}var OB={a:0,n:1000,seat:-1,w:0}; // mode mabar: a=aktif, n=sisa bot (total 1000)
+var SB={n:50,L:[]},BQ={t:0};function PM(){return OB.a?100:500}var OB={a:0,n:1000,seat:-1,w:0}; // mode mabar: a=aktif, n=sisa bot (total 1000)
 function enemyShoot(n,d){const h=n.h,p=h.position,o=new THREE.Vector3(p.x+Math.sin(h.rotation.y)*.6,p.y+1.25,p.z+Math.cos(h.rotation.y)*.6),t=P.v?P.v.g.position:P.p,sp=1.5+d*.1,
  ob=OB.a,okHit=ob&&Math.random()<.05,ag=rnd(0,6.283),am=rnd(1.6,5),
  ty=t.y+(P.v?1:P.pose==2?.35:P.pose==1?.8:1.1),
@@ -3566,13 +3566,13 @@ function enemyShoot(n,d){const h=n.h,p=h.position,o=new THREE.Vector3(p.x+Math.s
 function blood(pos,n,s){for(let i=0;i<n&&BLO.length<160;i++){const m=new THREE.Mesh(blG,blM);m.position.set(pos.x,pos.y,pos.z);m.userData={v:new THREE.Vector3(rnd(-2,2)*s,rnd(.5,3)*s,rnd(-2,2)*s),l:rnd(.4,.9)};S.add(m);BLO.push(m)}}
 function blUpd(dt){for(let i=BLO.length-1;i>=0;i--){const m=BLO[i],u=m.userData;u.l-=dt;u.v.y-=9*dt;m.position.addScaledVector(u.v,dt);if(m.position.y<.03){m.position.y=.03;u.v.set(0,0,0)}if(u.l<=0){S.remove(m);BLO.splice(i,1)}}}
 function hurtUi(){const f=Math.max(0,P.hp==null?PM():P.hp),pc=f/PM()*100;$('#hpF').style.width=pc+'%';$('#hpT').textContent=Math.ceil(f);$('#hpF').style.background=pc>60?'#3ddc6a':pc>30?'#ffb02e':'#ff3b30'}
-function mkEnm(){const L=[];for(let i=0;i<10000;i++){let x,z;do{x=rnd(-100,100);z=rnd(-100,100)}while(Math.hypot(x-P.p.x,z-P.p.z)<35);L.push({x,z,d:0,b:0})}SB.L=L}
+function mkEnm(){const L=[];for(let i=0;i<50;i++){let x,z;do{x=rnd(-100,100);z=rnd(-100,100)}while(Math.hypot(x-P.p.x,z-P.p.z)<35);L.push({x,z,d:0,b:0})}SB.L=L}
 function bindTick(m){let c=0;const L=SB.L;for(const n of NP){if(!n.un||c>=m)continue;let be=null,bd=1e12;for(let i=0;i<L.length;i++){const e=L[i];if(e.d||e.b)continue;const d=(e.x-P.p.x)*(e.x-P.p.x)+(e.z-P.p.z)*(e.z-P.p.z);if(d<bd){bd=d;be=e}}if(!be)return;be.b=1;n.e=be;n.un=0;n.out=0;n.dead=0;n.hp=70;n.ft=rnd(1.5,3.5);const u=n.h.userData;u.b.rotation.x=0;u.b.position.y=0;n.h.position.set(be.x,0,be.z);n.tx=be.x;n.tz=be.z;n.w=0;if(n.gn)n.gn.visible=true;c++}}
 function brN(){const a=SB.n;$('#brN').textContent='Sisa musuh: '+a;return a}
 function hurt(d,t){if(!BR||P.dead)return;P.hp=Math.max(0,P.hp-d);hurtUi();const h=$('#hurt');h.style.transition='none';h.style.opacity=Math.min(1,.55+d/30);h.offsetWidth;h.style.transition='opacity .6s';h.style.opacity=P.hp<PM()*.3?.4:0;
  if(t)blood({x:t.x,y:t.y+1.1,z:t.z},9,1.2);if(P.hp<=0){P.dead=true;fire=0;stopRun();brEnd(false)}}
 function brEnd(win){$('#brT').textContent=win?'JUARA #1!':'Kamu Kalah';$('#brT').style.color=win?'#ffd84a':'#ff5a4a';$('#brS').textContent=win?'Semua musuh sudah kamu kalahkan.':'Darahmu habis. Sisa musuh: '+brN();$('#brEnd').classList.remove('hide');try{brRk(win)}catch(e){}if(win)stopRun()}
-function brStart(br){BR=br;SB.n=10000;P.hp=PM();P.dead=false;hurtUi();$('#hurt').style.opacity=0;$('#brHud').classList.toggle('hide',!br);$('#brEnd').classList.add('hide');rkM={done:0,kill:0};try{$('#brRk').style.display='none'}catch(e){}
+function brStart(br){BR=br;SB.n=50;P.hp=PM();P.dead=false;hurtUi();$('#hurt').style.opacity=0;$('#brHud').classList.toggle('hide',!br);$('#brEnd').classList.add('hide');rkM={done:0,kill:0};try{$('#brRk').style.display='none'}catch(e){}
  NP.forEach(n=>{n.out=0;n.dead=0;n.hp=70;n.ft=rnd(2,3.5);n.sd=Math.random()<.5?1:-1;const u=n.h.userData;u.b.rotation.x=0;u.b.position.y=0;if(n.gn)n.gn.visible=br;
   if(br){const q=n.h.position;if(Math.hypot(q.x-P.p.x,q.z-P.p.z)<35){const a=rnd(0,6.28);q.x=P.p.x+Math.cos(a)*50;q.z=P.p.z+Math.sin(a)*50}n.tx=q.x;n.tz=q.z;n.w=rnd(0,2)}n.e=null;if(br&&!OB.a){n.un=1;n.out=1;n.dead=3;if(n.gn)n.gn.visible=false}else n.un=0});
  if(br&&!OB.a){mkEnm();bindTick(99)}
@@ -3728,12 +3728,12 @@ let fpsA=0,fpsN=0,fc=0;
 let rawL=performance.now(),vS=0,vN=0,skipN=1,skC=0,hiW=0;
 function fxGameLoop(now){requestAnimationFrame(fxGameLoop);
  // pacing rata: layar 100Hz+ dirender tiap frame ke-2 (bukan acak) supaya tidak patah-patah
- const rd=now-rawL;rawL=now;if(vN<90){if(rd>3&&rd<40){vS+=rd;vN++}if(vN==90){const v=vS/vN;skipN=v<10?Math.max(1,Math.round(16.67/v)):1}}
+ const rd=now-rawL;rawL=now;if(vN<90){if(rd>3&&rd<40){vS+=rd;vN++}if(vN==90){const v=vS/vN;skipN=v<13?Math.max(2,Math.round(16.67/v)):1}}
  if(skipN>1){if(++skC<skipN)return;skC=0}
  const el=now-last;last=now;const dt=Math.min(el/1000,.05);T+=dt;
  // resolusi dinamis: turun sedikit kalau berat, naik lagi kalau ringan (tidak pernah di bawah PRMIN = tetap tajam)
  if(el<250){fpsA+=el/1000;fpsN++}
- if(fpsA>2.5){const f=fpsN/fpsA;fpsA=fpsN=0;const tgt=skipN>1?60:Math.min(60,1000/Math.max(vS/Math.max(vN,1),8));
+ if(fpsA>1.2){const f=fpsN/fpsA;fpsA=fpsN=0;const tgt=skipN>1?Math.min(60,1000/((vS/Math.max(vN,1))*skipN)):Math.min(60,1000/Math.max(vS/Math.max(vN,1),8));
   if(f<tgt*.88){hiW=0;if(PRT>PRMIN+.01){PRT=Math.max(PRMIN,PRT-.25);rs()}else{shEvery=QC.ev+1;NPD=QC.nd-15}}
   else if(f>tgt*.96){if(++hiW>=3){hiW=0;if(PRT<PRMAX-.01){PRT=Math.min(PRMAX,PRT+.25);rs()}else{shEvery=QC.ev;NPD=QC.nd}}}else hiW=0}
  R.shadowMap.needsUpdate=(fc++%shEvery)==0;lobbyBg();try{update(dt)}catch(e){fxBug('update',e)}scopeRender()}

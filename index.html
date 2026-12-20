@@ -625,9 +625,9 @@ const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI
 const ad=(a,b)=>{let d=b-a;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;return d};
 try{(function(){const L=THREE.MeshLambertMaterial;THREE.MeshStandardMaterial=function(p){if(p){p=Object.assign({},p);delete p.roughness;delete p.metalness;delete p.flatShading}return new L(p)}})()}catch(e){}
 const LOW=matchMedia('(pointer:coarse)').matches||innerWidth<900;let FQ=LOW?'r':'t';try{const m=location.hash.match(/q=([rst])/);FQ=m?m[1]:'r'}catch(e){}
-const QS={r:{p:LOW?1.5:2,sh:0,ev:99,nd:45,gr:0},s:{p:1.75,sh:1,ev:4,nd:65,gr:1},t:{p:LOW?2:2.5,sh:1,ev:LOW?3:1,nd:LOW?75:95,gr:1}},QC=QS[FQ]||QS.t;
-let PRT=Math.min(devicePixelRatio||1,QC.p);const PRMAX=PRT,PRMIN=Math.min(PRMAX,LOW?1:1.25);let shEvery=QC.ev,upN=0,NPD=QC.nd;
-const R=new THREE.WebGLRenderer({alpha:true,antialias:!LOW&&((devicePixelRatio||1)<2||QC.p<2),powerPreference:'high-performance'});R.setPixelRatio(PRT);
+const QS={r:{p:2,sh:0,ev:99,nd:45,gr:0},s:{p:1.75,sh:1,ev:4,nd:65,gr:1},t:{p:LOW?2:2.5,sh:1,ev:LOW?3:1,nd:LOW?75:95,gr:1}},QC=QS[FQ]||QS.t;
+let PRT=Math.min(devicePixelRatio||1,QC.p);const PRMAX=PRT,PRMIN=Math.min(PRMAX,LOW?1.6:1.5);let shEvery=QC.ev,upN=0,NPD=QC.nd;
+const R=new THREE.WebGLRenderer({alpha:true,antialias:(devicePixelRatio||1)<2||QC.p<2,powerPreference:'high-performance'});R.setPixelRatio(PRT);
 R.shadowMap.enabled=!!QC.sh;R.shadowMap.type=LOW?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
 document.body.prepend(R.domElement);
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(62,1,.1,500);
@@ -3734,7 +3734,7 @@ function fxGameLoop(now){requestAnimationFrame(fxGameLoop);
  // resolusi dinamis: turun sedikit kalau berat, naik lagi kalau ringan (tidak pernah di bawah PRMIN = tetap tajam)
  if(el<250){fpsA+=el/1000;fpsN++}
  if(fpsA>1.2){const f=fpsN/fpsA;fpsA=fpsN=0;const tgt=skipN>1?Math.min(60,1000/((vS/Math.max(vN,1))*skipN)):Math.min(60,1000/Math.max(vS/Math.max(vN,1),8));
-  if(f<tgt*.88){hiW=0;if(PRT>PRMIN+.01){PRT=Math.max(PRMIN,PRT-.25);rs()}else{shEvery=QC.ev+1;NPD=QC.nd-15}}
+  if(f<tgt*.88){hiW=0;if(PRT>PRMIN+.01){PRT=Math.max(PRMIN,PRT-.25);rs()}else{shEvery=QC.ev+1;NPD=QC.nd-15;if(skipN==2&&(window.__lw=(window.__lw||0)+1)>=2)skipN=3}}
   else if(f>tgt*.96){if(++hiW>=3){hiW=0;if(PRT<PRMAX-.01){PRT=Math.min(PRMAX,PRT+.25);rs()}else{shEvery=QC.ev;NPD=QC.nd}}}else hiW=0}
  R.shadowMap.needsUpdate=(fc++%shEvery)==0;lobbyBg();try{update(dt)}catch(e){fxBug('update',e)}scopeRender()}
 // ===== logika bangunan: lift, penghuni, Indomaret =====

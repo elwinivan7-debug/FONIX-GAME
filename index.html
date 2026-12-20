@@ -2744,7 +2744,7 @@ const PR=[2000,40000,120000,5000000,50000000,500000000,5000000000,30000000000],P
 const fn=n=>n.toLocaleString('id-ID');
 const pLv=()=>{let l=0;PR.forEach((r,i)=>{if(tu>=r)l=i+1});return l};
 function addTu(n){tu+=n;saveAcc({tu})}
-window.bdg=function(d){if(!d||d.vh)return'';const v=!!d.vf,f=!!(d.fb||d.vf),p=d.bp;if(p=='vf'&&v&&f)return'vf';if(p=='v'&&v)return'v';if(p=='f'&&f)return'f';return v?(d.fb?'vf':'v'):d.fb?'f':''};
+window.bdg=function(d){if(!d||d.vh)return'';const v=!!d.vf,f=!!(d.fb||d.vf),p=d.bp;if(p=='vf'&&v&&f)return'vf';if(p=='v'&&v)return'v';if(p=='f'&&f)return'f';return v?'v':d.fb?'f':''};
 const todayS=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 /* ===== RANKED SYSTEM + SEASON ===== */
 const RK_T=[['Bronze',0,'#c98a55'],['Silver',101,'#c3cfdd'],['Gold',301,'#ffcc3d'],['Platinum',601,'#6fe3d0'],['Diamond',1001,'#52d7ff'],['Heroic',1501,'#ff5a3d'],['Master',2501,'#c06bff'],['Grandmaster',4001,'#ffd84a']];
@@ -3108,7 +3108,7 @@ function fpTab(k){const d=FPD;if(!d)return;document.querySelectorAll('#fpMenu bu
  else{H(({role:'ROLE',sejarah:'SEJARAH MATCH',album:'ALBUM',wish:'WISHLIST'})[k]||'');N('Belum tersedia di game ini.')}}
 function fpOpen(d){FPD=d;const m=$('#fpMenu');if(!m.children.length){[['galeri','Galeri'],['overview','Overview'],['bundel','Bundel'],['tampil','Tampilan'],['skin','Skin'],['role','Role'],['sejarah','Sejarah Match'],['senjata','Senjata'],['album','Album'],['honor','Honor Score'],['wish','Wishlist']].forEach(a=>{const b=document.createElement('button');b.textContent=a[1];b.dataset.k=a[0];b.onclick=()=>fpTab(a[0]);m.append(b)})}
  const c=$('#fpCard');c.innerHTML='';const av=document.createElement('div');av.id='fpAv';if(d.av&&typeof d.av=='string'&&/^(data:image\/|https:)/.test(d.av)&&!/["\\\s)]/.test(d.av)){av.style.backgroundImage='url("'+d.av+'")'}else av.textContent=d.dn[0].toUpperCase();
- const inf=document.createElement('div');inf.style.cssText='flex:1;min-width:0';const nm=document.createElement('div');nm.className='nm';nm.textContent=d.dn;if(bdg(d).includes('v'))nm.insertAdjacentHTML('beforeend','<span class="vfB" title="Terverifikasi">&#10003;</span>');if(bdg(d).includes('f'))nm.insertAdjacentHTML('beforeend','<span class="fxB" title="Pelanggan FONIX">F</span>');
+ const inf=document.createElement('div');inf.style.cssText='flex:1;min-width:0';const nm=document.createElement('div');nm.className='nm';nm.textContent=d.dn;if((d.bg||'').includes('v'))nm.insertAdjacentHTML('beforeend','<span class="vfB" title="Terverifikasi">&#10003;</span>');if((d.bg||'').includes('f'))nm.insertAdjacentHTML('beforeend','<span class="fxB" title="Pelanggan FONIX">F</span>');
  const l1=document.createElement('div');l1.className='sb';{const sp=document.createElement('span');sp.className='lv';sp.textContent='Lv'+(Math.max(0,Math.floor(+d.lv))||1);l1.append(sp,' · '+(d.onl?'Online':'Offline'))};const l2=document.createElement('div');l2.className='sb';l2.textContent='ID: '+d.id;inf.append(nm,l1,l2);c.append(av,inf);
  const hc=Math.max(0,d.hc|0);if(hc){const hb=document.createElement('div');hb.className='fpHero';hb.title='Heroic '+hc;try{hb.innerHTML=rkHero(hc,d.ri)}catch(e){}c.append(hb)}
  $('#mFp').classList.remove('hide');fpTab('galeri');fpChar(d.ou,d.sj)}
@@ -3120,7 +3120,7 @@ async function peek(id){id=String(id);toast('Membuka profil '+id+'...');let d={}
  const dn=String(d.dn||n),k=d.kills||0;let pl=0;PR.forEach((r,i)=>{if((d.tu||0)>=r)pl=i+1});
  const rp=rkEff(d),rt=RK_T[rkIdx(rp)],ei=d.evs|0,okI=x=>typeof x=='string'&&x.length<400000&&/^(data:image\/|https:)/.test(x)&&!/["\\\s)]/.test(x),en=i=>(Number.isInteger(i)&&i>=0&&EV[i])?EV[i][0]:'Standar';
  let ou=typeof d.ou=='string'?d.ou:'';if(!ou&&d.vt&&d.vt.eq)ou=VC.map(([c])=>d.vt.eq[c]|0).join(',');
- fpOpen({sj:fpSenjata(d),id,dn,vf:bdg(d).includes('v'),av:okI(d.av)?d.av:'',bn:okI(d.bn)?d.bn:'',evrn:en(d.evr),glsn:en(d.gls),eq:(ou?ou.split(','):[]).map(Number),kills:k,lv:1+Math.floor(k/10),pl,dm:d.dm||0,
+ fpOpen({sj:fpSenjata(d),id,dn,vf:bdg(d).includes('v'),bg:bdg(d),av:okI(d.av)?d.av:'',bn:okI(d.bn)?d.bn:'',evrn:en(d.evr),glsn:en(d.gls),eq:(ou?ou.split(','):[]).map(Number),kills:k,lv:1+Math.floor(k/10),pl,dm:d.dm||0,
   fc:d.fc!=null?d.fc:(Array.isArray(d.fr)?d.fr.length:0),evc:d.evc!=null?d.evc:(Array.isArray(d.ev)?d.ev.length:0),evn:d.evn||(EV[ei]?EV[ei][0]:'-'),
   rkc:rt[2],rkt:rt[0]=='Grandmaster'?'GM':rt[0][0],rkn:rt[0]+' '+rp+' RP',onl:RM?!!ON[id]:true,ou,hc:d.heroic_count|0,ri:rkIdx(rp)})}
 function addInv(id,n,dn,has){if(!me)return;if(!RM&&window.FXP&&FXP.inv)return FXP.inv(id);if(!RM)return toast('Butuh koneksi online');if(!ON[id])return toast(dn+' sedang offline');invite(id,!has);toast((has?'Ajakan':'Permintaan')+' terkirim ke '+dn)}
@@ -3196,7 +3196,7 @@ const PIN_H='16lfogqs204';
   const st=el('div','min-height:40px;margin-top:10px;font-size:14px;line-height:1.4');
   const say=(t,k)=>{st.textContent=t;st.style.color=k===1?'#6bff9a':k===0?'#ff6b6b':'#fff'};
   const r=el('div','display:flex;gap:8px;margin-top:12px;flex-wrap:wrap'),bC=bt('Cari','#2b3a55','#fff'),bK=bt('Kasih Lencana F','#f0a830','#111'),bD=bt('Cabut','#7a2b2b','#fff'),bX=bt('Tutup','#2b3a55','#fff');
-  r.append(bC,bK,bD,bX);
+  const bS=bt('Untuk diriku','#25d366','#06240f');r.append(bS,bC,bK,bD,bX);
   c.append(el('h3','margin:0 0 4px','Lencana F (Pelanggan)'),el('p','margin:0;font-size:13px;opacity:.7','Masukkan password, isi ID pemain, tekan Cari, lalu Kasih Lencana.'),pw,iid,st,r);
   let tgt=null;iid.oninput=()=>{tgt=null};
   const cek=()=>{if(Date.now()<kunci){say('Terlalu banyak salah. Tunggu '+Math.ceil((kunci-Date.now())/1000)+' detik',0);return false}
@@ -3216,7 +3216,7 @@ const PIN_H='16lfogqs204';
     if(typeof acc==='string'&&acc===tgt.n&&me){me.fb=v;try{pfUi()}catch(e){}}
     say(v?'BERHASIL: lencana F diberikan ke '+tgt.nama+' (ID '+tgt.id+')':'Lencana F dicabut dari '+tgt.nama+' (ID '+tgt.id+')',1)}
    catch(e){galat(e)}finally{busy=0}};
-  bK.onclick=()=>ubah(1);bD.onclick=()=>ubah(0);bX.onclick=()=>o.remove();
+  bS.onclick=()=>{if(!me||!me.id)return say('Masuk akun dulu untuk memberi lencana ke diri sendiri',0);iid.value=String(me.id);tgt=null;bC.onclick()};bK.onclick=()=>ubah(1);bD.onclick=()=>ubah(0);bX.onclick=()=>o.remove();
   document.body.append(o);setTimeout(()=>pw.focus(),50)}
  const b=document.getElementById('vfAdm');if(b)b.onclick=buka;
 })();

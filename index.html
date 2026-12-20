@@ -3514,7 +3514,6 @@ function aimPoint(d){try{const o=C.position,t0=Math.min(o.distanceTo(P.p)+.6,12)
   for(const q of boxes)if(v.y<(q.h||3.4)&&v.x>q.x0&&v.x<q.x1&&v.z>q.z0&&v.z<q.z1)return t;
   for(const n of NP){if(n.dead>0||n.un)continue;const q=n.h.position;if(Math.abs(v.x-q.x)<.5&&Math.abs(v.z-q.z)<.5&&v.y>q.y&&v.y<q.y+1.9)return t}}}catch(e){}return 70}
 function shoot(){if(cd>0||P.v||P.dead)return;if(!DJ.gate())return;const W=gunDef(),sg=wp==1;cd=W.cd;const d=new THREE.Vector3().subVectors(ct,C.position).normalize(),tp=C.position.clone().addScaledVector(d,aimPoint(d));
- if(aimOn&&aimT&&!(aimT.dead>0)&&!aimT.un){const q=aimT.h.position;tp.set(q.x,q.y+1.2,q.z);d.set(q.x-P.p.x,0,q.z-P.p.z).normalize()}
  hero.rotation.y=Math.atan2(d.x,d.z);const fx=Math.sin(hero.rotation.y),fz=Math.cos(hero.rotation.y),o=W.o,m=new THREE.Vector3(P.p.x+fx*o,P.p.y+1.2,P.p.z+fz*o);
  for(let i=0;i<W.pel;i++){const t=W.spr?tp.clone().add(new THREE.Vector3(rnd(-W.spr,W.spr),rnd(-W.spr,W.spr),rnd(-W.spr,W.spr))):tp.clone(),b=new THREE.Mesh(bgm,W.pel>1?(W.pm||bm2):bm);b.position.copy(m);if(W.pel==2)b.position.y+=i?-.04:.04;b.userData={v:t.sub(m).normalize().multiplyScalar(W.sp),s:W.sp,d:W.dmg,l:W.life};S.add(b);B.push(b)}
  if(GR){shK++;GR.presence({sh:{k:shK,m:[+m.x.toFixed(2),+m.y.toFixed(2),+m.z.toFixed(2)],t:[+tp.x.toFixed(2),+tp.y.toFixed(2),+tp.z.toFixed(2)],w:W.pel>1?1:0}}).catch(()=>{})}
@@ -3594,7 +3593,7 @@ function aimAssist(dt){if(aimOn&&(mode!='game'||P.dead||P.v||!P.armed)){aimOn=fa
  let best=null;
  if(aimT&&jarak(aimT)<h*.55&&aimLihat(aimT.h.position))best=aimT; /* tetap ikuti musuh yang sama; geser layar jauh untuk lepas */
  else{let bd=h*.35;for(const n of NP){const d=jarak(n);if(d<bd&&aimLihat(n.h.position)){bd=d;best=n}}}
- aimT=best;aimK=best?.6:1;xh.classList.toggle('lk',!!best);
+ aimT=null;aimK=1;xh.classList.remove('lk');best=null;
  if(best&&!vtEa&&performance.now()-aimDT>150){const p=best.h.position,ey=p.y+1.2,cx=C.position.x,cz=C.position.z,g=Math.min(1,dt*12);
   P.cy+=ad(Math.atan2(ct.x-cx,ct.z-cz),Math.atan2(p.x-cx,p.z-cz))*g;
   const cur=Math.atan2(C.position.y-ct.y,Math.hypot(ct.x-cx,ct.z-cz)),des=Math.atan2(C.position.y-ey,Math.hypot(p.x-cx,p.z-cz));

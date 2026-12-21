@@ -530,7 +530,7 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
  <div id="spL" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px"></div>
  <div id="spInfo" style="margin-top:8px;padding:8px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11px"></div></div></div>
  <h3>Koleksi Evo Shotgun (pilih untuk dipakai)</h3><div class="grid" id="evG"></div>
- <h3>Koleksi Skin Senapan (pilih untuk dipakai)</h3><div class="grid" id="evR"></div><h3>Koleksi Skin Gloo Wall (pilih untuk dipakai)</h3><div class="grid" id="evGl"></div><h3>Koleksi SG Spesial (pilih untuk dipakai)</h3><div class="grid" id="evW"></div></div></div>
+ <h3>Koleksi Skin Senapan (pilih untuk dipakai)</h3><div class="grid" id="evR"></div><h3>Koleksi Skin Gloo Wall (pilih untuk dipakai)</h3><div class="grid" id="evGl"></div><h3>Koleksi SG Spesial (pilih untuk dipakai)</h3><div class="grid" id="evW"></div><h3>Koleksi Bundle</h3><div id="bdG" style="display:flex;flex-direction:column;gap:8px"></div></div></div>
 <div class="modal hide" id="mPf"><div class="panel"><header><h2>Profil</h2><button class="gh x">Tutup</button></header>
  <div id="pfB" style="height:110px;border-radius:12px;margin-top:10px;background:linear-gradient(135deg,#1b2a44,#3a2a5c) center/cover no-repeat;border:1px solid var(--line)"></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="gh" id="pfEa" style="padding:6px 12px;font-size:13px">&#128247; Ganti Foto</button><button class="gh" id="pfEb" style="padding:6px 12px;font-size:13px">&#128444; Ganti Banner</button><button class="gh" id="pfEn" style="padding:6px 12px;font-size:13px">&#9998; Ubah Nama</button><button class="gh" id="pfEr" style="padding:6px 12px;font-size:13px">Reset</button><button class="gh" id="pfGear" title="Pengaturan lencana" style="padding:6px 12px;font-size:16px">&#9881;&#65039;</button></div>
@@ -611,7 +611,7 @@ body:not(.edit) #joy{visibility:hidden;pointer-events:none}
    <input id="spIn" type="number" inputmode="numeric" min="0" placeholder="Nominal tawaran (bebas)">
    <button id="spBid" class="btn">BID</button>
    <div class="sm" id="spR"></div>
-   <div class="sm">Lelang berakhir pada 27 Desember 2026 08.00 WIB</div>
+   <div class="sm" id="spEndTx">Lelang berakhir 1 menit setelah dibuka</div>
    <div class="sm" id="spC"></div>
   </div>
  </div>
@@ -3294,6 +3294,38 @@ function cuLock(){cuOK=false;const c=$('#cu');c.value='';c.setAttribute('readonl
    else{salah++;i.value='';if(salah>=5){salah=0;kunci=Date.now()+60000;er.textContent='PIN salah 5x. Dikunci 60 detik'}else er.textContent='PIN salah';i.focus()}};
   ok.onclick=go;no.onclick=()=>o.remove();i.onkeydown=e=>{if(e.key=='Enter')go()};
   document.body.append(o);setTimeout(()=>i.focus(),50)}
+ /* ===== ADMIN EVENT SPIN: tarik & publikasikan lagi (disimpan di Supabase tabel spin_off, berlaku untuk semua pemain) ===== */
+ let off=LS.get('fx_spin_off')||{},gambar=null;
+ const tutup=i=>!!off[EVT[i].n];
+ const ui0=spUi;spUi=function(){if(tutup(spE)&&!spinning){const j=EVT.findIndex((x,i)=>!tutup(i));if(j>=0)spE=j}
+  ui0();const L=document.getElementById('spEv').children;EVT.forEach((x,i)=>{if(L[i])L[i].style.display=tutup(i)?'none':''});
+  const kosong=tutup(spE);['sp1','sp10'].forEach(id=>document.getElementById(id).disabled=kosong);
+  if(kosong){document.getElementById('spT').textContent='Belum ada event';document.getElementById('spS').innerHTML='';document.getElementById('spInfo').textContent='Semua event sedang ditarik. Tunggu dipublikasikan lagi.'}};
+ const sp0=spin;spin=function(n){if(tutup(spE)){toast('Event ini sudah ditarik');spUi();return}return sp0(n)};
+ function segarkan(){if(!document.getElementById('mSp').classList.contains('hide')&&!spinning)spUi();if(gambar)gambar()}
+ function terapkan(o){off=o||{};LS.set('fx_spin_off',off);segarkan()}
+ const api=(q,o={},tok)=>fetch(fxSB.url+'/rest/v1/spin_off'+q,Object.assign({},o,{headers:Object.assign({apikey:fxSB.key,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{},o.headers||{})}));
+ let versi=0;async function ambil(){if(!window.fxSB)return;const v=versi;try{const r=await api('?select=name',{cache:'no-store'});if(!r.ok||v!==versi)return;const d=await r.json();if(v!==versi)return;const o={};d.forEach(x=>o[x.name]=true);if(JSON.stringify(Object.keys(o).sort())!==JSON.stringify(Object.keys(off).sort()))terapkan(o)}catch(e){}}
+ setTimeout(ambil,2000);setInterval(ambil,30000);
+ function panelEv(token){ambil();
+  const o=el('div',BOX),c=el('div',CARD),st=el('div','min-height:20px;font-size:13px;margin:8px 0'),ls=el('div'),x=bt('Tutup','#2b3a55','#fff');x.style.width='100%';
+  const say=(t,k)=>{st.textContent=t;st.style.color=k===1?'#6bff9a':k===0?'#ff6b6b':'#fff'};
+  c.append(el('h3','margin:0 0 4px','Event Spin'),el('p','margin:0;font-size:13px;opacity:.7','Tarik menyembunyikan event dari semua pemain. Hadiah yang sudah dimiliki tidak hilang.'),st,ls,x);o.append(c);
+  gambar=()=>{ls.innerHTML='';EVT.forEach((e,i)=>{const r=el('div','display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #2b3a55'),mati=tutup(i),
+    b=bt(mati?'Publikasikan':'Tarik',mati?'#25d366':'#7a2b2b',mati?'#06240f':'#fff');b.style.flex='none';b.style.width='118px';
+    r.append(el('div','flex:1;font-size:14px;opacity:'+(mati?.55:1),(e.no||i+1)+'. '+e.n),b);ls.append(r);
+    b.onclick=async()=>{if(busy)return;if(!token)return say('Login OWNER dulu di panel SANKSI',0);busy=1;say('Menyimpan...');
+     try{const r=mati?await api('?name=eq.'+encodeURIComponent(e.n),{method:'DELETE',headers:{Prefer:'return=representation'}},token)
+        :await api('?on_conflict=name',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({name:e.n})},token);
+      if(r.status==401)return say('Sesi habis. Tekan Keluar lalu login lagi.',0);
+      if(r.status==403)return say('DITOLAK Supabase: akun ini belum diizinkan di aturan tabel.',0);
+      if(r.status==404)return say('Tabel spin_off belum dibuat di Supabase.',0);
+      if(!r.ok)return say('Gagal: kode '+r.status,0);
+      if(!(await r.json()).length)return say('Tidak tersimpan. Cek UID OWNER di aturan tabel.',0);
+      versi++;const baru=Object.assign({},off);if(mati)delete baru[e.n];else baru[e.n]=true;terapkan(baru);say(e.n+(mati?' dipublikasikan lagi':' sudah ditarik'),1)}
+     catch(err){say('Tidak bisa menghubungi Supabase',0)}finally{busy=0}}})};
+  x.onclick=()=>{gambar=null;o.remove()};gambar();document.body.append(o)}
+ window.fxEvPanel=panelEv;
  function panel(){
   const o=el('div',BOX),c=el('div',CARD);o.append(c);
   const iid=el('input',INP);iid.type='text';iid.inputMode='numeric';iid.maxLength=12;iid.placeholder='ID pemain';
@@ -3956,7 +3988,11 @@ $('#bGs').onclick=()=>{gsUi();open('#mGs')};
 try{(function(){
 const M=document.getElementById('mSpd'),B=document.getElementById('bSpd');if(!M||!B)return;
 /* PENGATURAN: WINNERS = berapa peringkat teratas yang dapat bundle, MIN = tawaran minimal, STEP = kenaikan default */
-const g=s=>M.querySelector(s),WINNERS=5,MIN=1000,STEP=1000,END=Date.UTC(2026,11,27,1,0,0),COL='lelang_spd1';
+const g=s=>M.querySelector(s),WINNERS=5,MIN=1000,STEP=1000,COL='lelang_spd1';
+/* LAMA LELANG: berakhir 1 menit setelah halaman lelang pertama kali dibuka (tersimpan di perangkat). Untuk uji ulang: hapus data game atau ganti KEY_END. Untuk jadwal asli: ganti dengan END=Date.UTC(2026,11,27,1,0,0) */
+const KEY_END='fxSpdEnd1',LAMA_MS=60000;
+let END=(()=>{try{const v=+localStorage.getItem(KEY_END);if(v>1e12)return v}catch(e){}return Date.now()+9e12})();
+function startAuc(){if(END>Date.now()+8e12){END=Date.now()+LAMA_MS;try{localStorage.setItem(KEY_END,String(END))}catch(e){}}}
 const SRC='https://sketchfab.com/models/d47167cb8b2a421eb962c049b0f8a7eb/embed';
 const f=n=>Math.round(n).toLocaleString('id-ID');
 const net=p=>typeof cepat==='function'?cepat(p):p;
@@ -3988,7 +4024,7 @@ function ui(){
  if(loadErr)r+=' \u00B7 '+loadErr;
  g('#spR').textContent=r;
 }
-function grant(rk){try{const x=VE.findIndex(e=>e[0]=='Boruto');if(x<0)return;if(!VT.own)VT.own={};if(!Array.isArray(VT.own.emo))VT.own.emo=[];VT.own.brBundle=1;if(VT.own.emo.includes(x)){vtSave();return}VT.own.emo.push(x);vtSave();try{if(window.__emoAssign)window.__emoAssign(x)}catch(e){}try{vtEUi()}catch(e){}toast('SELAMAT! Kamu Top '+(rk||WINNERS)+'. Bundle Boruto (emote + model 3D) jadi milikmu, emote ada di roda emote')}catch(e){console.warn('grant spiderman',e)}}
+function grant(rk){try{const x=VE.findIndex(e=>e[0]=='Boruto');if(x<0)return;if(!VT.own)VT.own={};if(!Array.isArray(VT.own.emo))VT.own.emo=[];VT.own.brBundle=1;if(VT.own.emo.includes(x)){vtSave();try{window.fxBundleUi&&fxBundleUi()}catch(e){}return}VT.own.emo.push(x);vtSave();try{if(window.__emoAssign)window.__emoAssign(x)}catch(e){}try{vtEUi()}catch(e){}try{window.fxBundleUi&&fxBundleUi()}catch(e){}toast('SELAMAT! Kamu Top '+(rk||WINNERS)+'. Bundle Boruto masuk Koleksi Bundle (Gudang Senjata). Tekan Pakai Bundle')}catch(e){console.warn('grant spiderman',e)}}
 async function settle(){
  if(Date.now()<END||busy||!online()||typeof dm!=='number'||doneFor===String(me.id)||Date.now()<nextTry)return;
  busy=1;nextTry=Date.now()+30000;
@@ -4034,7 +4070,7 @@ new MutationObserver(()=>{if(M.classList.contains('hide')){try{window.fxBrAuc&&w
 setInterval(()=>{
  if(Date.now()>=END)settle();
  if(M.classList.contains('hide'))return;
- if(!unsub)watch();
+ startAuc();if(!unsub)watch();{const et=g('#spEndTx');if(et)et.textContent='Lelang berakhir pada '+new Date(END).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).replace(/\./g,'.')+' WIB (1 menit setelah dibuka)'}
  const l=Math.max(0,END-Date.now()),s=Math.floor(l/1000);
  g('#spC').textContent=l>0?'Sisa '+Math.floor(s/3600)+' jam '+Math.floor(s%3600/60)+' menit '+s%60+' detik':'Lelang sudah selesai';
  ui();
@@ -6961,7 +6997,8 @@ const NX_BR={name:'Boruto',off:'fxBorutoOff',ls:'fx_boruto',tOn:'Berubah jadi Bo
    let q=0;
    if(cy<1.95)q=cx<0?3:4;
    else if(Math.abs(cx)>.55&&cy<3.15){const tt=(Math.abs(cx)-SH[0])*AX+(cy-SH[1])*AY;q=(tt>LE?5:1)+(cx<0?0:1)}
-   bk[q].push(ix[t],ix[t+1],ix[t+2])}
+   bk[q].push(ix[t],ix[t+1],ix[t+2]);
+   if(q==0&&cy>=1.95&&cy<2.3&&Math.abs(cx)<.5)bk[cx<0?3:4].push(ix[t],ix[t+1],ix[t+2])}
   const mt=std({color:0xffffff,vertexColors:true,roughness:.8,metalness:0});
   /* q: 0 badan, 1/2 lengan atas kiri/kanan, 3/4 kaki kiri/kanan, 5/6 lengan bawah kiri/kanan; pivot dalam satuan STL */
   function mk(q,pvx,pvy){
@@ -6989,7 +7026,7 @@ const NX_BR={name:'Boruto',off:'fxBorutoOff',ls:'fx_boruto',tOn:'Berubah jadi Bo
    [[-1,u.aL,u.fL,u.lL],[1,u.aR,u.fR,u.lR]].forEach(z=>{const a=z[1],f=z[2],l=z[3];
     if(a)sh[z[0]].rotation.set(a.rotation.x,a.rotation.y,a.rotation.z);
     if(f)fo[z[0]].rotation.set(f.rotation.x,0,0);
-    if(l)lg[z[0]].rotation.set(l.rotation.x,0,0)})});
+    if(l)lg[z[0]].rotation.set(l.rotation.x*.6,0,0)})});
   /* aura chakra biru + percikan */
   const au=SP(0x39a6ff,.22,1.9,b,0,1.0,-.05);K(au);anim.push(T=>{au.scale.setScalar(1.8+.12*Math.sin(T*6));au.material.opacity=.17+.06*Math.sin(T*10)});
   const fl=[];for(let i=0;i<30;i++){const s=spr(i%3?0x6fc2ff:0xfff2a0,0);s.visible=false;b.add(s);reg(s,b,1);K(s);fl.push({s,ph:i/30,a:i*2.399,r:.2+.12*((i*7)%5)/4})}
@@ -7008,6 +7045,18 @@ const NX_BR={name:'Boruto',off:'fxBorutoOff',ls:'fx_boruto',tOn:'Berubah jadi Bo
 FXTF['Boruto']=FXT_NX(NX_BR);FXTF['Boruto'](hero,0);
 const punya=()=>!!(VT&&VT.own&&Array.isArray(VT.own.emo)&&VT.own.emo.includes(IDXB));
 const punyaB=()=>!!(VT&&VT.own&&VT.own.brBundle);
+
+/* ---- KOLEKSI BUNDLE (Gudang Senjata): bundle hasil lelang masuk sini, ada tombol Pakai / Lepas ---- */
+window.fxBundleUi=function(){const box=document.getElementById('bdG');if(!box)return;box.innerHTML='';
+ if(!punyaB()){const e=document.createElement('div');e.className='note';e.textContent='Belum ada bundle. Menangkan Event Lelang untuk mendapatkannya.';box.append(e);return}
+ const on=String(LS.get('fx_boruto'))==='1';
+ const card=document.createElement('div');card.style.cssText='display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid rgba(57,166,255,.6);background:rgba(20,50,110,.45)';
+ const ic=document.createElement('div');ic.textContent='\u26A1';ic.style.cssText='font-size:28px;width:44px;height:44px;border-radius:10px;background:#1b3f8f;display:flex;align-items:center;justify-content:center;flex:none';
+ const tx=document.createElement('div');tx.style.cssText='flex:1;min-width:0';const t1=document.createElement('b');t1.textContent='Bundle Boruto';const t2=document.createElement('div');t2.style.cssText='font-size:12px;opacity:.8';t2.textContent='Emote Transformasi + Model 3D Boruto'+(on?' \u00B7 sedang dipakai':'');tx.append(t1,t2);
+ const bt=document.createElement('button');bt.className='btn';bt.style.cssText='white-space:nowrap;padding:8px 12px';bt.textContent=on?'Lepas Bundle':'Pakai Bundle';
+ bt.onclick=()=>{try{if(on){if(window.fxBorutoOff)window.fxBorutoOff();toast('Bundle Boruto dilepas')}else{const m=bt.closest('.modal');if(m)m.classList.add('hide');vtEmo(IDXB)}}catch(e){console.warn('pakai bundle',e)}setTimeout(window.fxBundleUi,500)};
+ card.append(ic,tx,bt);box.append(card)};
+{let sig='';setInterval(()=>{const b=document.getElementById('bdG');if(!b||b.offsetParent===null)return;const x=(punyaB()?1:0)+'|'+LS.get('fx_boruto');if(x!==sig){sig=x;try{fxBundleUi()}catch(e){}}},700)}
 {const cek=()=>{if(!punya()&&typeof window.fxBorutoOff=='function'){try{window.fxBorutoOff()}catch(e){}}};cek();setTimeout(cek,2500)}
 
 /* ---- pratinjau 3D yang bisa diputar (dipakai di lelang dan di Uji Bundle) ---- */
@@ -8229,7 +8278,7 @@ try{
 /* ===== FONIX SECURITY (Supabase): cek akun, blokir hukuman, panel SANKSI owner, pelaporan indikasi cheat ===== */
 (function(){
 /* ISI dari Supabase > Project Settings > API: Project URL dan anon/public key. JANGAN PERNAH isi service_role key di sini. */
-const SB_URL='https://exkpisrpitpnzbnadoje.supabase.co',SB_ANON='sb_publishable_NQIxGnIyoelZJX3oLs84Iw_LEay9O6Z';
+const SB_URL='https://exkpisrpitpnzbnadoje.supabase.co',SB_ANON='sb_publishable_NQIxGnIyoelZJX3oLs84Iw_LEay9O6Z';window.fxSB={url:SB_URL,key:SB_ANON};
 const FAIL_CLOSED=true,ALLOW_GUEST=false,VALID_MS=10*60*1000;
 const FX=window.FXSEC={enabled:!!(SB_URL&&SB_ANON),blocked:null,okAt:0,rep:{},sb:{url:SB_URL,key:SB_ANON}};
 const H=(t,a,...k)=>{const e=document.createElement(t);a=a||{};for(const n in a)n=='style'?e.style.cssText=a[n]:e[n]=a[n];k.flat().forEach(x=>e.append(x));return e};
@@ -8282,9 +8331,9 @@ const btn=H('button',{className:'gh',id:'fxBtn',textContent:'SANKSI',onclick:()=
 function open2(){if(!PN){PN=H('div',{className:'fxa'});document.body.append(PN)}PN.style.display='block';rd()}
 const msg=(t)=>toast(t);
 function rd(){PN.innerHTML='';if(!OT)return login2();
- const bar=H('div');['Cari','Diblokir','Riwayat','Laporan'].forEach(t=>bar.append(H('button',{textContent:t,className:t==TAB?'on':'',onclick:()=>{TAB=t;rd()}})));bar.append(H('button',{textContent:'Tutup',onclick:()=>PN.style.display='none',style:'float:right'}),H('button',{textContent:'Keluar',onclick:()=>{OT=null;rd()},style:'float:right'}));PN.append(bar);({Cari,Diblokir,Riwayat,Laporan})[TAB]()}
+ const bar=H('div');['Cari','Diblokir','Riwayat','Laporan'].forEach(t=>bar.append(H('button',{textContent:t,className:t==TAB?'on':'',onclick:()=>{TAB=t;rd()}})));bar.append(H('button',{textContent:'Event Spin',onclick:()=>window.fxEvPanel&&window.fxEvPanel(OT)}));bar.append(H('button',{textContent:'Tutup',onclick:()=>PN.style.display='none',style:'float:right'}),H('button',{textContent:'Keluar',onclick:()=>{OT=null;rd()},style:'float:right'}));PN.append(bar);({Cari,Diblokir,Riwayat,Laporan})[TAB]()}
 function login2(){const e=H('input',{type:'email',placeholder:'Email OWNER',style:'width:100%;box-sizing:border-box'}),p=H('input',{type:'password',placeholder:'Password',style:'width:100%;box-sizing:border-box'}),er=H('div',{style:'color:#ff6b6b;min-height:18px'});
- PN.append(H('h3',{textContent:'Panel Sanksi - OWNER'}),e,p,er,H('button',{className:'on',textContent:'Masuk',onclick:async()=>{try{er.textContent='Memproses...';const j=await ar('token?grant_type=password',{email:e.value.trim(),password:p.value});OT=j.access_token;try{await ad({action:'whoami'})}catch(y){if(y.net)y.message='Login email/password BERHASIL, tapi gagal cek peran OWNER: '+y.message;throw y}rd()}catch(x){OT=null;er.textContent=x.status==403?('Akun ini bukan OWNER - '+x.message):x.message}}}),H('button',{textContent:'Tutup',onclick:()=>PN.style.display='none'}),H('p',{textContent:'Login memakai akun Supabase Auth milik OWNER. Token hanya di memori, tidak disimpan.',className:'it'}))}
+ PN.append(H('h3',{textContent:'Panel Sanksi - OWNER'}),e,p,er,H('button',{className:'on',textContent:'Masuk',onclick:async()=>{try{er.textContent='Memproses...';const j=await ar('token?grant_type=password',{email:e.value.trim(),password:p.value});OT=j.access_token;try{await ad({action:'whoami'})}catch(y){if(y.net)y.message='Login email/password BERHASIL, tapi gagal cek peran OWNER: '+y.message;throw y}rd()}catch(x){OT=null;er.textContent=x.status==403?('Akun ini bukan OWNER - '+x.message):x.message}}}),H('button',{textContent:'Tutup',onclick:()=>PN.style.display='none'}),H('button',{textContent:'Event Spin',style:'display:block;width:100%;box-sizing:border-box;margin-top:8px;background:#b0141e;font-weight:700',onclick:async()=>{if(!e.value.trim()||!p.value){er.textContent='Isi Email OWNER dan Password dulu';return}try{er.textContent='Memproses...';const j=await ar('token?grant_type=password',{email:e.value.trim(),password:p.value});er.textContent='';window.fxEvPanel(j.access_token)}catch(x){er.textContent=x.message}}}),H('p',{textContent:'Login memakai akun Supabase Auth milik OWNER. Token hanya di memori, tidak disimpan.',className:'it'}))}
 const card=(s)=>H('div',{className:'it'},H('b',{textContent:'ID '+s.player_id+(s.players&&s.players.display_name?' - '+s.players.display_name:'')}),H('div',{textContent:(s.type=='ban'?'BAN ':'SUSPEND ')+(s.state.permanent?'PERMANEN':'sisa '+fmt(s.state.remaining_seconds))+' | '+s.reason}),H('button',{className:'rd',textContent:'Unban',onclick:()=>unban(s.player_id)}));
 async function unban(id){try{await ad({action:'unban',player_id:id});msg('Hukuman dibuka');SEL&&SEL.pid==id?look(id):rd()}catch(e){msg(e.message)}}
 async function look(id){try{SEL=await ad({action:'lookup',player_id:id});SEL.pid=id;rd()}catch(e){msg(e.message)}}

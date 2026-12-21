@@ -3302,7 +3302,11 @@ function cuLock(){cuOK=false;const c=$('#cu');c.value='';c.setAttribute('readonl
   const kosong=tutup(spE);['sp1','sp10'].forEach(id=>document.getElementById(id).disabled=kosong);
   if(kosong){document.getElementById('spT').textContent='Belum ada event';document.getElementById('spS').innerHTML='';document.getElementById('spInfo').textContent='Semua event sedang ditarik. Tunggu dipublikasikan lagi.'}};
  const sp0=spin;spin=function(n){if(tutup(spE)){toast('Event ini sudah ditarik');spUi();return}return sp0(n)};
- function segarkan(){if(!document.getElementById('mSp').classList.contains('hide')&&!spinning)spUi();if(gambar)gambar()}
+ const BB='Bundle Boruto';
+ function bundel(){const x=!!off[BB];['bSpd','vtBd'].forEach(id=>{const t=document.getElementById(id);if(t)t.style.display=x?'none':''});if(x)document.getElementById('mSpd').classList.add('hide')}
+ document.addEventListener('click',e=>{if(off[BB]&&e.target.closest&&e.target.closest('#bSpd,#vtBd')){e.preventDefault();e.stopImmediatePropagation();toast('Bundle Boruto sedang ditarik')}},true);
+ setTimeout(bundel,0);
+ function segarkan(){bundel();if(!document.getElementById('mSp').classList.contains('hide')&&!spinning)spUi();if(gambar)gambar()}
  function terapkan(o){off=o||{};LS.set('fx_spin_off',off);segarkan()}
  const api=(q,o={},tok)=>fetch(fxSB.url+'/rest/v1/spin_off'+q,Object.assign({},o,{headers:Object.assign({apikey:fxSB.key,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{},o.headers||{})}));
  let versi=0;async function ambil(){if(!window.fxSB)return;const v=versi;try{const r=await api('?select=name',{cache:'no-store'});if(!r.ok||v!==versi)return;const d=await r.json();if(v!==versi)return;const o={};d.forEach(x=>o[x.name]=true);if(JSON.stringify(Object.keys(o).sort())!==JSON.stringify(Object.keys(off).sort()))terapkan(o)}catch(e){}}
@@ -3311,7 +3315,7 @@ function cuLock(){cuOK=false;const c=$('#cu');c.value='';c.setAttribute('readonl
   const o=el('div',BOX),c=el('div',CARD),st=el('div','min-height:20px;font-size:13px;margin:8px 0'),ls=el('div'),x=bt('Tutup','#2b3a55','#fff');x.style.width='100%';
   const say=(t,k)=>{st.textContent=t;st.style.color=k===1?'#6bff9a':k===0?'#ff6b6b':'#fff'};
   c.append(el('h3','margin:0 0 4px','Event Spin'),el('p','margin:0;font-size:13px;opacity:.7','Tarik menyembunyikan event dari semua pemain. Hadiah yang sudah dimiliki tidak hilang.'),st,ls,x);o.append(c);
-  gambar=()=>{ls.innerHTML='';EVT.forEach((e,i)=>{const r=el('div','display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #2b3a55'),mati=tutup(i),
+  gambar=()=>{ls.innerHTML='';EVT.concat({n:BB,no:'★'}).forEach((e,i)=>{const r=el('div','display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #2b3a55'),mati=!!off[e.n],
     b=bt(mati?'Publikasikan':'Tarik',mati?'#25d366':'#7a2b2b',mati?'#06240f':'#fff');b.style.flex='none';b.style.width='118px';
     r.append(el('div','flex:1;font-size:14px;opacity:'+(mati?.55:1),(e.no||i+1)+'. '+e.n),b);ls.append(r);
     b.onclick=async()=>{if(busy)return;if(!token)return say('Login OWNER dulu di panel SANKSI',0);busy=1;say('Menyimpan...');
@@ -3534,7 +3538,16 @@ function lariTick(dt){const u=hero.userData;if(!u||!u.knL||!(dt>0))return;
  {const bisa=tembak&&P.armed&&P.pose==0&&!P.v&&!lompat;u.gt=(u.gt||0)+((bisa?1:0)-(u.gt||0))*.25;if(u.gt<.01)u.gt=0;
   const ft=u.gt*(1-.5*k); /* makin cepat bergerak, gaya makin ringan */
   if(ft>0){u.b.rotation.x+=GT.lean*ft;u.b.position.y-=GT.turun*ft;u.b.rotation.y+=GT.twist*ft;u.hd.rotation.x-=GT.lean*ft*.8;u.hd.rotation.y-=GT.twist*ft;}}
- if(!P.armed&&TJ.t>0){const tw=.35*TJ.ex*(TJ.s>0?1:-1);u.b.rotation.y=tw;u.hd.rotation.y=-tw}}
+ if(!P.armed&&TJ.t>0){const tw=.35*TJ.ex*(TJ.s>0?1:-1);u.b.rotation.y=tw;u.hd.rotation.y=-tw}
+ /* gaya lari ninja Boruto: badan condong, kedua tangan lurus ke belakang */
+ {let br=false;try{br=vtFm()===VE.findIndex(e=>e[0]=='Boruto')&&vtFm()>=0}catch(e){}
+  const mau=br&&!lompat&&!tembak&&P.pose==0&&!(TJ.on>0||TJ.t>0)&&maju>0&&w>2.5;
+  u.nr=(u.nr||0)+((mau?1:0)-(u.nr||0))*halus(10);if(u.nr<.01)u.nr=0;
+  const q=u.nr;if(q){const c=.5*q,g=Math.sin(LR.ph*2)*.04;
+   u.b.rotation.x+=c;u.b.position.z-=.8*Math.sin(c);u.b.position.y+=.8-.8*Math.cos(c);u.hd.rotation.x-=c*.85;
+   u.b.rotation.y*=1-q;u.hd.rotation.y*=1-q;
+   u.lL.rotation.x*=1+.15*q;u.lR.rotation.x*=1+.15*q;
+   if(!P.armed)[[u.aL,u.fL,-1],[u.aR,u.fR,1]].forEach(([a,f,i])=>{a.rotation.x+=(.95+g-a.rotation.x)*q;a.rotation.z+=(i*.28-a.rotation.z)*q;f.rotation.x+=(-.08-f.rotation.x)*q})}}}
 // ===== senjata kedua digantung di punggung =====
 const _qb=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,.5)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0)));
 function wGet(u,k){u.wc=u.wc||{};return k==0?u.gg:k==1?u.sg:(u.wc[k]||(u.wc[k]=mkWeapon(WL[k-2],u.b)))}

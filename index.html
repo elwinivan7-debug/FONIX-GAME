@@ -3516,7 +3516,7 @@ function lariTick(dt){const u=hero.userData;if(!u||!u.knL||!(dt>0))return;
  const jp=maju>0?LR.ph:(6.283185307-LR.ph)%6.283185307,jq=LR.jq==null?jp:LR.jq,jd=((jp-jq+9.424777961)%6.283185307+6.283185307)%6.283185307-3.141592654,W=p=>((p%6.283185307)+6.283185307)%6.283185307,jg=a=>(jogS(a,W(jq+jd/3))+jogS(a,W(jq+jd*2/3))+jogS(a,jp))/3;LR.jq=jp;
  const gj=k*(.6+.4*r)*jk,gk=k*(.45+.55*r)*jk,af=Math.abs(LR.f);
  if(!lompat){[[u.lL,u.knL,1,'thL','knL'],[u.lR,u.knR,-1,'thR','knR']].forEach(([paha,lutut,a,th,kn])=>{
-   paha.rotation.x=jg(JOG[th])*gj*af-r*.12*jk*maju;paha.rotation.z=a*sn*amp*LR.s*.4-a*stand;
+   paha.rotation.x=jg(JOG[th])*gj*af*(1-.3*r)-r*.12*jk*maju;paha.rotation.z=a*sn*amp*LR.s*.1-a*stand*(1-k);
    lutut.rotation.x+=jg(JOG[kn])*gk+.08*k*jk})}
  else{u.lL.rotation.set(-.55,0,-stand*.5);u.lR.rotation.set(.15,0,stand*.5);u.knL.rotation.x+=1;u.knR.rotation.x+=.5}
  const tembak=fire||keys.KeyF;
@@ -3541,13 +3541,13 @@ function lariTick(dt){const u=hero.userData;if(!u||!u.knL||!(dt>0))return;
  if(!P.armed&&TJ.t>0){const tw=.35*TJ.ex*(TJ.s>0?1:-1);u.b.rotation.y=tw;u.hd.rotation.y=-tw}
  /* gaya lari ninja Boruto: badan condong, kedua tangan lurus ke belakang */
  {let br=false;try{br=vtFm()===VE.findIndex(e=>e[0]=='Boruto')&&vtFm()>=0}catch(e){}
-  const mau=br&&!lompat&&!tembak&&P.pose==0&&!(TJ.on>0||TJ.t>0)&&maju>0&&w>2.5;
+  const mau=br&&!P.armed&&!lompat&&!tembak&&P.pose==0&&!(TJ.on>0||TJ.t>0)&&maju>0&&w>2.5;
   u.nr=(u.nr||0)+((mau?1:0)-(u.nr||0))*halus(10);if(u.nr<.01)u.nr=0;
-  const q=u.nr;if(q){const c=.5*q,g=Math.sin(LR.ph*2)*.04;
+  const q=u.nr;if(q){const c=.22*q,g=Math.sin(LR.ph*2)*.04;
    u.b.rotation.x+=c;u.b.position.z-=.8*Math.sin(c);u.b.position.y+=.8-.8*Math.cos(c);u.hd.rotation.x-=c*.85;
    u.b.rotation.y*=1-q;u.hd.rotation.y*=1-q;
-   u.lL.rotation.x*=1+.15*q;u.lR.rotation.x*=1+.15*q;
-   if(!P.armed)[[u.aL,u.fL,-1],[u.aR,u.fR,1]].forEach(([a,f,i])=>{a.rotation.x+=(.95+g-a.rotation.x)*q;a.rotation.z+=(i*.28-a.rotation.z)*q;f.rotation.x+=(-.08-f.rotation.x)*q})}}}
+   
+   [[u.aL,u.fL,-1],[u.aR,u.fR,1]].forEach(([a,f,i])=>{a.rotation.x+=(1.1+g-a.rotation.x)*q;a.rotation.z+=(i*.28-a.rotation.z)*q;f.rotation.x+=(-.08-f.rotation.x)*q})}}}
 // ===== senjata kedua digantung di punggung =====
 const _qb=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,.5)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0)));
 function wGet(u,k){u.wc=u.wc||{};return k==0?u.gg:k==1?u.sg:(u.wc[k]||(u.wc[k]=mkWeapon(WL[k-2],u.b)))}

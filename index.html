@@ -7008,7 +7008,7 @@ const NX_BR={name:'Boruto',off:'fxBorutoOff',ls:'fx_boruto',tOn:'Berubah jadi Bo
   for(let t=0;t<ix.length;t+=3){
    const i0=ix[t]*3,i1=ix[t+1]*3,i2=ix[t+2]*3,cx=(P0[i0]+P0[i1]+P0[i2])/3,cy=(P0[i0+1]+P0[i1+1]+P0[i2+1])/3;
    let q=0;
-   if(cy<1.95)q=cx<0?3:4;
+   if(cy<1.95&&!(Math.abs(cx)>.9&&cy>1.4))q=cx<0?3:4;
    else if(Math.abs(cx)>.55&&cy<3.15){const tt=(Math.abs(cx)-SH[0])*AX+(cy-SH[1])*AY;q=(tt>LE?5:1)+(cx<0?0:1)}
    bk[q].push(ix[t],ix[t+1],ix[t+2]);
    if(q==0&&cy>=1.95&&cy<2.3&&Math.abs(cx)<.5)bk[cx<0?3:4].push(ix[t],ix[t+1],ix[t+2])}

@@ -7104,12 +7104,12 @@ FXTF['Boruto']=FXT_NX(NX_BR);FXTF['Boruto'](hero,0);
  const J=['b','hd','aL','aR','fL','fR','lL','lR','knL','knR'];
  function inst(hero){let parts=null;const hid=new Map();
  const kulit=[],awal={};let kiri=-1;
-  /* pegang senjata santai: tangan dihitung dari sendi model ini supaya pas di senjata (menyilang, moncong ke bawah) */
-  function pegang(u,D){const g=u.gm;if(!g||!g.visible||u.aL.quaternion.angleTo(new THREE.Quaternion().fromArray(PG.aL))>.25)return;
-   const V=(x,y,z)=>new THREE.Vector3(x,y,z),Q=new THREE.Quaternion().fromArray(PG.q),t=pgTitik(g),
-    G=V(PG.g[0],PG.g[1],.36),arah=V(0,0,1).applyQuaternion(Q);
-   g.position.copy(t.v).multiplyScalar(pgSkala(g)).applyQuaternion(Q).negate().add(G);
-   [['L',-1,G],['R',1,G.clone().addScaledVector(arah,t.pendek?.08:.27)]].forEach(([n,s,T])=>{
+  /* pegang senjata (santai, bidik, tembak, reload): kedua tangan selalu mengikuti posisi senjata */
+  function pegang(u,D){const g=u.gm;if(!g||!g.visible||vtEa||(mode=='game'&&!P.armed))return;
+   const V=(x,y,z)=>new THREE.Vector3(x,y,z),t=pgTitik(g),ofs=t.v.clone().multiplyScalar(g.scale.x).applyQuaternion(g.quaternion);
+   g.position.z+=Math.max(0,.36-(g.position.z+ofs.z));
+   const G=g.position.clone().add(ofs),arah=V(0,0,1).applyQuaternion(g.quaternion);
+   [['L',-1,G],['R',1,G.clone().addScaledVector(arah,t.pendek?.08:.23)]].forEach(([n,s,T])=>{
     const S=V(s*.255,1.3,.153),E=V(s*.302,1.057,.153),H=V(s*.358,.806,.158),L1=S.distanceTo(E),L2=E.distanceTo(H),
      v=T.clone().sub(S),d=THREE.MathUtils.clamp(v.length(),Math.abs(L1-L2)+.01,L1+L2-.001);v.normalize();
     const k=(L1*L1-L2*L2+d*d)/(2*d),siku=V(s,-.7,-.15);siku.addScaledVector(v,-siku.dot(v)).normalize();
@@ -7120,7 +7120,7 @@ FXTF['Boruto']=FXT_NX(NX_BR);FXTF['Boruto'](hero,0);
     D['a'+n]=D.b.clone().multiply(putar(E.clone().sub(S),E2.clone().sub(S),S,S));
     D['f'+n]=D.b.clone().multiply(putar(H.clone().sub(E),T2.clone().sub(E2),E,E2))})}
   /* tangan kosong (lari, diam, meninju): ayunan lengan berpusat di bahu dan siku model ini */
-  function ayun(u,D){if(u!==hero.userData||P.armed||vtEa)return;
+  function ayun(u,D){if(u!==hero.userData||P.armed||vtEa||(mode!='game'&&u.gm&&u.gm.visible))return;
    const V=(x,y,z)=>new THREE.Vector3(x,y,z),
     putar=(q,dari,jadi)=>new THREE.Matrix4().makeTranslation(jadi.x,jadi.y,jadi.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q)).multiply(new THREE.Matrix4().makeTranslation(-dari.x,-dari.y,-dari.z));
    [['L',-1,u.aL,u.fL],['R',1,u.aR,u.fR]].forEach(([n,s,a,f])=>{
@@ -7188,8 +7188,8 @@ FXTF['Boruto']=FXT_NX(NX_BR);FXTF['Boruto'](hero,0);
    g.applyMatrix4(new THREE.Matrix4().copy(u[n].matrixWorld).invert().multiply(hero.matrixWorld));g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.userData.nk=1;m.userData.hmAdj=1;m.userData.j=n;m.frustumCulled=false;u[n].add(m);if(n!='hd'&&bag[n].w)kulit.push({m,rest:bag[n].v.slice(0,bag[n].w.length),w:bag[n].w});return m});
    const sL=Math.sign(pos('aL').x||-1);J.forEach(n=>u[n]&&(awal[n]=new THREE.Matrix4().multiplyMatrices(inv,u[n].matrixWorld).invert()));kiri=sL;
   J.forEach((n,i)=>u[n]&&u[n].rotation.copy(lama[i]));u.b.position.copy(bp)}
- function sembunyikan(u){const jaga=[u.wc,u.gm,u.st,u.sg,u.gg,u.vtFire].filter(Boolean);
-  (function jalan(o){if(jaga.includes(o))return;if(o.isMesh&&!o.userData.nk&&o.layers.mask!==(1<<31)){hid.set(o,o.layers.mask);o.layers.set(31)}o.children.forEach(jalan)})(hero);
+ function sembunyikan(u){const jaga=[...Object.values(u.wc||{}),u.gm,u.st,u.sg,u.gg,u.vtFire].filter(Boolean);
+  (function jalan(o){if(jaga.includes(o)){o.traverse(c=>{if(hid.has(c)){c.layers.mask=hid.get(c);hid.delete(c)}});return}if(o.isMesh&&!o.userData.nk&&o.layers.mask!==(1<<31)){hid.set(o,o.layers.mask);o.layers.set(31)}o.children.forEach(jalan)})(hero);
   if(parts)parts.forEach(m=>{const j=u[m.userData.j];if(m.parent!==j)j.add(m);for(let q=m;q&&q!==hero;q=q.parent)q.visible=true})}
  function pakai(v){const u=hero.userData;if(v){if(!parts)buat(u);parts.forEach(m=>m.visible=true)}else{if(parts)parts.forEach(m=>m.visible=false);hid.forEach((mk,o)=>o.layers.mask=mk);hid.clear();try{vtApply()}catch(e){}}}
  return{pakai,sembunyikan,lentur}}

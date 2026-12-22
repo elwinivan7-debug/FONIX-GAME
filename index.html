@@ -7102,7 +7102,17 @@ FXTF['Boruto']=FXT_NX(NX_BR);FXTF['Boruto'](hero,0);
  function inst(hero){let parts=null;const hid=new Map();
  const kulit=[],awal={};let kiri=-1;
   /* sambungan lentur: titik di bahu & siku ikut badan dan lengan sekaligus, jadi tidak lepas */
-  function lentur(u){if(!kulit.length)return;hero.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(hero.matrixWorld).invert(),D={};
+  /* Naruto pegang senjata: siku ditekuk sampai telapak benar-benar menempel di gagang (kanan) dan laras (kiri) */
+  const telapak={};
+  function ujung(S){if(telapak[S])return telapak[S];const v=[];kulit.forEach(k=>{for(let i=0;i<k.rest.length/3;i++)if(k.w[i*3+1]>.99&&(k.w[i*3+2]==kiri?'L':'R')==S)v.push(new THREE.Vector3().fromArray(k.rest,i*3))});
+   if(!v.length)return null;v.sort((a,b)=>a.y-b.y);const n=Math.max(1,v.length*.12|0),c=new THREE.Vector3();v.slice(0,n).forEach(x=>c.add(x));return telapak[S]=c.divideScalar(n).applyMatrix4(awal['f'+S])}
+  function pegang(u){const g=u.gm;if(!g||!g.visible||vtEa||u.dA){if(u.nPg){u.nPg=0;[u.aL,u.aR,u.fL,u.fR].forEach(j=>{j.rotation.y=0;j.rotation.z=0})}return}u.nPg=1;hero.updateMatrixWorld(true);
+   const t=pgTitik(g),gagang=g.localToWorld(t.v.clone()),depan=g.localToWorld(t.v.clone().add(new THREE.Vector3(0,0,.26/(g.scale.z||1))));
+   [['R',gagang,1],['L',depan,-1]].forEach(([S,T,sx])=>{const a=u['a'+S],f=u['f'+S],h=ujung(S);if(!h)return;
+    a.rotation.set(-.35,0,.12*Math.sign(a.position.x||sx));f.rotation.set(-1.2,0,0);
+    for(let it=0;it<10;it++)[f,a].forEach(j=>{hero.updateMatrixWorld(true);const o=j.getWorldPosition(new THREE.Vector3()),dari=f.localToWorld(h.clone()).sub(o).normalize(),ke=T.clone().sub(o).normalize(),
+     d=new THREE.Quaternion().setFromUnitVectors(dari,ke),pq=j.parent.getWorldQuaternion(new THREE.Quaternion());j.quaternion.premultiply(pq.clone().invert().multiply(d).multiply(pq))})})}
+  function lentur(u){if(!kulit.length)return;pegang(u);hero.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(hero.matrixWorld).invert(),D={};
    ['b','aL','aR','fL','fR'].forEach(n=>D[n]=new THREE.Matrix4().multiplyMatrices(inv,u[n].matrixWorld).multiply(awal[n]));
    const p=new THREE.Vector3(),a=new THREE.Vector3(),f=new THREE.Vector3(),q=new THREE.Vector3();
    kulit.forEach(k=>{const at=k.m.geometry.attributes.position,L=new THREE.Matrix4().multiplyMatrices(inv,k.m.matrixWorld).invert();

@@ -8612,19 +8612,25 @@ try{
  const loop=function(){if(M.classList.contains('hide'))return;requestAnimationFrame(loop);if(!V)return;
   const b=$('#upV'),w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;if(V.w!=w||V.h!=h){V.w=w;V.h=h;V.R.setSize(w,h,false);V.C.aspect=w/h;V.C.updateProjectionMatrix();V.C.position.x=Math.max(4.2,6/(w/h))}
   V.P.rotation.y=Math.sin(performance.now()/1600)*.35;V.R.render(V.S,V.C)}
- const draw=function(){const punya=wHas(NAMA),lv=punya?BHOLE.lvl():0;
-  $('#upT').textContent=NAMA+' · Lv '+lihat;
-  const L=$('#upL');L.innerHTML='';WL.filter(d=>d[1]=='SG'&&d[4]&&d[4]!='DJ').forEach(d=>{const b=document.createElement('button'),ini=d[0]==NAMA;b.textContent=d[0]+(ini?'':' · segera');b.className=ini?'on':'';b.style.opacity=ini?1:.45;b.disabled=!ini;ini?L.prepend(b):L.append(b)});
-  const N=$('#upN');N.innerHTML='';for(let i=1;i<=7;i++){const b=document.createElement('button');b.innerHTML=i+(i<=lv?'':'<small>🔒</small>');b.className=(i<=lv?'ok ':'')+(i==lihat?'on':'');b.style.marginTop=[0,10,18,22,18,10,0][i-1]+'px';b.onclick=()=>{lihat=i;draw()};N.append(b)}
-  if(G)BHOLE.apply(G,lihat);
-  $('#upI').textContent=ISI[lihat-1];$('#upD').textContent='💎 '+fn(dm);
-  const B=$('#upB');B.disabled=lv>=7||!punya;B.textContent=!punya?'Belum dimiliki':lv>=7?'Level maksimal':'Upgrade ke Lv '+(lv+1)+' · 💎 50.000'}
- $('#upB').onclick=()=>{if(spinning||!wHas(NAMA))return;const lv=BHOLE.lvl();if(lv>=7)return;if(dm<50000){toast('Diamond kurang');return}
-  dm-=50000;const n=lv+1;try{LS.set('fx_bhlv_'+(acc||'_g'),n)}catch(e){}if(acc)saveAcc({bhlv:n});dmu();lihat=n;draw();toast(NAMA+' naik ke Level '+n)};
+ /* daftar Evo yang bisa di-upgrade: tambah Evo baru cukup dengan window.UPG.push({...}) */
+ const UPG=window.UPG=window.UPG||[];
+ UPG.unshift({n:NAMA,max:7,isi:i=>ISI[i-1],lvl:()=>BHOLE.lvl(),cari:o=>o.userData.bh,terap:(o,n)=>BHOLE.apply(o,n),naik:n=>{try{LS.set('fx_bhlv_'+(acc||'_g'),n)}catch(e){}if(acc)saveAcc({bhlv:n})}});
+ let cur=UPG[0];
+ const draw=function(){const punya=wHas(cur.n),lv=punya?cur.lvl():0,max=cur.max;
+  $('#upT').textContent=cur.n+' · Lv '+lihat;
+  const L=$('#upL');L.innerHTML='';UPG.forEach(u=>{const b=document.createElement('button');b.textContent=u.n;b.className=u==cur?'on':'';b.onclick=()=>buka(u);L.append(b)});
+  WL.filter(d=>d[1]=='SG'&&d[4]&&d[4]!='DJ'&&!UPG.some(u=>u.n==d[0])).forEach(d=>{const b=document.createElement('button');b.textContent=d[0]+' · segera';b.style.opacity=.45;b.disabled=true;L.append(b)});
+  const N=$('#upN');N.innerHTML='';for(let i=1;i<=max;i++){const b=document.createElement('button');b.innerHTML=i+(i<=lv?'':'<small>🔒</small>');b.className=(i<=lv?'ok ':'')+(i==lihat?'on':'');b.style.marginTop=Math.round(22*Math.sin(Math.PI*(i-1)/(max-1)))+'px';b.onclick=()=>{lihat=i;draw()};N.append(b)}
+  if(G)cur.terap(G,lihat);
+  $('#upI').textContent=cur.isi(lihat);$('#upD').textContent='💎 '+fn(dm);
+  const B=$('#upB');B.disabled=lv>=max||!punya;B.textContent=!punya?'Belum dimiliki':lv>=max?'Level maksimal':'Upgrade ke Lv '+(lv+1)+' · 💎 50.000'}
+ $('#upB').onclick=()=>{if(spinning||!wHas(cur.n))return;const lv=cur.lvl();if(lv>=cur.max)return;if(dm<50000){toast('Diamond kurang');return}
+  dm-=50000;const n=lv+1;cur.naik(n);dmu();lihat=n;draw();toast(cur.n+' naik ke Level '+n)};
  $('#upX').onclick=()=>{M.classList.add('hide');if(spV)spV.cv.remove();bersih();if(!$('#mSp').classList.contains('hide')&&spKey)spShow(spKey);const g=$('#mGd2');if(!g.classList.contains('hide')){const t=$('#arL .on');if(t)t.click()}};
- upBuka=()=>{M.classList.remove('hide');lihat=wHas(NAMA)?BHOLE.lvl():1;bersih();G=null;
-  try{const m=spModel('w'+wIdx(NAMA));m.traverse(o=>{if(o.userData.bh)G=o});V=spV=spV||spInit();V.P.clear();V.P.add(m);$('#upV').append(V.cv);V.w=0}catch(e){$('#upV').textContent='Pratinjau 3D gagal'}
-  draw();requestAnimationFrame(loop)}}
+ function buka(u){cur=u;lihat=wHas(u.n)?u.lvl():1;bersih();G=null;
+  try{const m=spModel('w'+wIdx(u.n));m.traverse(o=>{if(u.cari(o))G=o});V=spV=spV||spInit();V.P.clear();V.P.add(m);$('#upV').append(V.cv);V.w=0}catch(e){$('#upV').textContent='Pratinjau 3D gagal'}
+  draw()}
+ upBuka=nama=>{M.classList.remove('hide');buka(UPG.find(u=>u.n===nama)||UPG[0]);requestAnimationFrame(loop)}}
 }catch(e){console.warn(e)}
 try{
 {const st=document.createElement('style');st.textContent=`
@@ -9410,17 +9416,9 @@ function aura(n){const g=new T.Group();g.name='awAura';
  g.onBeforeRender=()=>{};g.children.forEach((r,i)=>r.onBeforeRender=()=>{r.rotation.z=performance.now()*.001*(i%2?1.6:-1.2)+i});return g}
 function hias(root,n){root.traverse(o=>{if(!o.userData.aw||o.userData.awLv===n)return;o.userData.awLv=n;const l=o.getObjectByName('awAura');if(l)o.remove(l);o.add(aura(n))})}
 setInterval(()=>{try{const g=hero.userData.gm;if(g&&wHas(N))hias(g,lvl())}catch(e){}},300);
-/* layar upgrade */
-const M=document.createElement('div');M.className='modal hide';M.style.zIndex=31;
-M.innerHTML='<div class="panel" style="text-align:center"><header><h2>Upgrade AWM</h2><button class="gh" id="awX">Kembali</button></header><h3 id="awT"></h3><div id="awN" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap"></div><p class="note" id="awI"></p><button class="btn" id="awB"></button></div>';
-document.body.append(M);const q=i=>M.querySelector('#'+i);
-function draw(){const n=lvl();q('awT').textContent=N+' · Lv '+n+'/'+MAX;q('awN').innerHTML='';
- for(let i=1;i<=MAX;i++){const b=document.createElement('span');b.textContent=i;b.style.cssText='width:30px;height:30px;line-height:30px;border-radius:50%;border:2px solid '+(i==MAX?'#ffb02e':'#ffffff33')+';background:'+(i<=n?'#7a3fd0':'transparent');q('awN').append(b)}
- q('awI').textContent='Tiap level menambah cincin energi pada AWM. Lv 8: emote Gelap AWM. Diamond: '+fn(dm);
- const B=q('awB');B.disabled=n>=MAX;B.textContent=n>=MAX?'Level maksimal':'Upgrade ke Lv '+(n+1)+' · '+fn(HARGA)+' diamond'}
-q('awB').onclick=()=>{const n=lvl();if(n>=MAX||!wHas(N))return;if(dm<HARGA)return toast('Diamond kurang, Top Up dulu');dm-=HARGA;try{LS.set('fx_awlv_'+(acc||'_g'),n+1)}catch(e){}if(acc)saveAcc({awlv:n+1});dmu();draw();toast('AWM naik ke Level '+(n+1));beri()};
-q('awX').onclick=()=>M.classList.add('hide');
-awBuka=()=>{if(!wHas(N))return;M.classList.remove('hide');draw();beri()};
+/* AWM masuk layar Upgrade yang sama dengan SG */
+(window.UPG=window.UPG||[]).push({n:N,max:MAX,isi:i=>i==MAX?'Hadiah: emote Gelap AWM':i==1?'Bentuk dasar':'Cincin energi ke-'+(i-1),lvl,cari:o=>o.userData.aw,terap:hias,naik:n=>{try{LS.set('fx_awlv_'+(acc||'_g'),n)}catch(e){}if(acc)saveAcc({awlv:n});beri()}});
+awBuka=()=>{if(!wHas(N))return;upBuka(N);beri()};
 /* emote */
 let F=null;
 function buat(){const g=new T.Group(),add=(o,x,y,z)=>{o.position.set(x,y,z);g.add(o);return o};

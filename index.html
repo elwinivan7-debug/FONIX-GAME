@@ -4777,7 +4777,7 @@ try{R.compile(S,C)}catch(e){}requestAnimationFrame(fxGameLoop);
 ,{h:[50,17],t:[[50,29],[50,57]],a:[[[50,31],[66,40],[78,48]],[[50,31],[34,42],[22,50]]],l:[[[50,57],[40,74],[34,92]],[[50,57],[60,74],[66,92]]],x:'<circle cx="84" cy="50" r="7" fill="#fff"/>'+ln('M78 40l-4-8')+ln('M90 40l4-8')}
  ];
  const P2=a=>a.map(q=>q.join(',')).join(' ');
- function silIn(i){const p=POSE[i];let s='<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">';
+ function silIn(i){const p=POSE[i]||POSE[0];let s='<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">';
   p.l.concat(p.a).forEach((q,j)=>{s+='<polyline stroke-width="'+(j<2?9:7)+'" points="'+P2(q)+'"/>'});
   return s+'<polyline stroke-width="14" points="'+P2(p.t)+'"/></g><circle cx="'+p.h[0]+'" cy="'+p.h[1]+'" r="9" fill="#fff"/>'+p.x}
  const sil=(i,z)=>'<svg viewBox="0 0 100 100" width="'+z+'" height="'+z+'" style="vertical-align:middle">'+silIn(i)+'</svg>';
@@ -4839,8 +4839,8 @@ try{R.compile(S,C)}catch(e){}requestAnimationFrame(fxGameLoop);
  vtEUi=function(){
   const E=$('#vtE');
   let h=wheelSvg(vsel)+'<div class="ewPh"><b>Slot '+(vsel+1)+': pilih emote</b><button class="gh" id="vwK">Kosongkan</button></div><div class="ewG">';
-  VE.forEach((v,k)=>{if(window.sembunyi(k))return;const sl=LO.indexOf(k),tb=TB[TI[k]];
-   h+='<div class="ewC'+(LO[vsel]==k?' cur':'')+'" data-e="'+k+'" style="--bar:'+tb[0]+';--glow:'+tb[1]+'">'+(sl>=0?'<b>'+(sl+1)+'</b>':'')+sil(k,64)+'<span>'+v[0]+'</span>'+(EMP[k]&&!emoHas(k)?'<span style="color:#ffb02e;bottom:21px">'+(k==33?'SPIN':k==34?'LELANG':fn(EMP[k])+' DM')+'</span>':((k>=15&&k<=18)&&!(VT.own.emo||[]).includes(k)?'<span style="color:#ffb02e;bottom:21px">Event Spin</span>':''))+'<i></i></div>'});
+  VE.forEach((v,k)=>{if(window.sembunyi(k))return;const sl=LO.indexOf(k),tb=TB[TI[k]||'p'];
+   h+='<div class="ewC'+(LO[vsel]==k?' cur':'')+'" data-e="'+k+'" style="--bar:'+tb[0]+';--glow:'+tb[1]+'">'+(sl>=0?'<b>'+(sl+1)+'</b>':'')+sil(k,64)+'<span>'+v[0]+'</span>'+(EMP[k]&&!emoHas(k)?'<span style="color:#ffb02e;bottom:21px">'+(v[0]=='Gelap AWM'?'AWM Lv 8':k==33?'SPIN':k==34?'LELANG':fn(EMP[k])+' DM')+'</span>':((k>=15&&k<=18)&&!(VT.own.emo||[]).includes(k)?'<span style="color:#ffb02e;bottom:21px">Event Spin</span>':''))+'<i></i></div>'});
   E.innerHTML=h+'</div>';
   $('#vtEm').innerHTML=VE[VT.emo][1]+' Emote';
  };

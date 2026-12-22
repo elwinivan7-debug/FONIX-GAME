@@ -3014,35 +3014,42 @@ function spInit(){const cv=document.createElement('canvas'),R=new THREE.WebGLRen
 function spLoop(t){const v=spV;if(!v||$('#mSp').classList.contains('hide')||!v.cv.isConnected){if(v)v.on=0;return}requestAnimationFrame(spLoop);
  const W=v.cv.parentNode.clientWidth,H=v.cv.parentNode.clientHeight;if(v.w!=W||v.h!=H){v.w=W;v.h=H;v.R.setSize(W,H,false);v.C.aspect=W/H;v.C.updateProjectionMatrix();v.C.position.x=Math.max(4.2,6/(W/H))}
  v.P.rotation.y=v.yaw+(v.drag==null?Math.sin(t/1400)*.45:0);try{v.R.render(v.S,v.C)}catch(x){v.P.clear();v.on=0;v.cv.remove();$('#spC').textContent='';$('#spN').textContent='3D gagal: '+x.message}}
+EVT.push({n:'Topi & Topeng',s:'Topi',vh:1,d:'Topi dan topeng hanya dari event ini.',c:50000,p1:50000,p10:450000,w:[100,0,0,0,0],pool:[0],feat:[]});
+function spinVt(n,e,c){const left=vtAll().filter(x=>!vtOwn(x.k,x.i));if(!left.length)return toast('Semua topi dan topeng sudah kamu miliki');const m=Math.min(n,left.length),cost=Math.min(c,m*e.c);if(dm<cost)return toast('Diamond kurang, Top Up dulu');dm-=cost;
+ const out=[];for(let j=0;j<m;j++){const x=left.splice(Math.floor(Math.random()*left.length),1)[0];VT.own[x.k].push(x.i);out.push(x)}
+ dmu();vtSave();spUi();const key='v'+out[0].k+':'+out[0].i;spHl(key);spShow(key);$('#spR').textContent='DAPAT: '+out.map(x=>x.it[0]).join(', ');$('#spL').innerHTML='';toast('Cek di Vault untuk memakainya')}
 function spShow(key){spKey=String(key);if($('#mSp').classList.contains('hide'))return;const box=$('#spC');let name,sub,col,flat;
- if(spKey[0]=='e'){const nm=EVT[spE].emo[+spKey.slice(1)],m=spEm(nm);name=nm;col='#ffb02e';sub='Emote Transformasi'+(m.own?' · sudah dimiliki':'');flat=m.ic}
+ if(spKey[0]=='v'){const [k,i]=spKey.slice(1).split(':'),it=VI[k][+i];name=it[0];col=VR[it[2]];sub=VRN[it[2]]+(vtOwn(k,+i)?' · sudah dimiliki':'');flat=vtIcon(k,it)}
+ else if(spKey[0]=='e'){const nm=EVT[spE].emo[+spKey.slice(1)],m=spEm(nm);name=nm;col='#ffb02e';sub='Emote Transformasi'+(m.own?' · sudah dimiliki':'');flat=m.ic}
  else if(spKey[0]=='w'){const d=WL[+spKey.slice(1)-2];name=d[0];col='#ff3d5a';sub='Senjata Gudang'+(wHas(d[0])?' · sudah dimiliki':'');flat=wIcon(+spKey.slice(1))}
  else{const i=+spKey;name=EV[i][0];col=RC[rk(i)];sub=RN[rk(i)]+(ev.includes(i)?' · sudah dimiliki':'');flat=spIc(i)}
  $('#spP').style.setProperty('--pc',col+'66');$('#spN').innerHTML=`${name}<small style="color:${col}">${sub}</small>`;
- try{const h=spKey[0]=='e'?(window.spEmoModel?window.spEmoModel(name):null):spModel(spKey);if(!h)throw 0;spV=spV||spInit();spV.P.clear();spV.P.add(h);spV.yaw=0;if(!spV.cv.isConnected){box.innerHTML='';box.append(spV.cv);spV.w=0}if(!spV.on){spV.on=1;requestAnimationFrame(spLoop)}}
+ try{const h=spKey[0]=='v'?null:spKey[0]=='e'?(window.spEmoModel?window.spEmoModel(name):null):spModel(spKey);if(!h)throw 0;spV=spV||spInit();spV.P.clear();spV.P.add(h);spV.yaw=0;if(!spV.cv.isConnected){box.innerHTML='';box.append(spV.cv);spV.w=0}if(!spV.on){spV.on=1;requestAnimationFrame(spLoop)}}
  catch(x){if(x)console.warn(x);box.innerHTML=spKey[0]=='e'?flat:`<div style="width:85%;height:60%">${flat}</div>`}}
 function spUi(){const e=EVT[spE],g=$('#spEv'),top=g.scrollTop,left=g.scrollLeft;g.innerHTML='';
  const BG=['#3b4a63','#0b6f8f','#5a22a8','#b86a00','#a3122c'];
- EVT.forEach((x,i)=>{const b=document.createElement('button'),f=x.feat[0],r=x.emo||x.wl?4:Math.max(...x.pool.map(rk));
+ EVT.forEach((x,i)=>{const b=document.createElement('button'),f=x.feat[0],r=x.emo||x.wl||x.vh?4:Math.max(...x.pool.map(rk));
   b.style.background=`linear-gradient(110deg,${BG[r]},#10151f)`;if(i==spE)b.className='sel';
-  b.innerHTML=`<em style="color:${RC[r]}">${RN[r]}</em>${x.no||i+1}. ${x.s}<i>${x.wl?'&#128299;':x.emo?spEm(x.emo[0]).ic:spIc(f)}</i>`;
+  b.innerHTML=`<em style="color:${RC[r]}">${RN[r]}</em>${x.no||i+1}. ${x.s}<i>${x.vh?'&#127913;':x.wl?'&#128299;':x.emo?spEm(x.emo[0]).ic:spIc(f)}</i>`;
   b.onclick=()=>{if(spinning)return;spE=i;$('#spR').textContent='Tekan Putar';$('#spR').style.color='';$('#spL').innerHTML='';spUi()};g.append(b)});
  g.scrollTop=top;g.scrollLeft=left;
- $('#spT').textContent=e.n;const S0=$('#spS');S0.innerHTML='';S0.classList.toggle('gr',!!e.wl);
+ $('#spT').textContent=e.n;const S0=$('#spS');S0.innerHTML='';S0.classList.toggle('gr',!!e.wl||!!e.vh);
  const tile=(key,name,icon,col,own,x,y,w,ft)=>{const t=document.createElement('button');t.className='hx'+(ft?' ft':'')+(own?' own':'');t.dataset.i=key;t.title=name;
   t.style.cssText=`left:${x}%;top:${y}%;width:${w}%;--rc:${col}`;t.innerHTML=`<u></u><s>${icon}</s><small>${name}</small>`;
   t.onclick=()=>{if(spinning)return;spHl(key);spShow(key)};S0.append(t)};
  if(e.wl)wlAll().forEach(({d,k})=>tile('w'+k,d[0],wIcon(k),'#ff3d5a',wHas(d[0]),0,0,0,1));
+ if(e.vh)vtAll().forEach(({k,i,it})=>tile('v'+k+':'+i,it[0],vtIcon(k,it),VR[it[2]],vtOwn(k,i),0,0,0,1));
  const item=(i,x,y,w,ft)=>tile(i,EV[i][0],spIc(i),RC[rk(i)],ev.includes(i),x,y,w,ft);
- const emo=e.emo||[],feat=emo.length?[]:e.feat.slice(0,2),ring=e.wl?[]:e.pool.filter(i=>!feat.includes(i)).sort((a,b)=>rk(b)-rk(a)),n=ring.length,w=n>10?17:19;
+ const emo=e.emo||[],feat=emo.length?[]:e.feat.slice(0,2),ring=e.wl||e.vh?[]:e.pool.filter(i=>!feat.includes(i)).sort((a,b)=>rk(b)-rk(a)),n=ring.length,w=n>10?17:19;
  ring.forEach((i,k)=>{const a=-Math.PI/2+2*Math.PI*k/n;item(i,50+41.5*Math.cos(a),50+40.5*Math.sin(a),w)});
  if(emo.length){const P=emo.length==1?[[50,50,36]]:[[37,37,24],[63,37,24],[37,63,24],[63,63,24]];
   emo.forEach((nm,k)=>{const m=spEm(nm),p=P[k];tile('e'+k,nm,m.ic,'#ffb02e',m.own,p[0],p[1],p[2],1)})}
  else feat.forEach((i,k)=>item(i,50,feat.length>1?(k?64:36):50,feat.length>1?31:38,1));
- spShow(e.wl?'w'+wlAll()[0].k:emo.length?'e0':feat[0]);
+ spShow(e.vh?'v'+vtAll()[0].k+':'+vtAll()[0].i:e.wl?'w'+wlAll()[0].k:emo.length?'e0':feat[0]);
  const tot=e.w.reduce((a,b)=>a+b,0),rt=e.w.map((q,r)=>q?`<span style="color:${RC[r]}">${RN[r]} ${Math.round(q/tot*100)}%</span>`:'').filter(Boolean).join(' · ');
  $('#spInfo').innerHTML=`<div style="color:var(--amb);font-weight:700">Jaminan: ${Math.max(0,(e.pity||90)-(pty[spE]||0))} putaran lagi pasti dapat ${e.emo?'Emote Transformasi yang belum kamu miliki':e.pt2?'SG hadiah utama yang belum kamu miliki':(EV[e.feat[0]]||[''])[0]}</div><div style="margin:5px 0">Peluang: ${rt}</div><div style="opacity:.75">${e.d} Putar 10x dijamin minimal 1 Epik. Duplikat tidak dikembalikan diamond.</div>`;
  if(e.wl)$('#spInfo').innerHTML=`<div style="color:var(--amb);font-weight:700">Jaminan: ${Math.max(0,e.pity-(pty[spE]||0))} putaran lagi pasti dapat 1 senjata Gudang baru</div><div style="margin:5px 0">Peluang senjata Gudang: ${WP}% tiap putaran. Selain itu dapat skin biasa (${rt}).</div><div style="opacity:.75">Senjata yang sudah dimiliki tidak keluar lagi. Skin duplikat tidak dikembalikan diamond.</div>`;
+ if(e.vh)$('#spInfo').innerHTML='<div style="color:var(--amb);font-weight:700">Setiap putaran pasti dapat 1 topi atau topeng baru</div><div style="opacity:.75">'+e.d+'</div>';
  const lb=n=>n>=1e12?(n/1e12).toLocaleString('id-ID')+' triliun':n>=1e9?(n/1e9).toLocaleString('id-ID')+' miliar':n.toLocaleString('id-ID');
  $('#sp1').innerHTML=`1 SPIN<small>&#128142; ${lb(e.p1||e.c)}</small>`;$('#sp10').innerHTML=`10 SPIN<small>&#128142; ${lb(e.p10||e.c*9)}</small>`}
 const hx=n=>'#'+n.toString(16).padStart(6,'0');
@@ -3051,7 +3058,7 @@ function evUi(){const mk=(G,list)=>{G.innerHTML='';list.forEach(i=>{const e=EV[i
  b.onclick=()=>{if(lv&&!own){if((dm||0)<50000){toast('Diamond kurang, Top Up dulu (butuh 50.000)');return}dm-=50000;ev.push(i);dmu();saveAcc({ev});evUi();try{DJL.sync()}catch(x){}toast('Dibeli: '+e[0]);return}if(isW(i)){weapon(WL.findIndex(d=>d[0]==e[6])+2);evUi();toast('Dipakai: '+e[6]);return}if(isG(i)){gls=i;saveAcc({gls:i});evUi();toast('Skin Gloo dipakai: '+e[0])}else if(isR(i)){applyRf(i);saveAcc({evr:i});weapon(0);evUi();toast('Skin senapan dipakai: '+e[0])}else{applyEvo(i);saveAcc({evs:i});weapon(1);evUi();toast('Evo dipakai: '+e[0])}};G.append(b)})};
  const all=EV.map((_,i)=>i);mk($('#evG'),all.filter(i=>!isR(i)&&!isG(i)&&!isW(i)));mk($('#evR'),all.filter(isR));mk($('#evW'),all.filter(isW));mk($('#evGl'),all.filter(isG));if($('#spInfo'))spUi();try{DJL.sync()}catch(e){}}
 function roll(){let r=Math.random()*100;for(let i=0;i<EW.length;i++){if((r-=EW[i])<0)return i}return 0}
-function spin(n){const e=EVT[spE],c=n==10?(e.p10||e.c*9):(e.p1||e.c);if(spinning)return;if(e.wl)return spinWl(n,e,c);if(e.aw&&ev.includes(e.feat[0]))return toast('AWM Lubang Hitam sudah kamu miliki');if(e.emo&&e.emo.every(nm=>{const x=VE.findIndex(v=>v[0]==nm);return x<0||((VT.own&&VT.own.emo)||[]).includes(x)}))return toast('Semua Emote Transformasi sudah kamu miliki');if(dm<c)return toast('Diamond kurang, Top Up dulu');spinning=1;dm-=c;const out=[],nw=[],emoWon=[];let back=0;
+function spin(n){const e=EVT[spE],c=n==10?(e.p10||e.c*9):(e.p1||e.c);if(spinning)return;if(e.vh)return spinVt(n,e,c);if(e.wl)return spinWl(n,e,c);if(e.aw&&ev.includes(e.feat[0]))return toast('AWM Lubang Hitam sudah kamu miliki');if(e.emo&&e.emo.every(nm=>{const x=VE.findIndex(v=>v[0]==nm);return x<0||((VT.own&&VT.own.emo)||[]).includes(x)}))return toast('Semua Emote Transformasi sudah kamu miliki');if(dm<c)return toast('Diamond kurang, Top Up dulu');spinning=1;dm-=c;const out=[],nw=[],emoWon=[];let back=0;
  for(let i=0;i<n;i++)out.push(rollEv(e,0));
  if(n==10&&!out.some(k=>rk(k)>=2))out[9]=rollEv(e,2);
  if(e.emo){const PT=e.pity||400;let q=pty[spE]||0;for(let i=0;i<n;i++){q++;if(q>=PT){const x=e.emo.map(nm=>VE.findIndex(v=>v[0]==nm)).find(k=>k>=0&&!((VT.own&&VT.own.emo)||[]).includes(k));if(x!=null){VT.own.emo=(VT.own.emo||[]).concat(x);emoWon.push(VE[x][0]);try{vtSave()}catch(z){}}q=0}}pty[spE]=q}else{const F=(e.pt2&&e.feat.find(k=>!ev.includes(k)))||e.feat[0],PT=e.pity||90;let q=pty[spE]||0;for(let i=0;i<n;i++){q++;if(e.feat.includes(out[i]))q=0;else if(q>=PT){out[i]=F;q=0}}pty[spE]=q}
@@ -4580,15 +4587,8 @@ function vtEUi(){const E=$('#vtE');E.innerHTML='';VE.forEach((e,i)=>{if(window.s
 $('#vtEm').onclick=()=>{vtEUi();$('#vtE').classList.toggle('hide')};
 
 addEventListener('keydown',e=>{if(e.code=='KeyE'&&mode=='game'&&!e.repeat&&!edit&&!document.querySelector('.modal:not(.hide)'))vtEmo(VT.emo)});
-const VT_SPIN=50000;let _vs=null;
 function vtSpinOnly(k){return k=='hat'||k=='mask'}
-function vtSpinBtn(k,A){let b=document.getElementById('vtSpin');
- if(!b){b=document.createElement('button');b.id='vtSpin';b.className='btn';A.parentNode.insertBefore(b,A)}
- const left=vtSpinOnly(k)?VI[k].map((x,i)=>i).filter(i=>!vtOwn(k,i)):[];b.style.display=left.length?'':'none';
- b.textContent='Spin '+(k=='hat'?'Topi':'Topeng')+' '+fn(VT_SPIN);
- b.onclick=()=>{if((dm||0)<VT_SPIN)return toast('Diamond kurang, Top Up dulu');
-  if(!_vs||_vs.k!=k||Date.now()-_vs.t>6000){_vs={k,t:Date.now()};return toast('Ketuk lagi untuk spin seharga '+fn(VT_SPIN)+' diamond')}
-  _vs=null;const i=left[Math.floor(Math.random()*left.length)];dm-=VT_SPIN;dmu();VT.own[k].push(i);VT.eq[k]=i;PV={};vtSave();vtApply();vtUi();toast('DAPAT: '+VI[k][i][0])}}
+function vtAll(){return ['hat','mask'].flatMap(k=>VI[k].map((it,i)=>({k,i,it})).filter(x=>x.it[1]>0))}
 function vtUi(){const k=VK,L=VI[k],G=$('#vtG'),T=$('#vtT');T.innerHTML='';
  VC.forEach(([c,n])=>{const b=document.createElement('button');b.textContent=n;if(c==k)b.classList.add('sel');b.onclick=()=>{VK=c;PV={};vtApply();vtUi()};T.append(b)});
  G.innerHTML='';const cur=PV[k]!=null?PV[k]:VT.eq[k];
@@ -4598,7 +4598,6 @@ function vtUi(){const k=VK,L=VI[k],G=$('#vtG'),T=$('#vtT');T.innerHTML='';
  $('#vtN').innerHTML='Dimiliki '+L.filter((x,i)=>vtOwn(k,i)).length+'/'+L.length+' · <i class="dg" style="width:10px;height:11px"></i> '+fn(dm);
  const it=L[cur],own=vtOwn(k,cur),eq=VT.eq[k]==cur,rem=(k=='hat'||k=='mask'||k=='shoes'||k=='bag')&&cur>0,A=$('#vtAct');
  $('#vtNm').textContent=it[0];$('#vtSb').textContent=VRN[it[2]]+(own?' · dimiliki':' · '+fn(it[1])+' diamond');
- vtSpinBtn(k,A);
  A.disabled=false;
  if(eq){A.textContent=rem?'Lepas':'Dipakai';A.className='gh';A.disabled=!rem}else if(own){A.textContent='Pakai';A.className='btn'}else{A.textContent='Beli';A.className='btn'}
  A.onclick=()=>{

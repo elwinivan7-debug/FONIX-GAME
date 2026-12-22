@@ -631,9 +631,10 @@ const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI
 const ad=(a,b)=>{let d=b-a;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;return d};
 try{(function(){const L=THREE.MeshLambertMaterial;THREE.MeshStandardMaterial=function(p){if(p){p=Object.assign({},p);delete p.roughness;delete p.metalness;delete p.flatShading}return new L(p)}})()}catch(e){}
 const LOW=matchMedia('(pointer:coarse)').matches||innerWidth<900;let FQ=LOW?'r':'t';try{const m=location.hash.match(/q=([rst])/);FQ=m?m[1]:'r'}catch(e){}
-const QS={r:{p:2,sh:0,ev:99,nd:45,gr:0},s:{p:1.75,sh:1,ev:4,nd:65,gr:1},t:{p:LOW?2:2.5,sh:1,ev:LOW?3:1,nd:LOW?75:95,gr:1}},QC=QS[FQ]||QS.t;
+const QS={r:{p:2,sh:0,ev:99,nd:45,gr:0},s:{p:1.75,sh:1,ev:4,nd:65,gr:1},t:{p:LOW?2:2.5,sh:1,ev:LOW?3:1,nd:LOW?75:95,gr:1}};const GS=(()=>{try{return JSON.parse(localStorage.getItem('fx_g'))}catch(e){return null}})();if(GS)FQ=GS.q=='s'?'s':'r';
+const CAP=!!GS&&!GS.fps,QC=GS?{...QS[FQ],sh:GS.sh?1:0,ev:GS.sh?4:99}:QS[FQ]||QS.t;
 let PRT=Math.min(devicePixelRatio||1,QC.p);const PRMAX=PRT,PRMIN=Math.min(PRMAX,LOW?1.6:1.5);let shEvery=QC.ev,upN=0,NPD=QC.nd;
-const R=new THREE.WebGLRenderer({alpha:true,antialias:(devicePixelRatio||1)<2||QC.p<2,powerPreference:'high-performance'});R.setPixelRatio(PRT);
+const R=new THREE.WebGLRenderer({alpha:true,antialias:GS?!!GS.aa:(devicePixelRatio||1)<2||QC.p<2,powerPreference:'high-performance'});R.setPixelRatio(PRT);
 R.shadowMap.enabled=!!QC.sh;R.shadowMap.type=LOW?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
 document.body.prepend(R.domElement);
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(62,1,.1,500);
@@ -3885,10 +3886,11 @@ function fxGameLoop(now){requestAnimationFrame(fxGameLoop);
  // pacing rata: layar 100Hz+ dirender tiap frame ke-2 (bukan acak) supaya tidak patah-patah
  const rd=now-rawL;rawL=now;if(vN<90){if(rd>3&&rd<40){vS+=rd;vN++}if(vN==90){const v=vS/vN;skipN=v<13?Math.max(2,Math.round(16.67/v)):1}}
  if(skipN>1){if(++skC<skipN)return;skC=0}
+ if(CAP&&now-last<31)return;
  const el=now-last;last=now;const dt=Math.min(el/1000,.05);T+=dt;
  // resolusi dinamis: turun sedikit kalau berat, naik lagi kalau ringan (tidak pernah di bawah PRMIN = tetap tajam)
  if(el<250){fpsA+=el/1000;fpsN++}
- if(fpsA>1.2){const f=fpsN/fpsA;fpsA=fpsN=0;const tgt=skipN>1?Math.min(60,1000/((vS/Math.max(vN,1))*skipN)):Math.min(60,1000/Math.max(vS/Math.max(vN,1),8));
+ if(fpsA>1.2&&!(GS&&GS.as===0)){const f=fpsN/fpsA;fpsA=fpsN=0;const tgt=CAP?30:skipN>1?Math.min(60,1000/((vS/Math.max(vN,1))*skipN)):Math.min(60,1000/Math.max(vS/Math.max(vN,1),8));
   if(f<tgt*.88){hiW=0;if(PRT>PRMIN+.01){PRT=Math.max(PRMIN,PRT-.25);rs()}else{shEvery=QC.ev+1;NPD=QC.nd-15;if(skipN==2&&(window.__lw=(window.__lw||0)+1)>=2)skipN=3}}
   else if(f>tgt*.96){if(++hiW>=3){hiW=0;if(PRT<PRMAX-.01){PRT=Math.min(PRMAX,PRT+.25);rs()}else{shEvery=QC.ev;NPD=QC.nd}}}else hiW=0}
  R.shadowMap.needsUpdate=(fc++%shEvery)==0;lobbyBg();try{update(dt)}catch(e){fxBug('update',e)}scopeRender()}
@@ -7802,8 +7804,24 @@ act('#bM',()=>{if(!BR||P.dead||mode!='game')return;const t=performance.now();if(
  if(on)so.emit('heal');else{P.hp=Math.min(PM(),P.hp+40);hurtUi();toast('+40 darah');medUi()}});
 so.on('med',d=>{med=d.n;medUi();toast('+40 darah')});
 const qn={r:'Ringan',s:'Seimbang',t:'Tajam'},qb=document.createElement('button');qb.className='gh';qb.textContent='Kualitas: '+qn[FQ];E('#menu').appendChild(qb);
-qb.onclick=()=>{const n={r:'s',s:'t',t:'r'}[FQ]||'r';try{localStorage.setItem('fx_q',n)}catch(e){}location.hash='q='+n;location.reload()};
+qb.onclick=()=>{try{localStorage.removeItem('fx_g')}catch(e){}const n={r:'s',s:'t',t:'r'}[FQ]||'r';try{localStorage.setItem('fx_q',n)}catch(e){}location.hash='q='+n;location.reload()};
 E('#onX').onclick=()=>show('#mOn',0);
+/* ===== Pengaturan Grafis (di halaman Atur) ===== */
+(()=>{const p=document.querySelector('#mSet .panel');if(!p)return;
+ const g=Object.assign({q:FQ=='r'?'r':'s',fps:1,as:1,sh:QC.sh?1:0,aa:R.getContextAttributes().antialias?1:0},GS||{}),kotak=document.createElement('div');
+ const baris=(judul,isi)=>{const d=document.createElement('div');d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0';
+  const l=document.createElement('b');l.textContent=judul;l.style.cssText='flex:1;min-width:110px';d.appendChild(l);
+  isi.forEach(([teks,aktif,aksi])=>{const b=document.createElement('button');b.className='gh';b.textContent=teks;if(aktif)b.style.cssText='background:#ffb02e;color:#111';b.onclick=()=>{aksi();gambar()};d.appendChild(b)});kotak.appendChild(d)};
+ const pilih=(k,v,teks)=>[teks,g[k]===v,()=>g[k]=v],preset=(teks,o)=>[teks,Object.keys(o).every(k=>g[k]===o[k]),()=>Object.assign(g,o)];
+ function gambar(){kotak.innerHTML='<h3 style="margin:14px 0 4px">Pengaturan Grafis</h3>';
+  baris('RAM HP',[preset('2GB',{q:'r',fps:0,as:0,sh:0,aa:0}),preset('3-4GB',{q:'r',fps:1,as:0,sh:0,aa:0}),preset('4GB+',{q:'s',fps:1,as:0,sh:0,aa:0})]);
+  baris('Kualitas',[pilih('q','r','Halus'),pilih('q','s','Standar')]);
+  baris('FPS',[pilih('fps',0,'Normal (30)'),pilih('fps',1,'Tinggi')]);
+  baris('Auto Scale',[pilih('as',0,'Mati'),pilih('as',1,'Nyala')]);
+  baris('Bayangan',[pilih('sh',0,'Mati'),pilih('sh',1,'Nyala')]);
+  baris('Anti-aliasing',[pilih('aa',0,'Mati'),pilih('aa',1,'Nyala')]);
+  baris('',[['Terapkan (muat ulang)',true,()=>{try{localStorage.setItem('fx_g',JSON.stringify(g));location.reload()}catch(e){toast('Pengaturan tidak bisa disimpan')}}]])}
+ gambar();p.appendChild(kotak)})();
 const reg=f=>{ak[++an]=f;return an};
 const RC=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
 // TURN milik sendiri (disarankan untuk data seluler). Kosong = pakai server ICE bawaan PeerJS.

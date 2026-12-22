@@ -1768,6 +1768,7 @@ const DJ=(()=>{
   gate(){if(!isOn())return true;smg();if(rl)return false;if(gA()<=0){reload();return false}return true},
   fired(m,d){if(!isOn())return;smg();sA(Math.max(0,gA()-1));kick=isMP()?.3:1;pumpT=isMP()?1:0;upd();try{boom(m,d)}catch(e){}if(gA()<=0)setTimeout(reload,500)}}
 })();
+function spinOnly(d){return !!d&&!!d[4]&&d[0]!='SG Pahlawan Terkuat'}
 function wHas(n){if(['AK-47','MP40','M1887','Kar98k','USP','SG Pahlawan Terkuat'].includes(n)||(wown||[]).includes(n))return true;const i=EV.findIndex(x=>x[6]===n);return i>=0&&ev.includes(i)}
 const DJL={own(k){return DJL.real(k)},real(k){const d=WL[k-2];if(!d)return true;if(d[4]!='DJ')return wHas(d[0]);const i=EV.findIndex(x=>x[6]===d[0]);return i<0||ev.includes(i)||d[0]=='SG Pahlawan Terkuat'},
  sync(){let l=false;try{l=mode=='lobby'}catch(e){}document.querySelectorAll('#wp button').forEach(b=>{const w=!DJL.own(+b.dataset.k),d=w&&!l;b.disabled=d;b.style.opacity=w?(l?'.6':'.4'):''})}};
@@ -2511,7 +2512,7 @@ const AWMX=(()=>{
   return `<svg viewBox="150 180 1010 350" style="width:100%;height:100%;display:block;filter:drop-shadow(0 0 3px rgba(190,170,255,.95))" aria-hidden="true"><ellipse cx="640" cy="400" rx="330" ry="80" fill="#c8b8ff" fill-opacity=".16"/><polygon points="330,365 420,330 520,325 620,350 690,385 640,432 520,452 430,442 330,402" fill="#0a0a10" stroke="#d8dbe8" stroke-opacity=".6" stroke-width="3"/>${SP.map(q=>P(q[0],q[1],q[2],q[3],q[4],q[5])).join('')}<polygon points="610,372 1130,515 615,432" fill="#0a0a10" stroke="#e4e6f0" stroke-width="4" stroke-linejoin="round"/><polygon points="1000,481 1130,515 1030,489" fill="#fff"/><circle cx="570" cy="400" r="58" fill="#000" stroke="#fff" stroke-width="13"/><circle cx="570" cy="400" r="36" fill="#000"/></svg>`}
  SKI['AWM Lubang Hitam']=icon();
  return{build,icon}})();
-function weapon(k){{const _d=WL[k-2];if(_d&&_d[4]=='AW'&&!DJL.own(k)){toast('Menangkan dulu di Spin Evo (event AWM Lubang Hitam)');return}if(_d&&_d[4]!='DJ'&&!DJL.own(k)){toast('Beli dulu di Toko Senjata');return}}if(!DJL.own(k)){toast(WL[k-2]&&(WL[k-2][5]=='LV'||WL[k-2][5]=='HR'||WL[k-2][5]=='NG'||WL[k-2][5]=='BL'||WL[k-2][5]=='PT'||WL[k-2][5]=='SV'||WL[k-2][5]=='MR'||WL[k-2][5]=='MP'||WL[k-2][5]=='CL'||WL[k-2][5]=='SU')?'Beli dulu di Spin Evo > Koleksi SG Spesial (50.000 diamond)':'Menangkan dulu di Spin Evo (event 14)');return}wp=k;const u=hero.userData;u.gg.visible=u.sg.visible=false;u.wc=u.wc||{};for(const q in u.wc)u.wc[q].visible=false;let g;if(k==0)g=u.gg;else if(k==1)g=u.sg;else g=u.wc[k]||(u.wc[k]=mkWeapon(WL[k-2],u.b));
+function weapon(k){{const _d=WL[k-2];if(spinOnly(_d)&&!DJL.own(k)){toast('Menangkan dulu di Spin');return}if(_d&&_d[4]=='AW'&&!DJL.own(k)){toast('Menangkan dulu di Spin Evo (event AWM Lubang Hitam)');return}if(_d&&_d[4]!='DJ'&&!DJL.own(k)){toast('Beli dulu di Toko Senjata');return}}if(!DJL.own(k)){toast(WL[k-2]&&(WL[k-2][5]=='LV'||WL[k-2][5]=='HR'||WL[k-2][5]=='NG'||WL[k-2][5]=='BL'||WL[k-2][5]=='PT'||WL[k-2][5]=='SV'||WL[k-2][5]=='MR'||WL[k-2][5]=='MP'||WL[k-2][5]=='CL'||WL[k-2][5]=='SU')?'Beli dulu di Spin Evo > Koleksi SG Spesial (50.000 diamond)':'Menangkan dulu di Spin Evo (event 14)');return}wp=k;const u=hero.userData;u.gg.visible=u.sg.visible=false;u.wc=u.wc||{};for(const q in u.wc)u.wc[q].visible=false;let g;if(k==0)g=u.gg;else if(k==1)g=u.sg;else g=u.wc[k]||(u.wc[k]=mkWeapon(WL[k-2],u.b));
  u.gm=u.st=g;g.visible=P.armed;document.querySelectorAll('#wp button').forEach(x=>x.classList.toggle('sel',+x.dataset.k==k))}
 const hero=human(0x1f4f9c,0xc98e68,true,1);
 const ring=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.6,.12,48),M(0x1d2b3f,.4,.6));ring.position.y=-.05;ring.receiveShadow=true;S.add(ring);
@@ -2979,7 +2980,7 @@ const EVT=[
  {n:'Minato',s:'Minato',no:29,d:'Event khusus emote transformasi Minato. Tidak ada peluang acak: pasti dapat di putaran ke-100. Hadiah biasa tetap bisa keluar.',c:10000,p1:10000,p10:100000,pity:100,emo:['Minato'],w:[30,34,24,12,0],pool:[0,1,2,6,7,3,4,8,9,10,5,11,12],feat:[]},
  {n:'Naruto',s:'Naruto',no:30,d:'Event khusus emote transformasi Naruto. Tidak ada peluang acak: pasti dapat di putaran ke-100. Hadiah biasa tetap bisa keluar.',c:10000,p1:10000,p10:100000,pity:100,emo:['Naruto'],w:[30,34,24,12,0],pool:[0,1,2,6,7,3,4,8,9,10,5,11,12],feat:[]},
  {n:'Fonix Legendaris',s:'Fonix',no:31,d:'Event khusus emote transformasi Fonix Legendaris. Tidak ada peluang acak: pasti dapat di putaran ke-100. Hadiah biasa tetap bisa keluar.',c:10000,p1:10000,p10:100000,pity:100,emo:['Fonix Legendaris'],w:[30,34,24,12,0],pool:[0,1,2,6,7,3,4,8,9,10,5,11,12],feat:[]}];
-const WP=5,wlAll=()=>WL.map((d,i)=>({d,k:i+2})).filter(x=>x.d[4]&&x.d[4]!='AW');
+const WP=5,wlAll=()=>WL.map((d,i)=>({d,k:i+2})).filter(x=>spinOnly(x.d)&&x.d[4]!='AW');
 function wlGive(d){const i=d[4]=='DJ'?EV.findIndex(x=>x[6]===d[0]):-1;if(i>=0)ev.push(i);else wown.push(d[0])}
 function spinWl(n,e,c){const left=wlAll().filter(x=>!wHas(x.d[0]));if(!left.length)return toast('Semua senjata Gudang sudah kamu miliki');if(dm<c)return toast('Diamond kurang, Top Up dulu');spinning=1;dm-=c;
  let q=pty[spE]||0;const out=[];for(let i=0;i<n;i++){q++;if(left.length&&(q>=e.pity||Math.random()*100<WP)){const x=left.splice(Math.floor(Math.random()*left.length),1)[0];wlGive(x.d);out.push({k:x.k,n:x.d[0],w:1});q=0}else{const j=rollEv(e,0),f=!ev.includes(j);if(f)ev.push(j);out.push({j,n:EV[j][0],f})}}
@@ -3046,7 +3047,7 @@ function spUi(){const e=EVT[spE],g=$('#spEv'),top=g.scrollTop,left=g.scrollLeft;
  $('#sp1').innerHTML=`1 SPIN<small>&#128142; ${lb(e.p1||e.c)}</small>`;$('#sp10').innerHTML=`10 SPIN<small>&#128142; ${lb(e.p10||e.c*9)}</small>`}
 const hx=n=>'#'+n.toString(16).padStart(6,'0');
 function applyEvo(i){evs=i;rbS=EV[i][5]?1:0;const e=EV[i],g=hero.userData.sg;g.userData.gl.color.setHex(e[1]);g.userData.gl.emissive.setHex(e[2]);g.userData.fl.forEach(f=>f.material.color.setHex(e[1]));bm2.color.setHex(e[1])}
-function evUi(){const mk=(G,list)=>{G.innerHTML='';list.forEach(i=>{const e=EV[i],own=ev.includes(i)||e[0]=='SG Pahlawan Terkuat',lv=['SG Cincin Api','SG Pahlawan Terkuat','SG Ratu Neon','SG Bola Energi','SG Petir Emas','SG Bilah Perak','M1014 Bilah Merah','MP40 Kristal Holo','SG Semanggi Merah','SG Sayap Ungu'].includes(e[6]),r=rk(i),b=document.createElement('button');b.disabled=!own&&!lv;b.style.opacity=own||lv?1:.35;b.innerHTML='<div class="sw" style="height:'+(isG(i)?'52px':'40px')+'">'+(isG(i)?gwSw(i,e):(SKI[e[6]]||wpSvg(isR(i)?'AR':'SG',hx(e[1]),!!e[5])))+'</div>';const t=document.createElement('span');t.textContent=e[0];t.style.fontSize='13px';b.append(t);const m=document.createElement('small');m.textContent=lv&&!own?'Beli 50.000 diamond':RN[r];m.style.color=lv&&!own?'#ffb02e':RC[r];b.append(m);if(own&&(isW(i)?(wp>=2&&!!WL[wp-2]&&WL[wp-2][0]==e[6]):isG(i)?i==gls:isR(i)?i==evr:i==evs))b.classList.add('sel');
+function evUi(){const mk=(G,list)=>{G.innerHTML='';list.forEach(i=>{const e=EV[i],own=ev.includes(i)||e[0]=='SG Pahlawan Terkuat',lv=false,r=rk(i),b=document.createElement('button');b.disabled=!own&&!lv;b.style.opacity=own||lv?1:.35;b.innerHTML='<div class="sw" style="height:'+(isG(i)?'52px':'40px')+'">'+(isG(i)?gwSw(i,e):(SKI[e[6]]||wpSvg(isR(i)?'AR':'SG',hx(e[1]),!!e[5])))+'</div>';const t=document.createElement('span');t.textContent=e[0];t.style.fontSize='13px';b.append(t);const m=document.createElement('small');m.textContent=lv&&!own?'Beli 50.000 diamond':RN[r];m.style.color=lv&&!own?'#ffb02e':RC[r];b.append(m);if(own&&(isW(i)?(wp>=2&&!!WL[wp-2]&&WL[wp-2][0]==e[6]):isG(i)?i==gls:isR(i)?i==evr:i==evs))b.classList.add('sel');
  b.onclick=()=>{if(lv&&!own){if((dm||0)<50000){toast('Diamond kurang, Top Up dulu (butuh 50.000)');return}dm-=50000;ev.push(i);dmu();saveAcc({ev});evUi();try{DJL.sync()}catch(x){}toast('Dibeli: '+e[0]);return}if(isW(i)){weapon(WL.findIndex(d=>d[0]==e[6])+2);evUi();toast('Dipakai: '+e[6]);return}if(isG(i)){gls=i;saveAcc({gls:i});evUi();toast('Skin Gloo dipakai: '+e[0])}else if(isR(i)){applyRf(i);saveAcc({evr:i});weapon(0);evUi();toast('Skin senapan dipakai: '+e[0])}else{applyEvo(i);saveAcc({evs:i});weapon(1);evUi();toast('Evo dipakai: '+e[0])}};G.append(b)})};
  const all=EV.map((_,i)=>i);mk($('#evG'),all.filter(i=>!isR(i)&&!isG(i)&&!isW(i)));mk($('#evR'),all.filter(isR));mk($('#evW'),all.filter(isW));mk($('#evGl'),all.filter(isG));if($('#spInfo'))spUi();try{DJL.sync()}catch(e){}}
 function roll(){let r=Math.random()*100;for(let i=0;i<EW.length;i++){if((r-=EW[i])<0)return i}return 0}
@@ -3587,7 +3588,7 @@ function wHud(){try{const h=$('#wpHud');if(!h)return;if(!wsl)wLoad(null);const k
  if(mode=='game'&&wp>=2&&!DJL.real(wp)){wEquip(0)}
  wBack();
  if(!window.__w1&&!$('#hud').classList.contains('hide')){window.__w1=1;if(wp==0)wEquip(0)}}catch(e){}}
-function wBuy(k){const d=WL[k-2],p=wPrice(d);if(wHas(d[0]))return;if(d[4]=='AW')return toast('AWM Lubang Hitam hanya dari Spin Evo (500 putaran)');if((dm||0)<p)return toast('Diamond kurang, Top Up dulu');dm-=p;const ei=d[4]=='DJ'?EV.findIndex(x=>x[6]===d[0]):-1;if(ei>=0){ev.push(ei);dmu();saveAcc({ev});try{evUi()}catch(e){}}else{wown.push(d[0]);dmu();wSave()}try{DJL.sync()}catch(e){}toast('Dibeli: '+d[0]);wsUi()}
+function wBuy(k){const d=WL[k-2],p=wPrice(d);if(wHas(d[0]))return;if(spinOnly(d))return toast(d[0]+' hanya bisa didapat dari Spin');if(d[4]=='AW')return toast('AWM Lubang Hitam hanya dari Spin Evo (500 putaran)');if((dm||0)<p)return toast('Diamond kurang, Top Up dulu');dm-=p;const ei=d[4]=='DJ'?EV.findIndex(x=>x[6]===d[0]):-1;if(ei>=0){ev.push(ei);dmu();saveAcc({ev});try{evUi()}catch(e){}}else{wown.push(d[0]);dmu();wSave()}try{DJL.sync()}catch(e){}toast('Dibeli: '+d[0]);wsUi()}
 function wSet(i,k){if(!DJL.real(k))return;const o=wsl[i];if(wsl[1-i]==k)wsl[1-i]=o;wsl[i]=k;wSave();_wk='';wHud();wsUi();wEquip(i)}
 /* ===== SENJATA AKTIF TERSIMPAN: field Firestore 'senjata_aktif' di dokumen acc/<akun> ===== */
 let _saLock=0;
@@ -3614,7 +3615,7 @@ function wRow(k){const d=WL[k-2],own=wHas(d[0]),pr=wPrice(d),r=document.createEl
  else{const b=document.createElement('button');b.className='btn';b.textContent='Beli';b.onclick=()=>wBuy(k);r.append(b)}
  return r}
 function wsUi(){const L=$('#wsL');if(!L)return;if(!wsl)wLoad(null);$('#wsD').textContent=(dm||0).toLocaleString('id-ID');L.innerHTML='';
- const sk=[],cl={};WL.forEach((d,i)=>{const k=i+2;if(d[4]=='AW'){if(wHas(d[0]))sk.push(k)}else if(d[4])sk.push(k);else(cl[d[1]]=cl[d[1]]||[]).push(k)});
+ const sk=[],cl={};WL.forEach((d,i)=>{const k=i+2;if(d[4]=='AW'){if(wHas(d[0]))sk.push(k)}else if(d[4]){if(!spinOnly(d)||wHas(d[0]))sk.push(k)}else if(!spinOnly(d)||wHas(d[0]))(cl[d[1]]=cl[d[1]]||[]).push(k)});
  const add=(t,a)=>{const h=document.createElement('h3');h.textContent=t;L.append(h);a.forEach(k=>L.append(wRow(k)))};
  add('Skin Senjata',sk);Object.keys(CN).forEach(c=>{if(cl[c])add(CN[c],cl[c])})}
 act('#wpS1',()=>wEquip(0));act('#wpS2',()=>wEquip(1));
@@ -4579,20 +4580,31 @@ function vtEUi(){const E=$('#vtE');E.innerHTML='';VE.forEach((e,i)=>{if(window.s
 $('#vtEm').onclick=()=>{vtEUi();$('#vtE').classList.toggle('hide')};
 
 addEventListener('keydown',e=>{if(e.code=='KeyE'&&mode=='game'&&!e.repeat&&!edit&&!document.querySelector('.modal:not(.hide)'))vtEmo(VT.emo)});
+const VT_SPIN=50000;let _vs=null;
+function vtSpinOnly(k){return k=='hat'||k=='mask'}
+function vtSpinBtn(k,A){let b=document.getElementById('vtSpin');
+ if(!b){b=document.createElement('button');b.id='vtSpin';b.className='btn';A.parentNode.insertBefore(b,A)}
+ const left=vtSpinOnly(k)?VI[k].map((x,i)=>i).filter(i=>!vtOwn(k,i)):[];b.style.display=left.length?'':'none';
+ b.textContent='Spin '+(k=='hat'?'Topi':'Topeng')+' '+fn(VT_SPIN);
+ b.onclick=()=>{if((dm||0)<VT_SPIN)return toast('Diamond kurang, Top Up dulu');
+  if(!_vs||_vs.k!=k||Date.now()-_vs.t>6000){_vs={k,t:Date.now()};return toast('Ketuk lagi untuk spin seharga '+fn(VT_SPIN)+' diamond')}
+  _vs=null;const i=left[Math.floor(Math.random()*left.length)];dm-=VT_SPIN;dmu();VT.own[k].push(i);VT.eq[k]=i;PV={};vtSave();vtApply();vtUi();toast('DAPAT: '+VI[k][i][0])}}
 function vtUi(){const k=VK,L=VI[k],G=$('#vtG'),T=$('#vtT');T.innerHTML='';
  VC.forEach(([c,n])=>{const b=document.createElement('button');b.textContent=n;if(c==k)b.classList.add('sel');b.onclick=()=>{VK=c;PV={};vtApply();vtUi()};T.append(b)});
  G.innerHTML='';const cur=PV[k]!=null?PV[k]:VT.eq[k];
- L.forEach((it,i)=>{const own=vtOwn(k,i),b=document.createElement('button');b.className='vtI'+(i==cur?' sel':'');
+ L.forEach((it,i)=>{const own=vtOwn(k,i);if(vtSpinOnly(k)&&!own)return;const b=document.createElement('button');b.className='vtI'+(i==cur?' sel':'');
   b.innerHTML=`<div class="vtP">${vtIcon(k,it)}</div><span class="vtN">${it[0]}</span><em style="color:${VR[it[2]]}">${VRN[it[2]]}</em><small>${VT.eq[k]==i?'Dipakai':own?'Dimiliki':'<i class="dg" style="width:10px;height:11px"></i> '+fn(it[1])}</small>`;
   b.onclick=()=>{PV[k]=i;vtApply();vtUi()};G.append(b)});
  $('#vtN').innerHTML='Dimiliki '+L.filter((x,i)=>vtOwn(k,i)).length+'/'+L.length+' · <i class="dg" style="width:10px;height:11px"></i> '+fn(dm);
  const it=L[cur],own=vtOwn(k,cur),eq=VT.eq[k]==cur,rem=(k=='hat'||k=='mask'||k=='shoes'||k=='bag')&&cur>0,A=$('#vtAct');
  $('#vtNm').textContent=it[0];$('#vtSb').textContent=VRN[it[2]]+(own?' · dimiliki':' · '+fn(it[1])+' diamond');
+ vtSpinBtn(k,A);
  A.disabled=false;
  if(eq){A.textContent=rem?'Lepas':'Dipakai';A.className='gh';A.disabled=!rem}else if(own){A.textContent='Pakai';A.className='btn'}else{A.textContent='Beli';A.className='btn'}
  A.onclick=()=>{
   if(eq){if(rem){VT.eq[k]=0;PV={};vtSave();vtApply();vtUi();toast('Dilepas: '+it[0])}return}
   if(own){VT.eq[k]=cur;PV={};vtSave();vtApply();vtUi();toast('Dipakai: '+it[0]);return}
+  if(vtSpinOnly(k))return toast(it[0]+' hanya bisa didapat dari Spin');
   if(dm<it[1])return toast('Diamond kurang, Top Up dulu');
   dm-=it[1];dmu();VT.own[k].push(cur);VT.eq[k]=cur;PV={};vtSave();vtApply();vtUi();toast('Dibeli: '+it[0])}}
 function vtChUi(){document.querySelectorAll('#vtCh button').forEach(b=>b.classList.toggle('sel',b.dataset.c==(VT.chr=='w'?'w':'m')))}
@@ -8632,7 +8644,7 @@ try{
  let cat='AR',sel=2,V=null,run=0,tanya=0;
  const nm=k=>k==0?'Senapan Standar':k==1?'Shotgun Evo':WL[k-2][0],ty=k=>k==0?'AR':k==1?'SG':WL[k-2][1];
  const btn=(G,t,f,on)=>{const b=document.createElement('button');b.className='ar'+(on?' on':'');b.innerHTML=t;b.onclick=f;G.append(b);return b};
- const ids=()=>[0,1,...WL.map((d,i)=>i+2)].filter(k=>ty(k)==cat);
+ const ids=()=>[0,1,...WL.map((d,i)=>i+2)].filter(k=>ty(k)==cat&&!(k>1&&spinOnly(WL[k-2])&&!DJL.real(k)));
  const loop=function(){if(M.classList.contains('hide')){run=0;return}requestAnimationFrame(loop);if(!V||!V.cv.isConnected)return;
   const p=V.cv.parentNode,w=p.clientWidth,h=p.clientHeight;if(!w||!h)return;if(V.w!=w||V.h!=h){V.w=w;V.h=h;V.R.setSize(w,h,false);V.C.aspect=w/h;V.C.updateProjectionMatrix();V.C.position.x=Math.max(4.2,6/(w/h))}
   V.P.rotation.y=Math.sin(performance.now()/1600)*.4;V.R.render(V.S,V.C)}

@@ -3583,7 +3583,10 @@ function wDuaSG(u){let em=false;try{em=!!vtEa}catch(e){} /* wujud berubah tetap 
    w.scale.setScalar(sk);w.rotation.set(Math.PI/2,0,0);w.position.set(x*PGG_X,PGG_Y+tengah*sk,PGG_Z) /* popor di atas, laras ke bawah, tuas/pelatuk menghadap ke belakang */});
   if(g)u.b.remove(g);g=u.wc.punggung=n;u.b.add(g)}
  for(const q in u.wc)if(q!='punggung')u.wc[q].visible=false;u.gg.visible=u.sg.visible=false;g.visible=true;return true}
-function wBack(){try{const u=hero.userData;if(!u||!wsl)return;if(wDuaSG(u))return;let k2=null;if(wp==wsl[0])k2=wsl[1];else if(wp==wsl[1])k2=wsl[0];
+function wBack(){try{const u=hero.userData;if(!u||!wsl)return;if(wDuaSG(u))return;
+ /* anti dobel: sembunyikan semua model senjata selain yang di tangan, lalu tampilkan hanya satu di punggung */
+ if(P.armed&&u.gm)[u.gg,u.sg,...Object.values(u.wc||{})].forEach(o=>{if(o&&o!==u.gm)o.visible=false});
+ let k2=null;if(wp==wsl[0])k2=wsl[1];else if(wp==wsl[1])k2=wsl[0];
  let em=false;try{em=!!vtEa}catch(e){}
  if(k2==null||em||k2==wp||!DJL.real(k2))return;
  const g=wGet(u,k2);if(!g)return;if(u.gm&&u.gm!==g)u.gm.scale.setScalar(u.gm.userData.sk&&(u.gm.userData.sgn||!(fire||keys.KeyF))?u.gm.userData.sk:1);
@@ -3625,7 +3628,12 @@ function wsUi(){const L=$('#wsL');if(!L)return;if(!wsl)wLoad(null);$('#wsD').tex
  const sk=[],cl={};WL.forEach((d,i)=>{const k=i+2;if(d[4]=='AW'){if(wHas(d[0]))sk.push(k)}else if(d[4]){if(!spinOnly(d)||wHas(d[0]))sk.push(k)}else if(!spinOnly(d)||wHas(d[0]))(cl[d[1]]=cl[d[1]]||[]).push(k)});
  const add=(t,a)=>{const h=document.createElement('h3');h.textContent=t;L.append(h);a.forEach(k=>L.append(wRow(k)))};
  add('Skin Senjata',sk);Object.keys(CN).forEach(c=>{if(cl[c])add(CN[c],cl[c])})}
-act('#wpS1',()=>wEquip(0));act('#wpS2',()=>wEquip(1));
+act('#wpS1',()=>{ // tekan slot senjata utama: langsung isi ulang
+ const k=wsl[0],isi=()=>{if(wp!=k||!P.armed)return;DJ.reload();if(window.amReload)amReload()};
+ if(P.armed&&wp==k)isi();else{wEquip(0);setTimeout(isi,150)}});
+act('#wpS2',()=>{ // tukar senjata: slot kecil naik ke atas, senjata atas turun ke slot kecil
+ const a=wsl[0],b=wsl[1];if(!DJL.real(b)){wEquip(1);return}
+ wsl=[b,a];_wk='';wSave();wEquip(0);wHud()});
 var _wsI=null,_wsV=null;
 function wsIcoUpd(){try{if(!_wsI){const st=document.createElement('style');st.textContent='@keyframes wsPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}#wsIco{position:fixed;z-index:4;transform:translate(-50%,-50%);display:none;align-items:center;gap:6px;padding:8px 14px;border:2px solid #fff;border-radius:999px;background:rgba(194,65,45,.95);color:#fff;font:700 15px sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.45);animation:wsPulse 1.2s infinite;touch-action:manipulation}';document.head.append(st);
  _wsI=document.createElement('button');_wsI.id='wsIco';_wsI.innerHTML='🛒 Beli Senjata';_wsV=new THREE.Vector3();
@@ -3675,6 +3683,11 @@ bF.addEventListener('pointermove',e=>{if(edit||!bfd||e.pointerId!==bfd.id)return
 bF.addEventListener('pointerdown',e=>{if(edit)return;const sr=!P.v&&!P.dead&&P.armed&&mode=='game'&&wpCls()=='SR';if(sr){sniperTap();fire=0}else fire=1;bfd={id:e.pointerId,x:e.clientX,y:e.clientY,sr:sr};try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(x){}bF.setPointerCapture(e.pointerId);e.preventDefault()});
 bF.addEventListener('pointerup',e=>{const w=bfd&&bfd.sr;fire=0;bfd=null;if(w&&aimOn&&P.armed&&!P.dead)fire=1});/* sniper/AWM: lepas jari = langsung tembak (gaya Free Fire) */
 bF.addEventListener('pointercancel',()=>{fire=0;bfd=null});
+/* tombol lompat: tekan = lompat, tahan lalu geser = putar kamera (seperti tombol tembak) */
+{const bJ=$('#bJ');let d=null;const lepas=e=>{if(d&&e.pointerId===d.id){d=null;P.jh=0}};
+bJ.addEventListener('pointerdown',e=>{if(edit)return;d={id:e.pointerId,x:e.clientX,y:e.clientY};P.jh=1;try{bJ.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+bJ.addEventListener('pointermove',e=>{if(edit||!d||e.pointerId!==d.id)return;aimDT=performance.now();const k=.0085*set.sens*aimK;P.cy-=ac(e.clientX-d.x)*k*(set.ix?-1:1);P.cp=Math.max(-.1,Math.min(1.2,P.cp+(e.clientY-d.y)*k*(set.iy?-1:1)));d.x=e.clientX;d.y=e.clientY});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>bJ.addEventListener(n,lepas))}
 function snd(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(40,t+.08);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(AC.destination);o.start();o.stop(t+.1)}catch(e){}}
 function snd2(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();const t=AC.currentTime,n=Math.floor(AC.sampleRate*.5),buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
  [0,.035].forEach(o=>{const s=AC.createBufferSource();s.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(5000,t+o);f.frequency.exponentialRampToValueAtTime(300,t+o+.4);const g=AC.createGain();g.gain.setValueAtTime(.55,t+o);g.gain.exponentialRampToValueAtTime(.001,t+o+.45);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t+o);
@@ -3844,7 +3857,7 @@ function update(dt){try{aimAssist(dt)}catch(e){}try{bul(dt)}catch(e){fxBug('bul'
    const base0=P.pose==2?1.1:P.pose==1?2:(P.spr||keys.ShiftLeft?7.2:4.2);P.bsp=P.bsp==null?base0:P.bsp+(base0-P.bsp)*Math.min(1,dt*8);const base=P.bsp,sp=base*ml;
    P.p.x+=mx*base*dt;P.p.z+=mz*base*dt;push(P.p,.4);
    if(P.lift){P.lift.t+=dt;const k=Math.min(1,P.lift.t/P.lift.d);P.p.y=P.lift.y0+(P.lift.y1-P.lift.y0)*k*k*(3-2*k);P.vy=0;P.gy=P.p.y;if(k>=1)P.lift=null}else{const gh=gy(P.p.x,P.p.z,P.p.y);P.gy=gh;P.vy-=20*dt;P.p.y=Math.max(gh,P.p.y+P.vy*dt);if(P.vy<=0&&P.p.y-gh<.3){P.p.y=gh;P.vy=0}}
-   if(P.armed&&(fire||keys.KeyF||aimOn))hero.rotation.y+=ad(hero.rotation.y,Math.atan2(-s,-c))*Math.min(1,dt*20); /* menembak/membidik: badan menghadap arah kamera (crosshair), kaki tetap berjalan sesuai analog */
+   if(P.jh||(P.armed&&(fire||keys.KeyF||aimOn)))hero.rotation.y+=ad(hero.rotation.y,Math.atan2(-s,-c))*Math.min(1,dt*20); /* menembak/membidik: badan menghadap arah kamera (crosshair), kaki tetap berjalan sesuai analog */
    else if(ml>.1)hero.rotation.y+=ad(hero.rotation.y,Math.atan2(mx,mz))*Math.min(1,dt*12);
    walk(hero,sp,T,P.p.y<=P.gy+.01)}
   {const u=hero.userData;u.gm.visible=u.st.visible=P.armed;armPose(u,P.armed,fire||keys.KeyF);if(window.drawAnim)drawAnim(u,dt);if(window.amTick)amTick(u,dt)}
@@ -7303,8 +7316,9 @@ window.aimNempel=function(dt){if(mode!='game'||P.dead||P.v||!P.armed||!(fire||ke
 const MAG={SG:2,AR:30,SMG:25,SR:5,LMG:60,PS:12},RT={SG:1.8,AR:1.6,SMG:1.4,SR:2.2,LMG:3,PS:1.1};
 const A=window.AM={s:{},rl:0,t:0,dur:1,k:-1,dl:0,ui:''};
 const dj=()=>{try{return !!(WL[wp-2]&&WL[wp-2][4]=='DJ')}catch(e){return false}};
-const cls=()=>{try{return wpCls()}catch(e){return'AR'}},mx=()=>MAG[cls()]||30,cur=()=>{if(A.s[wp]===undefined)A.s[wp]=mx();return A.s[wp]};
+const cls=()=>{try{return wpCls()}catch(e){return'AR'}},awm=()=>{try{return /^AWM/.test(WL[wp-2][0])}catch(e){return false}},mx=()=>awm()?15:MAG[cls()]||30,cur=()=>{if(A.s[wp]===undefined)A.s[wp]=mx();return A.s[wp]};
 function mulai(){if(A.rl||dj()||mode!='game'||!P.armed||P.dead||cur()>=mx())return false;A.rl=1;A.t=0;A.dur=RT[cls()]||1.6;A.k=wp;A.c=0;return true}
+window.amReload=mulai;
 window.amGate=function(){if(dj()||mode!='game')return true;if(A.rl)return false;if(cur()<=0){mulai();return false}A.s[wp]=cur()-1;if(A.s[wp]<=0)A.dl=.35;return true};
 addEventListener('keydown',e=>{if(e.code=='KeyR'&&!e.repeat&&mode=='game')mulai()});
 window.amTick=function(u,dt){try{
@@ -7316,7 +7330,7 @@ window.amTick=function(u,dt){try{
  let pr=1;
  if(A.rl){A.t+=dt;pr=Math.min(1,A.t/A.dur);const c=cls(),st=c=='SG'?[.25,.5,.85]:[.2,.6,.88];while(A.c<st.length&&pr>=st[A.c]){klik(A.c==st.length-1?.5:.35,A.c==st.length-1?2500:4500);A.c++}
   if(pr>=1){A.s[wp]=mx();A.rl=0;pr=1}}
- if(!dj()&&n){const key=cur()+'|'+(A.rl?1:0);if(key!==A.ui){A.ui=key;n.innerHTML=cur()+'<small>/24</small>'+(A.rl||cur()<=0?'<em class="rl">Reload</em>':'');n.style.color=cur()<=0?'#ff4a3a':''}}
+ if(!dj()&&n){const key=wp+'|'+cur()+'|'+(A.rl?1:0);if(key!==A.ui){A.ui=key;n.innerHTML=cur()+'<small>/'+(awm()?15:24)+'</small>'+(A.rl||cur()<=0?'<em class="rl">Reload</em>':'');n.style.color=cur()<=0?'#ff4a3a':''}}
  if(br){br.style.transformOrigin='left';br.style.transform=A.rl&&!dj()?'scaleX('+pr.toFixed(3)+')':''}
  if(A.rl&&u&&u.gm&&!u.dA&&P.armed){const g=u.gm,s=Math.sin(Math.PI*pr);g.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-.55*s));g.position.y-=.08*s}
 }catch(e){}};

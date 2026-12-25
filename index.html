@@ -8955,10 +8955,14 @@ function applyBody(){const u=hm();if(!u)return;const b=C.body,m=u.hmModel,
 const _va=vtApply;vtApply=function(){_va.apply(this,arguments);try{applyBody()}catch(e){}};
 setInterval(()=>{const u=hm();if(u&&u.uveM!==u.hmModel){u.uveM=u.hmModel;try{applyBody()}catch(e){}}},700);
 /* --- emote buatan admin: dua pose (A,B) digerakkan bolak-balik pada sendi model --- */
-const _ep=vtEpose;vtEpose=function(u,i,t){if(i<BV)return _ep(u,i,t);const e=C.emo[i-BV];if(!e||e.del)return;
- const s=(1-Math.cos(6.2832*t/(e.p||2)))/2,r=Math.PI/180;
- J.forEach((j,q)=>{const o=u[j];if(o)o.rotation.set(...[0,1,2].map(a=>(e.A[q*3+a]+(e.B[q*3+a]-e.A[q*3+a])*s)*r))});
- try{if(vtEa&&e.f)hero.rotation.y=vtEa.ry+e.f*r}catch(x){}};
+const _ep=vtEpose;vtEpose=function(u,i,t){
+ const pv=window.uvePrev&&u===hero.userData?window.uvePrev:null;
+ if(!pv&&i<BV)return _ep(u,i,t);const e=pv||C.emo[i-BV];if(!e||e.del)return;
+ const S=[e.A,e.B,...(e.K||[])],n=S.length,per=e.p||2,H0=e.H||[];
+ const x=pv&&!pv.main?pv.k:(((pv?pv.t:t)/per*n)%n+n)%n,k=Math.floor(x)%n,m=(k+1)%n,s=(1-Math.cos(Math.PI*(x-Math.floor(x))))/2,r=Math.PI/180;
+ [...J,'knL','knR'].forEach((j,q)=>{const o=u[j];if(o)o.rotation.set(...[0,1,2].map(a=>{const v=S[k][q*3+a]||0;return (v+((S[m][q*3+a]||0)-v)*s)*r}))});
+ if(u.b)u.b.position.y=(H0[k]||0)+((H0[m]||0)-(H0[k]||0))*s;
+ try{if(!pv&&vtEa&&e.f)hero.rotation.y=vtEa.ry+e.f*r}catch(x){}};
 /* --- riwayat & kembalikan --- */
 const cur=()=>JSON.stringify({b:C.body,e:VT.eq});let LAST=cur();
 const snap=()=>{C.hist.push(LAST);C.hist=C.hist.slice(-20);LAST=cur();save()};
@@ -8992,9 +8996,9 @@ const sl=(lb,v,mn,mx,f,end)=>{const o=H('input',{type:'range',min:mn,max:mx,step
 const col=(lb,v,f,end)=>{const o=H('input',{type:'color',value:v});o.oninput=()=>f(o.value);o.onchange=()=>end&&end();return H('span',{className:'r'},lb,o)};
 const fld=(lb,v,f,t)=>{const o=H('input',{type:t||'text',value:v});o.oninput=()=>f(o.value);return H('div',{className:'r'},H('span',{textContent:lb,style:'width:92px'}),o)};
 function render(){if(!P)return;P.innerHTML='';
- const bar=H('div',{style:'display:flex;flex-wrap:wrap;align-items:center'});['Tubuh','Outfit','Emote','Preset','Data','Radar','Pemain Online','Log Chat'].forEach(t=>bar.append(H('button',{textContent:t,className:t==TAB?'on':'',onclick:()=>{TAB=t;render()}})));
+ const bar=H('div',{style:'display:flex;flex-wrap:wrap;align-items:center'});['Tubuh','Outfit','Emote','Preset','Data','Radar','Pemain Online','Log Chat','Evo'].forEach(t=>bar.append(H('button',{textContent:t,className:t==TAB?'on':'',onclick:()=>{TAB=t;render()}})));
  bar.append(H('button',{textContent:'\u21B6 Kembalikan',onclick:undo}),H('button',{textContent:'Tutup',onclick:closeP,style:'margin-left:auto'}));P.append(bar);
- ({Tubuh,Outfit,Emote,Preset,Data,Radar,'Pemain Online':Online,'Log Chat':LogChat})[TAB]()}
+ ({Evo:()=>window.fxEvoUI(P),Tubuh,Outfit,Emote,Preset,Data,Radar,'Pemain Online':Online,'Log Chat':LogChat})[TAB]()}
 /* tab admin: data hanya diambil kalau PIN sudah benar (OK) */
 function tabel(judul,coll,kolom,olah,kosong){if(!OK)return;
  const box=H('div',{}),isi=H('div',{}),muat=async()=>{isi.textContent='Memuat...';
@@ -9055,16 +9059,28 @@ function form(k){const f=EF,box=H('div',{style:'background:#14203a;border-radius
  return box}
 function del(k,i){const j=i-BASE[k];C.items[k].splice(j,1);const fx=a=>a.filter(x=>x!=i).map(x=>x>i?x-1:x);VT.own[k]=fx(VT.own[k]);VT.eq[k]=VT.eq[k]==i?0:VT.eq[k]>i?VT.eq[k]-1:VT.eq[k];
  Object.values(C.pre.outfit).forEach(o=>{o[k]=o[k]==i?0:o[k]>i?o[k]-1:o[k]});inj();PV={};save();vtSave();live();snap();render();toast('Item dihapus')}
-function Emote(){P.append(H('button',{textContent:'+ Emote baru',onclick:()=>{EE={i:null,n:'Emote Baru',e:'\u2728',d:5,p:2,f:0,A:Array(24).fill(0),B:Array(24).fill(0),j:0};render()}}));
- if(EE){const e=EE;P.append(fld('Nama',e.n,v=>e.n=v),fld('Ikon',e.e,v=>e.e=v),sl('Durasi (dtk)',e.d,1,15,v=>e.d=v),sl('Periode gerak',e.p,.5,5,v=>e.p=v),sl('Putar badan (deg)',e.f,0,360,v=>{e.f=v;test()}));
-  P.lastChild.querySelector('input').step=1;
-  P.append(H('div',{className:'r'},'Sendi ',H('select',{onchange:x=>{e.j=+x.target.value;render()}},JN.map((n,i)=>H('option',{value:i,textContent:n,selected:i==e.j})))));
-  ['A','B'].forEach(p=>['X','Y','Z'].forEach((ax,a)=>{const s=sl('Pose '+p+' '+ax,e[p][e.j*3+a],-180,180,v=>{e[p][e.j*3+a]=v;test()});s.querySelector('input').step=1;P.append(s)}));
-  P.append(H('button',{textContent:'\u25B6 Coba',onclick:test}),H('button',{className:'on',textContent:'Simpan',onclick:()=>{const o=Object.assign({},e);if(e.i==null){o.i=undefined;C.emo.push(o)}else C.emo[e.i]=o;EE=null;save();injE();render();toast('Emote disimpan')}}),H('button',{textContent:'Batal',onclick:()=>{EE=null;render()}}))}
- C.emo.forEach((e,i)=>{if(e.del)return;P.append(H('div',{className:'it'},H('b',{textContent:e.e+' '+e.n,style:'flex:1'}),H('button',{textContent:'Main',onclick:()=>vtEmo(BV+i)}),H('button',{textContent:'Pakai',onclick:()=>{VT.emo=BV+i;vtSave();toast('Emote dipakai')}}),H('button',{textContent:'Edit',onclick:()=>{EE=Object.assign({},e,{i,A:e.A.slice(),B:e.B.slice(),j:0});render()}}),H('button',{textContent:'Hapus',onclick:()=>{e.del=true;if(VT.emo==BV+i)VT.emo=0;save();vtSave();injE();render()}})))});
- P.append(H('p',{textContent:'Emote buatan hanya terlihat di perangkat kamu (pemain lain belum memiliki datanya). Arah hadap diatur dengan "Putar badan" relatif terhadap arah karakter saat emote dimulai.',style:'opacity:.7;font-size:12px'}))}
-function test(){if(!EE)return;const i=EE.i!=null?EE.i:-1;let tmp=i;if(i<0){C.emo.push(Object.assign({},EE,{tmp:1}));tmp=C.emo.length-1;injE()}else{C.emo[i]=Object.assign({},EE);injE()}
- vtEa=null;vtEmo(BV+tmp);if(i<0){setTimeout(()=>{C.emo=C.emo.filter(x=>!x.tmp);injE()},EE.d*1000+300)}}
+function Emote(){const J2=[...J,'knL','knR'],JN2=[...JN,'Lutut kiri','Lutut kanan'];
+ const ulang=()=>{const y=P.scrollTop;render();P.scrollTop=y};
+ const tbl=(t,f,on)=>H('button',{textContent:t,className:on?'on':'',onclick:f});
+ const buka=(x,i)=>{const e=JSON.parse(JSON.stringify(x));e.i=i;e.j=0;e.k=0;e.main=false;e.K=e.K||[];e.H=e.H||[];EE=e;pratinjau();ulang()};
+ if(!EE){P.append(tbl('+ Emote baru',()=>buka({n:'Emote Baru',e:'\u2728',d:5,p:2,f:0,A:Array(30).fill(0),B:Array(30).fill(0)},null)));
+  C.emo.forEach((e,i)=>{if(e.del)return;P.append(H('div',{className:'it'},H('b',{textContent:e.e+' '+e.n,style:'flex:1'}),tbl('Main',()=>vtEmo(BV+i)),tbl('Pakai',()=>{VT.emo=BV+i;vtSave();toast('Emote dipakai')}),tbl('Edit',()=>buka(e,i)),tbl('Hapus',()=>{e.del=true;if(VT.emo==BV+i)VT.emo=0;save();vtSave();injE();render()})))});return}
+ const e=EE,all=()=>[e.A,e.B,...e.K],n=all().length;if(e.k>=n)e.k=n-1;const q=all()[e.k];
+ P.append(fld('Nama',e.n,v=>e.n=v),fld('Ikon',e.e,v=>e.e=v),sl('Durasi (dtk)',e.d,1,15,v=>e.d=v),sl('Lama 1 putaran',e.p,.5,12,v=>e.p=v),sl('Putar badan',e.f,0,360,v=>e.f=v));
+ const bar=H('div',{},'Pose: ');all().forEach((_,k)=>bar.append(tbl(String(k+1),()=>{e.k=k;e.main=false;ulang()},k==e.k)));
+ if(n<6)bar.append(tbl('+ Pose',()=>{e.K.push(Array.from({length:30},(_,a)=>q[a]||0));e.H[n]=e.H[e.k]||0;e.k=n;e.main=false;ulang()}));
+ if(n>2)bar.append(tbl('Hapus pose',()=>{const s=all(),h=s.map((_,k)=>e.H[k]||0);s.splice(e.k,1);h.splice(e.k,1);[e.A,e.B,...e.K]=s;e.H=h;e.k=0;ulang()}));
+ P.append(bar,tbl(e.main?'\u23F8 Tahan pose':'\u25B6 Mainkan gerakan',()=>{e.main=!e.main;e.t=0;ulang()},e.main));
+ P.append(H('div',{className:'r'},'Sendi ',H('select',{onchange:x=>{e.j=+x.target.value;ulang()}},JN2.map((t,i)=>H('option',{value:i,textContent:t,selected:i==e.j})))));
+ ['Depan/belakang','Putar','Samping'].forEach((t,a)=>{const s=sl(t,q[e.j*3+a]||0,-180,180,v=>{q[e.j*3+a]=v;e.main=false});s.querySelector('input').step=1;P.append(s)});
+ P.append(sl('Badan naik/turun',e.H[e.k]||0,-1,1,v=>{e.H[e.k]=v;e.main=false}));
+ const cermin=(dari,ke)=>{[[0,1],[2,3],[4,5],[8,9]].forEach(p=>[0,1,2].forEach(a=>{q[p[ke]*3+a]=(q[p[dari]*3+a]||0)*(a?-1:1)}));e.main=false;ulang()};
+ P.append(tbl('Cermin kiri \u2192 kanan',()=>cermin(0,1)),tbl('Cermin kanan \u2192 kiri',()=>cermin(1,0)),tbl('Nolkan pose ini',()=>{q.fill(0);e.H[e.k]=0;ulang()}));
+ P.append(H('div',{},tbl('Simpan',()=>{const o=Object.assign({},e);['i','j','k','main','t'].forEach(k=>delete o[k]);if(e.i==null)C.emo.push(o);else C.emo[e.i]=o;EE=null;save();injE();render();toast('Emote disimpan')},true),tbl('Batal',()=>{EE=null;render()})))}
+function pratinjau(){clearInterval(window.uveTik);
+ window.uveTik=setInterval(()=>{if(!EE||TAB!='Emote'||!P||P.style.display=='none'){clearInterval(window.uveTik);window.uvePrev=null;vtEstop();return}
+  window.uvePrev=EE;if(EE.main)EE.t=(EE.t||0)+.05;vtEa={i:0,t:.3,ry:hero.rotation.y}},50)}
+function test(){}
 function Preset(){const nm=H('input',{type:'text',placeholder:'Nama preset'});P.append(H('h4',{textContent:'Preset bentuk tubuh'}),nm,H('button',{textContent:'Simpan bentuk',onclick:()=>{if(!nm.value)return toast('Isi nama');C.pre.body[nm.value]=Object.assign({},C.body);save();render()}}),H('button',{textContent:'Simpan outfit (setelan)',onclick:()=>{if(!nm.value)return toast('Isi nama');C.pre.outfit[nm.value]=Object.assign({},VT.eq);save();render()}}));
  ['body','outfit'].forEach(t=>{P.append(H('h4',{textContent:t=='body'?'Bentuk tersimpan':'Outfit tersimpan'}));Object.keys(C.pre[t]).forEach(n=>P.append(H('div',{className:'it'},H('b',{textContent:n,style:'flex:1'}),H('button',{textContent:'Muat',onclick:()=>{if(t=='body'){Object.assign(C.body,C.pre.body[n]);applyBody()}else{Object.assign(VT.eq,C.pre.outfit[n]);vtSave();PV={};live()}snap();render()}}),H('button',{textContent:'Hapus',onclick:()=>{delete C.pre[t][n];save();render()}}))))})}
 function Data(){const ta=H('textarea',{style:'width:100%;height:110px;box-sizing:border-box',value:JSON.stringify(C)});
@@ -10214,34 +10230,66 @@ document.head.appendChild(st);
  addEventListener('blur',()=>{ids.clear();set()});hud.appendChild(b)})})();
 </script>
 <script>
-/* ===== Studio Emote: buat emote sendiri dengan mengatur tangan ===== */
-(function(){try{
- const KEY='fx_emoku',SL=[['az','Tangan kiri: samping',-3,3],['ax','Tangan kiri: depan/atas',-3.1,1],['af','Siku kiri',-2.5,0],['bz','Tangan kanan: samping',-3,3],['bx','Tangan kanan: depan/atas',-3.1,1],['bf','Siku kanan',-2.5,0],['g','Gerakan (goyang)',0,1]];
- const kosong=n=>({n:'Emoteku '+(n+1),az:0,ax:0,af:0,bz:0,bx:0,bf:0,g:0});
- let D=[];try{D=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
- D=[0,1,2,3,4].map(n=>Object.assign(kosong(n),D[n]));
- const base=VE.length;D.forEach(d=>VE.push([d.n,'\u{270B}',6]));
- const pose=vtEpose;
- vtEpose=function(u,i,t){const d=D[i-base];if(!d)return pose(u,i,t);
-  const w=Math.sin(t*7)*.45*d.g,k=Math.min(1,t*4||1);
-  u.aL.rotation.set(d.ax*k,0,(d.az+w)*k);u.fL.rotation.set(d.af*k,0,0);
-  u.aR.rotation.set(d.bx*k,0,(d.bz-w)*k);u.fR.rotation.set(d.bf*k,0,0)};
- function studio(){
-  $('#mVt').classList.add('hide');
-  let n=0,t=0;
-  const p=document.createElement('div');
-  p.style.cssText='position:fixed;right:0;top:0;bottom:0;width:min(300px,46vw);overflow:auto;background:rgba(13,23,38,.94);color:#fff;padding:10px;z-index:9999;font-size:13px';
-  p.addEventListener('pointerdown',e=>e.stopPropagation());
-  const tik=setInterval(()=>{t+=.05;vtEa={i:base+n,t:.3+t%5,ry:hero.rotation.y}},50);
-  const simpan=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Gagal menyimpan')}VE[base+n][0]=D[n].n};
-  function gambar(){const d=D[n];
-   p.innerHTML='<b>Studio Emote</b><div style="display:flex;gap:4px;margin:8px 0">'+D.map((_,j)=>'<button data-n="'+j+'" class="'+(j==n?'btn':'gh')+'" style="flex:1;padding:6px 0">'+(j+1)+'</button>').join('')+'</div><input data-nama maxlength="16" style="width:100%;box-sizing:border-box;padding:6px">'+SL.map(s=>'<label style="display:block;margin-top:8px">'+s[1]+'<input type="range" data-k="'+s[0]+'" min="'+s[2]+'" max="'+s[3]+'" step="0.05" value="'+d[s[0]]+'" style="width:100%"></label>').join('')+'<button class="btn" data-ok style="width:100%;margin-top:10px">Simpan &amp; tutup</button><button class="gh" data-nol style="width:100%;margin-top:6px">Kosongkan pose</button>';
-   p.querySelector('[data-nama]').value=d.n}
-  p.addEventListener('input',e=>{const x=e.target;if(x.dataset.k)D[n][x.dataset.k]=+x.value;else D[n].n=x.value.replace(/[<>&"]/g,'')||'Emoteku '+(n+1);simpan()});
-  p.addEventListener('click',e=>{const x=e.target;if(x.dataset.n){n=+x.dataset.n;gambar()}else if('nol'in x.dataset){D[n]=Object.assign(kosong(n),{n:D[n].n});simpan();gambar()}else if('ok'in x.dataset){simpan();clearInterval(tik);p.remove();vtEstop();$('#mVt').classList.remove('hide');vtEUi()}});
-  gambar();document.body.append(p)}
- const ui=vtEUi;
- vtEUi=function(){ui.apply(this,arguments);const b=document.createElement('button');b.className='btn';b.textContent='\u{270B} Buat Emote Sendiri';b.style.cssText='width:100%;margin:8px 0';b.onclick=e=>{e.stopPropagation();studio()};$('#vtE').prepend(b)};
-}catch(e){console.error('Studio Emote',e)}})();
+/* ===== Perancang skin Evo (tab Evo di panel ADMIN) ===== */
+(function(){
+ const KEY='fx_evo',FAM=['SG','MP40','AK','AWM'],BENTUK=['duri','sayap','kristal','tanduk','cincin'];
+ let D={};try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ let pilih='SG';
+ const cfg=f=>D[f]||(D[f]={on:0,lv:1,bentuk:'duri',badan:'#2a2a2a',cahaya:'#ff6a00',u:1,y:0,z:0});
+ const simpan=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+ function keluarga(){
+  if(wp===1)return 'SG';const w=WL[wp-2];if(!w)return null;
+  if(w[1]==='SG')return 'SG';
+  return ['MP40','AK','AWM'].find(f=>w[0].startsWith(f))||null}
+ function buat(c,box){
+  const g=new THREE.Group(),s=box.getSize(new THREE.Vector3()),m=box.getCenter(new THREE.Vector3());
+  const L=Math.max(s.z,.1),a=L*.09*c.u;
+  const mat=new THREE.MeshBasicMaterial({color:c.cahaya,transparent:true,opacity:.95,side:THREE.DoubleSide});
+  const taruh=(geo,x,y,z,rx,rz)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y+c.y*L*.3,z+c.z*L*.5);o.rotation.set(rx||0,0,rz||0);g.add(o);return o};
+  const atas=box.max.y;
+  if(c.bentuk==='duri')for(let i=-2;i<=2;i++)taruh(new THREE.ConeGeometry(a*.35,a*1.4,6),m.x,atas+a*.6,m.z+i*L*.14,-.5);
+  if(c.bentuk==='sayap')[-1,1].forEach(k=>{for(let i=0;i<3;i++)taruh(new THREE.BoxGeometry(a*(2.6-i*.6),a*.25,a*.6),m.x+k*(s.x/2+a*(1.3-i*.3)),m.y+i*a*.5,m.z-i*a*.7,0,k*.35)});
+  if(c.bentuk==='kristal')for(let i=-1;i<=1;i++)taruh(new THREE.OctahedronGeometry(a*.7),m.x,atas+a*.8,m.z+i*L*.2);
+  if(c.bentuk==='tanduk')[-1,1].forEach(k=>taruh(new THREE.ConeGeometry(a*.5,a*2.6,8),m.x+k*a,atas+a*.8,box.max.z-L*.25,.8,-k*.5));
+  if(c.bentuk==='cincin')[.15,.35].forEach(p=>taruh(new THREE.TorusGeometry(Math.max(s.x,s.y)*.6*c.u,a*.14,6,18),m.x,m.y,box.max.z-L*p));
+  if(c.lv>=2)taruh(new THREE.BoxGeometry(s.x*1.08,a*.18,L*.55),m.x,m.y,m.z);
+  if(c.lv>=3){const r=taruh(new THREE.TorusGeometry(a*1.6,a*.12,6,20),m.x,m.y,box.max.z-L*.1);r.onBeforeRender=()=>{r.rotation.z=performance.now()/300}}
+  return g}
+ function pasang(){
+  const gun=hero.userData.gm;if(!gun)return;
+  const f=keluarga(),c=f&&D[f],tanda=c&&c.on?JSON.stringify(c):'';
+  const U=gun.userData;if((U.evoT||'')===tanda)return;U.evoT=tanda;
+  if(U.evo){gun.remove(U.evo);U.evo.traverse(o=>{if(o.geometry)o.geometry.dispose()});U.evo=null}
+  gun.traverse(o=>{if(o.userData.matAsli){o.material=o.userData.matAsli;delete o.userData.matAsli}});
+  if(!tanda)return;
+  const box=new THREE.Box3(),inv=new THREE.Matrix4();gun.updateWorldMatrix(true,true);inv.copy(gun.matrixWorld).invert();
+  gun.traverse(o=>{if(!o.isMesh||!o.visible||!o.material||o.material.transparent||!o.geometry)return;
+   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+   box.union(o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)));
+   if(o.material.color){o.userData.matAsli=o.material;o.material=o.material.clone();o.material.color.set(c.badan)}});
+  if(box.isEmpty()){U.evoT='';return}
+  U.evo=buat(c,box);gun.add(U.evo)}
+ setInterval(()=>{try{pasang()}catch(e){console.warn('Evo',e)}},300);
+ window.fxEvoUI=function(P){
+  const c=cfg(pilih),d=document.createElement('div');
+  const tombol=(list,aktif,attr)=>list.map(x=>'<button data-'+attr+'="'+x+'" class="'+(x==aktif?'on':'')+'">'+x+'</button>').join('');
+  const geser=(k,t,a,b)=>'<div class="r"><span style="width:92px">'+t+'</span><input type="range" data-k="'+k+'" min="'+a+'" max="'+b+'" step="0.05" value="'+c[k]+'"></div>';
+  d.innerHTML='<h4>Skin Evo (pegang senjatanya untuk melihat)</h4><div>'+tombol(FAM,pilih,'f')+'</div><div class="r"><button data-on class="'+(c.on?'on':'')+'">'+(c.on?'Evo aktif':'Aktifkan Evo')+'</button></div><div>Level '+tombol([1,2,3],c.lv,'lv')+'</div><div>Bentuk '+tombol(BENTUK,c.bentuk,'b')+'</div><div class="r">Warna badan <input type="color" data-k="badan" value="'+c.badan+'"> Cahaya <input type="color" data-k="cahaya" value="'+c.cahaya+'"></div>'+geser('u','Ukuran',.4,2.5)+geser('y','Naik/turun',-1,1)+geser('z','Maju/mundur',-1,1)+'<h4>Kode rancangan (salin, kirim untuk dipasang)</h4><textarea readonly style="width:100%;height:70px"></textarea>';
+  const kode=()=>d.querySelector('textarea').value=JSON.stringify(D);kode();
+  d.onclick=e=>{const x=e.target.dataset;if(x.f)pilih=x.f;else if(x.lv)c.lv=+x.lv;else if(x.b)c.bentuk=x.b;else if('on'in x)c.on=c.on?0:1;else return;simpan();d.remove();window.fxEvoUI(P)};
+  d.oninput=e=>{const x=e.target,k=x.dataset.k;if(!k)return;c[k]=x.type==='color'?x.value:+x.value;simpan();kode()};
+  P.append(d)};
+})();
 </script>
+<style id="uveRapi">
+.uve.uve{font:14px/1.4 system-ui;padding:0 12px 20px;background:#0f1728}
+.uve.uve>div:first-child{position:sticky;top:0;z-index:2;background:#0f1728;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:10px 0;border-bottom:1px solid #2b3a55}
+.uve.uve>div:first-child button{flex:none}
+.uve.uve button{min-height:40px;padding:8px 14px;margin:3px;border:1px solid #33456a;border-radius:10px;background:#1d2a45;color:#fff;font-weight:600}
+.uve.uve button.on{background:#f0a830;border-color:#f0a830;color:#111}
+.uve.uve .r{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 10px;background:#17223a;border-radius:12px}
+.uve.uve .r input[type=range]{flex:1;min-width:0;height:32px;accent-color:#f0a830}
+.uve.uve select,.uve.uve input[type=text],.uve.uve textarea{flex:1;min-width:0;min-height:40px;padding:8px;border:1px solid #33456a;border-radius:10px;background:#0b1220;color:#fff}
+.uve.uve .it{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0;padding:8px 10px;background:#17223a;border-radius:12px}
+</style>
 </body></html>
